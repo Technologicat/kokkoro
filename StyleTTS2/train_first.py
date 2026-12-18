@@ -42,6 +42,8 @@ from utils import *
 from losses import *
 from optimizers import build_optimizer
 import time
+import itertools
+import resume
 
 from accelerate import Accelerator
 from accelerate.utils import LoggerType
@@ -236,13 +238,32 @@ def main(config_path):
         _ = [model[key].train() for key in model]
     # ─────────────────────────────────────────────────────────────────────────
 
+    resume_save_steps = config.get("resume_save_steps", 200)
+    resume_path = osp.join(log_dir, "resume_1st.pth")
+    stop = resume.StopRequest()
+    skip_steps = 0
+    if config.get("resume_from", ""):
+        logger.info("Resuming from %s; before: %s" % (config["resume_from"], resume.describe(optimizer, iters, key="decoder")))
+        state = resume.load(config["resume_from"], model, optimizer)
+        start_epoch, skip_steps, iters = state["epoch"], state["step"], state["iters"]
+        logger.info("Resumed at epoch %d, step %d; after: %s" % (start_epoch + 1, skip_steps, resume.describe(optimizer, iters, key="decoder")))
+
+    def save_resume(epoch, step):
+        resume.save(resume_path, model, optimizer, epoch=epoch, step=step, iters=iters)
+        logger.info("Saved %s at epoch %d, step %d: %s" % (resume_path, epoch + 1, step, resume.describe(optimizer, iters, key="decoder")))
+        if stop.requested:
+            logger.info("Stopping on signal")
+            writer.close()
+            raise SystemExit(0)
+
     for epoch in range(start_epoch, epochs):
         running_loss = 0
         start_time = time.time()
 
         _ = [model[key].train() for key in model]
 
-        for i, batch in enumerate(train_dataloader):
+        steps = itertools.islice(train_dataloader, len(train_dataloader) - skip_steps)
+        for i, batch in enumerate(steps, start=skip_steps):
             waves = batch[0]
             batch = [b.to(device) for b in batch[1:]]
             texts, input_lengths, _, _, mels, mel_input_length, _ = batch
@@ -433,6 +454,10 @@ def main(config_path):
 
                 print("Time elasped:", time.time() - start_time)
 
+            if accelerator.is_main_process and (stop.requested or (resume_save_steps and iters % resume_save_steps == 0)):
+                save_resume(epoch, i + 1)
+        skip_steps = 0
+
         loss_test = 0
 
         _ = [model[key].eval() for key in model]
@@ -571,6 +596,9 @@ def main(config_path):
                     )
             _ = [model[key].train() for key in model]
             # ───────────────────────────────────────────────────────────────────
+
+            if stop.requested and epoch + 1 < epochs:
+                save_resume(epoch + 1, 0)
 
     if accelerator.is_main_process:
         print("Saving..")

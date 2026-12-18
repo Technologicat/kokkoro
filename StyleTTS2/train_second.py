@@ -43,6 +43,8 @@ from Modules.slmadv import SLMAdversarialLoss
 from Modules.diffusion.sampler import DiffusionSampler, ADPM2Sampler, KarrasSchedule
 
 from optimizers import build_optimizer
+import itertools
+import resume
 
 
 # simple fix for dataparallel that allows access to class attributes
@@ -331,6 +333,25 @@ def main(config_path):
     _ = [model[key].train() for key in model]
     # ─────────────────────────────────────────────────────────────────────────
 
+    resume_save_steps = config.get("resume_save_steps", 200)
+    resume_path = osp.join(log_dir, "resume_2nd.pth")
+    stop = resume.StopRequest()
+    skip_steps = 0
+    if config.get("resume_from", ""):
+        logger.info("Resuming from %s; before: %s" % (config["resume_from"], resume.describe(optimizer, iters, key="predictor")))
+        state = resume.load(config["resume_from"], model, optimizer)
+        start_epoch, skip_steps, iters = state["epoch"], state["step"], state["iters"]
+        running_std = state["extra"]["running_std"]
+        logger.info("Resumed at epoch %d, step %d; after: %s" % (start_epoch + 1, skip_steps, resume.describe(optimizer, iters, key="predictor")))
+
+    def save_resume(epoch, step):
+        resume.save(resume_path, model, optimizer, epoch=epoch, step=step, iters=iters, extra={"running_std": running_std})
+        logger.info("Saved %s at epoch %d, step %d: %s" % (resume_path, epoch + 1, step, resume.describe(optimizer, iters, key="predictor")))
+        if stop.requested:
+            logger.info("Stopping on signal")
+            writer.close()
+            raise SystemExit(0)
+
     for epoch in range(start_epoch, epochs):
         running_loss = 0
         start_time = time.time()
@@ -342,7 +363,8 @@ def main(config_path):
         if epoch >= joint_epoch:
             start_ds = True
 
-        for i, batch in enumerate(train_dataloader):
+        steps = itertools.islice(train_dataloader, len(train_dataloader) - skip_steps)
+        for i, batch in enumerate(steps, start=skip_steps):
             waves = batch[0]
             batch = [b.to(device) for b in batch[1:]]
             (
@@ -752,6 +774,10 @@ def main(config_path):
 
                 print("Time elasped:", time.time() - start_time)
 
+            if stop.requested or (resume_save_steps and iters % resume_save_steps == 0):
+                save_resume(epoch, i + 1)
+        skip_steps = 0
+
         loss_test = 0
         loss_align = 0
         loss_f = 0
@@ -948,6 +974,9 @@ def main(config_path):
                 )
         _ = [model[key].train() for key in model]
         # ─────────────────────────────────────────────────────────────────────
+
+        if stop.requested and epoch + 1 < epochs:
+            save_resume(epoch + 1, 0)
 
 
 if __name__ == "__main__":

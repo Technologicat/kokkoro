@@ -871,7 +871,7 @@ def load_checkpoint(model, optimizer, path, load_only_params=True, ignore_module
     _ = [model[key].eval() for key in model]
 
     if not load_only_params:
-        epoch = state["epoch"]
+        epoch = state["epoch"] + 1  # the saved epoch is finished; continue with the next
         iters = state["iters"]
         optimizer.load_state_dict(state["optimizer"])
     else:
