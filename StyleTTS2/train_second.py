@@ -110,6 +110,9 @@ def main(config_path):
     # adversary can stay off. The waveform discriminators train only while their loss is weighted (lambda_gen > 0).
     freeze_decoder = config.get("freeze_decoder", False)
     slm_adversarial = config.get("slm_adversarial", True)
+    # Gradient accumulation: an optimizer step every `grad_accum` batches, on their mean gradient, for a recipe's
+    # batch where memory does not fit it (1: a step every batch).
+    grad_accum = config.get("grad_accum", 1)
 
     optimizer_params = Munch(config["optimizer_params"])
 
@@ -362,8 +365,37 @@ def main(config_path):
             writer.close()
             raise SystemExit(0)
 
+    # Each update phase of a step (the waveform discriminators, the generator, the SLM adversary's generator and its
+    # discriminator) begins by clearing every gradient, and the generator's backward also writes into the
+    # discriminators' parameters. So with accumulation each phase keeps a gradient sum of its own, over the modules it
+    # steps, taken out of the parameters between its backward passes so that no other phase's clearing reaches it.
+    phase_keys = {
+        "d": ["msd", "mpd"],
+        "g": ["bert_encoder", "bert", "predictor", "predictor_encoder", "diffusion", "style_encoder", "decoder"],
+        "lm": ["bert_encoder", "bert", "predictor", "diffusion"],
+        "wd": ["wd"],
+    }
+    phase_sums = {}
+
+    def phase_begin(phase):
+        """Clear every gradient; with accumulation, put back `phase`'s running sum."""
+        optimizer.zero_grad()
+        if grad_accum > 1:
+            for param, grad in phase_sums.get(phase, {}).items():
+                param.grad = grad
+
+    def phase_end(phase, *, stepped):
+        """With accumulation, take `phase`'s gradients out of the parameters to keep for its next backward, or drop
+        them once the phase has stepped."""
+        if grad_accum > 1:
+            params = [q for key in phase_keys[phase] for q in model[key].parameters() if q.grad is not None]
+            phase_sums[phase] = {} if stepped else {q: q.grad for q in params}
+            for q in params:
+                q.grad = None
+
     for epoch in range(start_epoch, epochs):
         running_loss = 0
+        phase_sums.clear()
         start_time = time.time()
 
         _ = [model[key].eval() for key in model]
@@ -375,6 +407,7 @@ def main(config_path):
 
         steps = itertools.islice(train_dataloader, len(train_dataloader) - skip_steps)
         for i, batch in enumerate(steps, start=skip_steps):
+            update = (i + 1) % grad_accum == 0  # the last batch of an accumulation, when the optimizers step
             waves = batch[0]
             batch = [b.to(device) for b in batch[1:]]
             (
@@ -593,16 +626,18 @@ def main(config_path):
             loss_norm_rec = F.smooth_l1_loss(N_real, N_fake)
 
             if start_ds:
-                optimizer.zero_grad()
+                phase_begin("d")
                 d_loss = dl(wav.detach(), y_rec.detach()).mean()
-                d_loss.backward()
-                optimizer.step("msd")
-                optimizer.step("mpd")
+                (d_loss / grad_accum).backward()
+                if update:
+                    optimizer.step("msd")
+                    optimizer.step("mpd")
+                phase_end("d", stepped=update)
             else:
                 d_loss = 0
 
             # generator loss
-            optimizer.zero_grad()
+            phase_begin("g")
 
             loss_mel = stft_loss(y_rec, wav)
             if loss_mel is not None and torch.isnan(loss_mel).any():
@@ -649,19 +684,21 @@ def main(config_path):
             )
 
             running_loss += loss_mel.item()
-            g_loss.backward()
+            (g_loss / grad_accum).backward()
 
-            optimizer.step("bert_encoder")
-            optimizer.step("bert")
-            optimizer.step("predictor")
-            optimizer.step("predictor_encoder")
+            if update:
+                optimizer.step("bert_encoder")
+                optimizer.step("bert")
+                optimizer.step("predictor")
+                optimizer.step("predictor_encoder")
 
-            if epoch >= diff_epoch:
-                optimizer.step("diffusion")
+                if epoch >= diff_epoch:
+                    optimizer.step("diffusion")
 
-            if epoch >= joint_epoch and not freeze_decoder:
-                optimizer.step("style_encoder")
-                optimizer.step("decoder")
+                if epoch >= joint_epoch and not freeze_decoder:
+                    optimizer.step("style_encoder")
+                    optimizer.step("decoder")
+            phase_end("g", stepped=update)
 
             if epoch >= joint_epoch and slm_adversarial:
                 # randomly pick whether to use in-distribution text
@@ -675,7 +712,7 @@ def main(config_path):
                     ref_texts = texts
 
                 slm_out = slmadv(
-                    i,
+                    i // grad_accum,  # its discriminator updates every few optimizer steps, counted in steps
                     y_rec_gt,
                     y_rec_gt_pred,
                     waves,
@@ -693,52 +730,56 @@ def main(config_path):
                 d_loss_slm, loss_gen_lm, y_pred = slm_out
 
                 # SLM generator loss
-                optimizer.zero_grad()
-                loss_gen_lm.backward()
+                phase_begin("lm")
+                (loss_gen_lm / grad_accum).backward()
 
-                # compute the gradient norm
-                total_norm = {}
-                for key in model.keys():
-                    total_norm[key] = 0
-                    parameters = [
-                        p
-                        for p in model[key].parameters()
-                        if p.grad is not None and p.requires_grad
-                    ]
-                    for p in parameters:
-                        param_norm = p.grad.detach().data.norm(2)
-                        total_norm[key] += param_norm.item() ** 2
-                    total_norm[key] = total_norm[key] ** 0.5
-
-                # gradient scaling
-                if total_norm["predictor"] > slmadv_params.thresh:
+                if update:
+                    # compute the gradient norm
+                    total_norm = {}
                     for key in model.keys():
-                        for p in model[key].parameters():
-                            if p.grad is not None:
-                                p.grad *= 1 / total_norm["predictor"]
+                        total_norm[key] = 0
+                        parameters = [
+                            p
+                            for p in model[key].parameters()
+                            if p.grad is not None and p.requires_grad
+                        ]
+                        for p in parameters:
+                            param_norm = p.grad.detach().data.norm(2)
+                            total_norm[key] += param_norm.item() ** 2
+                        total_norm[key] = total_norm[key] ** 0.5
 
-                for p in model.predictor.duration_proj.parameters():
-                    if p.grad is not None:
-                        p.grad *= slmadv_params.scale
+                    # gradient scaling
+                    if total_norm["predictor"] > slmadv_params.thresh:
+                        for key in model.keys():
+                            for p in model[key].parameters():
+                                if p.grad is not None:
+                                    p.grad *= 1 / total_norm["predictor"]
 
-                for p in model.predictor.lstm.parameters():
-                    if p.grad is not None:
-                        p.grad *= slmadv_params.scale
+                    for p in model.predictor.duration_proj.parameters():
+                        if p.grad is not None:
+                            p.grad *= slmadv_params.scale
 
-                for p in model.diffusion.parameters():
-                    if p.grad is not None:
-                        p.grad *= slmadv_params.scale
+                    for p in model.predictor.lstm.parameters():
+                        if p.grad is not None:
+                            p.grad *= slmadv_params.scale
 
-                optimizer.step("bert_encoder")
-                optimizer.step("bert")
-                optimizer.step("predictor")
-                optimizer.step("diffusion")
+                    for p in model.diffusion.parameters():
+                        if p.grad is not None:
+                            p.grad *= slmadv_params.scale
+
+                    optimizer.step("bert_encoder")
+                    optimizer.step("bert")
+                    optimizer.step("predictor")
+                    optimizer.step("diffusion")
+                phase_end("lm", stepped=update)
 
                 # SLM discriminator loss
                 if d_loss_slm != 0:
-                    optimizer.zero_grad()
-                    d_loss_slm.backward(retain_graph=True)
-                    optimizer.step("wd")
+                    phase_begin("wd")
+                    (d_loss_slm / grad_accum).backward(retain_graph=True)
+                    if update:
+                        optimizer.step("wd")
+                    phase_end("wd", stepped=update)
 
             else:
                 d_loss_slm, loss_gen_lm = 0, 0
