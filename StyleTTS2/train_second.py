@@ -106,6 +106,10 @@ def main(config_path):
     loss_params = Munch(config["loss_params"])
     diff_epoch = loss_params.diff_epoch
     joint_epoch = loss_params.joint_epoch
+    # Joint training's parts, separately switchable: the decoder and style encoder can stay frozen, and the SLM
+    # adversary can stay off. The waveform discriminators train only while their loss is weighted (lambda_gen > 0).
+    freeze_decoder = config.get("freeze_decoder", False)
+    slm_adversarial = config.get("slm_adversarial", True)
 
     optimizer_params = Munch(config["optimizer_params"])
 
@@ -254,8 +258,14 @@ def main(config_path):
         _ = [model[key].train() for key in model]
 
         # Initialize predictor_encoder from trained style_encoder
-        # (predictor_encoder is not trained in Stage 1)
-        model.predictor_encoder = copy.deepcopy(model.style_encoder)
+        # (predictor_encoder is not trained in Stage 1). When continuing from a
+        # Stage 2 checkpoint, whose predictor_encoder is trained, keep it
+        # instead: a Stage 1 checkpoint carries an untrained one too, so the
+        # checkpoint cannot tell, and the config has to say.
+        if config.get("keep_predictor_encoder", False):
+            print("Keeping the checkpoint's own predictor_encoder (a Stage 2 checkpoint)")
+        else:
+            model.predictor_encoder = copy.deepcopy(model.style_encoder)
 
     # DP — must happen AFTER load_checkpoint so state dict keys match
     # (DataParallel adds 'module.' prefix which breaks strict=False loading)
@@ -360,7 +370,7 @@ def main(config_path):
 
         _ = [model[key].train() for key in model]
 
-        if epoch >= joint_epoch:
+        if epoch >= joint_epoch and loss_params.lambda_gen > 0:
             start_ds = True
 
         steps = itertools.islice(train_dataloader, len(train_dataloader) - skip_steps)
@@ -649,10 +659,11 @@ def main(config_path):
             if epoch >= diff_epoch:
                 optimizer.step("diffusion")
 
-            if epoch >= joint_epoch:
+            if epoch >= joint_epoch and not freeze_decoder:
                 optimizer.step("style_encoder")
                 optimizer.step("decoder")
 
+            if epoch >= joint_epoch and slm_adversarial:
                 # randomly pick whether to use in-distribution text
                 if np.random.rand() < 0.5:
                     use_ind = True
@@ -781,6 +792,7 @@ def main(config_path):
         loss_test = 0
         loss_align = 0
         loss_f = 0
+        loss_slm = 0  # the WavLM feature distance, training's LM term, on held-out clips
         _ = [model[key].eval() for key in model]
 
         with torch.no_grad():
@@ -909,6 +921,8 @@ def main(config_path):
                     loss_test += (loss_mel).mean()
                     loss_align += (loss_dur).mean()
                     loss_f += (loss_F0).mean()
+                    # squeeze(1), not squeeze(): a batch of one clip keeps its batch dimension
+                    loss_slm += wl(wav.detach(), y_rec.squeeze(1)).mean()
 
                     iters_test += 1
                 except Exception as e:
@@ -918,14 +932,15 @@ def main(config_path):
 
         print("Epochs:", epoch + 1)
         logger.info(
-            "Validation loss: %.3f, Dur loss: %.3f, F0 loss: %.3f"
-            % (loss_test / iters_test, loss_align / iters_test, loss_f / iters_test)
+            "Validation loss: %.3f, Dur loss: %.3f, F0 loss: %.3f, SLM loss: %.3f"
+            % (loss_test / iters_test, loss_align / iters_test, loss_f / iters_test, loss_slm / iters_test)
             + "\n\n\n"
         )
         print("\n\n\n")
         writer.add_scalar("eval/mel_loss", loss_test / iters_test, epoch + 1)
         writer.add_scalar("eval/dur_loss", loss_align / iters_test, epoch + 1)
         writer.add_scalar("eval/F0_loss", loss_f / iters_test, epoch + 1)
+        writer.add_scalar("eval/slm_loss", loss_slm / iters_test, epoch + 1)
 
         if epoch % saving_epoch == 0:
             if (loss_test / iters_test) < best_loss:

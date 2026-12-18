@@ -866,8 +866,15 @@ def load_checkpoint(model, optimizer, path, load_only_params=True, ignore_module
     params = state["net"]
     for key in model:
         if key in params and key not in ignore_modules:
-            print("%s loaded" % key)
-            model[key].load_state_dict(params[key], strict=False)
+            weights = params[key]
+            # A checkpoint saved from DataParallel-wrapped modules has every key prefixed "module."; loaded into an
+            # unwrapped module with strict=False, each of them would be skipped without a word.
+            if (any(k.startswith("module.") for k in weights)
+                    and not any(k.startswith("module.") for k in model[key].state_dict())):
+                weights = {k.removeprefix("module."): v for k, v in weights.items()}
+            missing, unexpected = model[key].load_state_dict(weights, strict=False)
+            print("%s loaded" % key + (" (%d keys missing, %d unexpected)" % (len(missing), len(unexpected))
+                                       if missing or unexpected else ""))
     _ = [model[key].eval() for key in model]
 
     if not load_only_params:
