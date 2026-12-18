@@ -6,7 +6,8 @@ import pytest
 import yaml
 
 _PROJECT_ROOT = Path(__file__).parent.parent
-sys.path.append(str(_PROJECT_ROOT / "StyleTTS2"))
+_STYLETTS2_DIR = _PROJECT_ROOT.parent / "StyleTTS2"
+sys.path.append(str(_STYLETTS2_DIR))
 
 from text_utils import TextCleaner
 
@@ -20,18 +21,10 @@ def _load_target_files():
         cfg = yaml.safe_load(f)
     data = cfg["data_params"]
     
-    # Adjust paths to be relative to _PROJECT_ROOT
-    # The config paths like "../training/train_list.txt" are relative to the parent of _PROJECT_ROOT.
-    # We need them relative to _PROJECT_ROOT itself.
-    # So, we take the parts of the path after ".."
-    adjusted_train_data = Path(*Path(data["train_data"]).parts[1:])
-    adjusted_val_data = Path(*Path(data["val_data"]).parts[1:])
-    adjusted_ood_data = Path(*Path(data["OOD_data"]).parts[1:])
-
+    # The config's paths are relative to StyleTTS2/, where training runs.
     return [
-        str(_PROJECT_ROOT / adjusted_train_data),
-        str(_PROJECT_ROOT / adjusted_val_data),
-        str(_PROJECT_ROOT / adjusted_ood_data),
+        str((_STYLETTS2_DIR / data[key]).resolve())
+        for key in ("train_data", "val_data", "OOD_data")
     ]
 
 
