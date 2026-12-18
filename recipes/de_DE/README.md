@@ -3,6 +3,11 @@
 <img src="docs/images/kikiri-tts-logo.png" alt="kikiri-tts logo" width="150">
 
 > [!NOTE]
+> **In Kokkoro**: this is kikiri-tts's own README, kept as the German recipe's documentation. Its paths and its setup
+> are kikiri-tts's: in Kokkoro, its scripts run from `recipes/de_DE/`, and its general tools are in `tools/` at the
+> repository's root. Where each part is now, and what Kokkoro changed: the addendum at the end of `NOTICE`.
+
+> [!NOTE]
 > This repository was formerly named `kokoro-deutsch`. The Python package and the
 > published HuggingFace model still use the old `kokoro-deutsch` name.
 

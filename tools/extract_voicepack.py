@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Originates from kikiri-tts (https://github.com/semidark/kikiri-tts), scripts/extract_voicepack.py.
+# Copyright 2026 semidark. Licensed under the Apache License 2.0: see recipes/de_DE/LICENSE and NOTICE.
+# Changed in Kokkoro: checkpoints load with weights_only=True, and the style encoders' spectral norms are converged
+# before use (semidark/kikiri-tts#48); moved to tools/, its usage examples run from the repository's root.
 """
 Kokoro German: Extract Voicepack
 =================================

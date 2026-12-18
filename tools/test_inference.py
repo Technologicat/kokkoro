@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Originates from kikiri-tts (https://github.com/semidark/kikiri-tts), scripts/test_inference.py.
+# Copyright 2026 semidark. Licensed under the Apache License 2.0: see recipes/de_DE/LICENSE and NOTICE.
+# Changed in Kokkoro: moved to tools/; finds kokoro/ at the repository's root, defaults to the German recipe's model
+# config, and its usage examples run from the repository's root.
 """
 Kokoro German: Test Inference
 ==============================

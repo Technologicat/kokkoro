@@ -35,3 +35,34 @@ The following directories contain original work by this project's contributors:
   configs/     — Training configuration for German fine-tuning
   docs/        — Training guide and documentation
   training/    — Training data lists and OOD texts (audio files excluded)
+
+════════════════════════════════════════════════════════════════════════════════
+
+Addendum by Kokkoro (https://github.com/Technologicat/kokkoro). Not part of
+kikiri-tts's notice above, which is kept as kikiri-tts wrote it.
+
+kikiri-tts is included in Kokkoro, arranged by role. Its paths, and where
+each part is in Kokkoro:
+
+  kokoro/        (submodule)   ->  kokoro/, from semidark/kokoro
+  StyleTTS2/     (submodule)   ->  StyleTTS2/, from semidark/StyleTTS2, with
+                                   Kokkoro's own changes on top
+  scripts/prepare_dataset.py   ->  recipes/de_DE/scripts/
+  scripts/prepare_training.py  ->  recipes/de_DE/scripts/
+  scripts/extract_voicepack.py ->  tools/
+  scripts/test_inference.py    ->  tools/
+  checks/, configs/, docs/, training/, README.md, AGENTS.md
+                               ->  recipes/de_DE/
+  pyproject.toml, uv.lock      ->  removed: Kokkoro packages the parts itself
+
+Files Kokkoro changed:
+
+  configs/config_german_ft.yml      paths, for the layout above
+  checks/check_phoneme_lengths.py   resolves the config's paths from StyleTTS2/
+  checks/test_monotonic_align.py    path to StyleTTS2/
+  README.md                         a note on its place in Kokkoro, at the top
+  tools/extract_voicepack.py        checkpoints load with weights_only=True;
+                                    the style encoders' spectral norms are
+                                    converged before use (semidark/kikiri-tts#48);
+                                    usage examples
+  tools/test_inference.py           paths and usage examples
