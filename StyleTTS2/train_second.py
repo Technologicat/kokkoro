@@ -678,7 +678,11 @@ def main(config_path):
             )
 
             y_rec_gt = wav.unsqueeze(1)
-            y_rec_gt_pred = model.decoder(en, F0_real, N_real, s)
+            # No gradient through it reaches a module that is stepped: in joint training it is used only detached (the SLM
+            # adversary), and before it, it is the mel loss's target, its gradient reaching only the decoder and style
+            # encoder, which are not stepped then. Without its graph, the step holds one full-waveform decoder pass less.
+            with torch.no_grad():
+                y_rec_gt_pred = model.decoder(en, F0_real, N_real, s)
 
             if epoch >= joint_epoch:
                 # ground truth from recording
