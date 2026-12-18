@@ -1,6 +1,7 @@
 import os
 import os.path as osp
 import re
+import types
 import sys
 import yaml
 import shutil
@@ -191,6 +192,21 @@ def main(config_path):
         else:
             start_epoch = 0
             iters = 0
+
+    # The pitch extractor's target pitch is computed without gradients, so it never trains, yet every module is put
+    # in train mode, so its batch norm would normalize each batch by that batch's own statistics and drift its running
+    # ones. With `pitch_extractor_eval` it gets its pretrained statistics back and stays in eval mode, whatever
+    # `.train()` is called on it: the same map at any batch size.
+    if config.get("pitch_extractor_eval", False):
+        getattr(model.pitch_extractor, "module", model.pitch_extractor).load_state_dict(
+            load_F0_models(config.get("F0_path", False)).state_dict())
+        model.pitch_extractor.train = types.MethodType(lambda self, mode=True: nn.Module.train(self, False),
+                                                       model.pitch_extractor)
+        model.pitch_extractor.eval()
+        # Nothing needs its gradients (it is never stepped, and its input is the recording), and cuDNN cannot run its
+        # LSTM's backward pass in eval mode.
+        model.pitch_extractor.forward = torch.no_grad()(model.pitch_extractor.forward)
+        print("Pitch extractor: pretrained statistics, held in eval mode")
 
     # in case not distributed
     try:
