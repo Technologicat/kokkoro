@@ -626,6 +626,15 @@ class UpSample1d(nn.Module):
             return F.interpolate(x, scale_factor=2, mode="nearest")
 
 
+def _as_batch_of_curves(x):
+    """`x`, a curve per frame, as (batch, frames): from (batch, 1, frames), (batch, frames, 1) or (frames,)."""
+    if x.dim() == 3:
+        x = x.squeeze(1) if x.shape[1] == 1 else x.squeeze(-1)
+    if x.dim() == 1:
+        x = x.unsqueeze(0)
+    return x
+
+
 class Decoder(nn.Module):
     def __init__(
         self,
@@ -676,6 +685,9 @@ class Decoder(nn.Module):
         )
 
     def forward(self, asr, F0_curve, N, s):
+        # F0 and energy are (batch, frames); accept them with a channel dimension on either side, or as a single
+        # clip's 1-D curve
+        F0_curve, N = _as_batch_of_curves(F0_curve), _as_batch_of_curves(N)
         if self.training:
             downlist = [0, 3, 7]
             F0_down = downlist[random.randint(0, 2)]
