@@ -7,7 +7,7 @@ import pytest
 import torch
 
 _PROJECT_ROOT = Path(__file__).parent.parent
-sys.path.append(str(_PROJECT_ROOT / "StyleTTS2"))
+sys.path.append(str(_PROJECT_ROOT.parents[1] / "StyleTTS2"))
 
 from utils import maximum_path
 

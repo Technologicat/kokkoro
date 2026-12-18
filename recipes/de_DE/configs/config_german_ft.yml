@@ -3,7 +3,7 @@ epochs: 10
 epochs_1st: 10
 epochs_2nd: 10
 save_freq: 1
-pretrained_model: "../kikiri-tts/training/kokoro_base.pth"
+pretrained_model: "../recipes/de_DE/training/kokoro_base.pth"
 first_stage_path: "first_stage.pth"
 load_only_params: true
 second_stage_load_pretrained: false  # false = load from first_stage.pth (recommended)
@@ -21,10 +21,10 @@ log_dir: "logs/kokoro-deutsch"
 
 # ── Data ─────────────────────────────────────────────────────────────────────
 data_params:
-  train_data: "../kikiri-tts/training/train_list.txt"
-  val_data: "../kikiri-tts/training/val_list.txt"
-  root_path: "../kikiri-tts/dataset/audio"
-  OOD_data: "../kikiri-tts/training/OOD_texts.txt"
+  train_data: "../recipes/de_DE/training/train_list.txt"
+  val_data: "../recipes/de_DE/training/val_list.txt"
+  root_path: "../recipes/de_DE/dataset/audio"
+  OOD_data: "../recipes/de_DE/training/OOD_texts.txt"
   min_length: 50                    # min phoneme sequence length (chars)
   num_workers:  24                  # CPU workers for data loading
 
@@ -126,7 +126,7 @@ training:
   save_freq: 2
   log_interval: 10
   eval_interval: 500
-  pretrained_model: "../kikiri-tts/training/kokoro_base.pth"
+  pretrained_model: "../recipes/de_DE/training/kokoro_base.pth"
   load_only_params: true
   second_stage_load_pretrained: false
 

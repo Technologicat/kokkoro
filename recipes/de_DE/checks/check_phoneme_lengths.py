@@ -6,7 +6,7 @@ import pytest
 import yaml
 
 _PROJECT_ROOT = Path(__file__).parent.parent
-_STYLETTS2_DIR = _PROJECT_ROOT.parent / "StyleTTS2"
+_STYLETTS2_DIR = _PROJECT_ROOT.parents[1] / "StyleTTS2"
 sys.path.append(str(_STYLETTS2_DIR))
 
 from text_utils import TextCleaner

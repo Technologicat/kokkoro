@@ -6,21 +6,21 @@ Tests the fine-tuned Kokoro model with a German phonetic test set.
 
 Usage:
     # Zero-config sanity check (downloads reference model + voicepack from HF)
-    python scripts/test_inference.py
+    python tools/test_inference.py
 
     # Convert checkpoint + run inference
-    python scripts/test_inference.py \
+    python tools/test_inference.py \
         --checkpoint StyleTTS2/logs/kokoro_german/epoch_1st_00002.pth \
         --voicepack voices/dm_daniel_epoch3.pt \
         --output-dir test_output/epoch3
 
     # Use a previously converted model
-    python scripts/test_inference.py \
+    python tools/test_inference.py \
         --model voices/kokoro_german_epoch3.pth \
         --voicepack voices/dm_daniel_epoch3.pt
 
     # Run on CPU
-    python scripts/test_inference.py \
+    python tools/test_inference.py \
         --checkpoint StyleTTS2/logs/kokoro_german/epoch_1st_00002.pth \
         --voicepack voices/dm_daniel_epoch3.pt \
         --device cpu
@@ -31,7 +31,7 @@ import sys
 from pathlib import Path
 
 # Prefer the repository's kokoro over any pip-installed kokoro package
-_repo_root = Path(__file__).resolve().parents[2]
+_repo_root = Path(__file__).resolve().parents[1]
 _kokoro_submodule = _repo_root / "kokoro"
 if _kokoro_submodule.exists() and str(_kokoro_submodule) not in sys.path:
     sys.path.insert(0, str(_kokoro_submodule))
@@ -39,7 +39,7 @@ if _kokoro_submodule.exists() and str(_kokoro_submodule) not in sys.path:
 # Default reference model used for zero-config verification runs.
 # When neither --checkpoint/--model nor --voicepack is provided, the script
 # lazily downloads these from HuggingFace into a local cache directory so a
-# fresh clone can run `uv run scripts/test_inference.py` with no arguments.
+# fresh clone can run `uv run tools/test_inference.py` with no arguments.
 DEFAULT_REPO_ID = "kikiri-tts/kikiri-german-martin"
 DEFAULT_MODEL_FILENAME = "kikiri_german_martin_ep10.pth"
 DEFAULT_VOICE_FILENAME = "voices/martin.pt"
@@ -294,7 +294,7 @@ def main():
     )
     parser.add_argument(
         "--config",
-        default="training/config.json",
+        default="recipes/de_DE/training/config.json",
         help="Path to Kokoro config.json",
     )
     parser.add_argument(
