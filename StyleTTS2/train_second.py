@@ -817,63 +817,66 @@ def main(config_path):
                 )
 
                 if slm_out is None:
-                    continue
+                    # Fewer than two clips long enough for the SLM adversary: skip its two phases
+                    # this step, but not the rest of the step (the step count, the log, the resume
+                    # save, a pause request).
+                    d_loss_slm, loss_gen_lm = 0, 0
+                else:
+                    d_loss_slm, loss_gen_lm, y_pred = slm_out
 
-                d_loss_slm, loss_gen_lm, y_pred = slm_out
+                    # SLM generator loss
+                    phase_begin("lm")
+                    check_finite("loss_gen_lm", loss_gen_lm, epoch, i)
+                    (loss_gen_lm / grad_accum).backward()
 
-                # SLM generator loss
-                phase_begin("lm")
-                check_finite("loss_gen_lm", loss_gen_lm, epoch, i)
-                (loss_gen_lm / grad_accum).backward()
-
-                if update:
-                    # compute the gradient norm
-                    total_norm = {}
-                    for key in model.keys():
-                        total_norm[key] = 0
-                        parameters = [
-                            p
-                            for p in model[key].parameters()
-                            if p.grad is not None and p.requires_grad
-                        ]
-                        for p in parameters:
-                            param_norm = p.grad.detach().data.norm(2)
-                            total_norm[key] += param_norm.item() ** 2
-                        total_norm[key] = total_norm[key] ** 0.5
-
-                    # gradient scaling
-                    if total_norm["predictor"] > slmadv_params.thresh:
-                        for key in model.keys():
-                            for p in model[key].parameters():
-                                if p.grad is not None:
-                                    p.grad *= 1 / total_norm["predictor"]
-
-                    for p in model.predictor.duration_proj.parameters():
-                        if p.grad is not None:
-                            p.grad *= slmadv_params.scale
-
-                    for p in model.predictor.lstm.parameters():
-                        if p.grad is not None:
-                            p.grad *= slmadv_params.scale
-
-                    for p in model.diffusion.parameters():
-                        if p.grad is not None:
-                            p.grad *= slmadv_params.scale
-
-                    optimizer.step("bert_encoder")
-                    optimizer.step("bert")
-                    optimizer.step("predictor")
-                    optimizer.step("diffusion")
-                phase_end("lm", stepped=update)
-
-                # SLM discriminator loss
-                if d_loss_slm != 0:
-                    phase_begin("wd")
-                    check_finite("d_loss_slm", d_loss_slm, epoch, i)
-                    (d_loss_slm / grad_accum).backward(retain_graph=True)
                     if update:
-                        optimizer.step("wd")
-                    phase_end("wd", stepped=update)
+                        # compute the gradient norm
+                        total_norm = {}
+                        for key in model.keys():
+                            total_norm[key] = 0
+                            parameters = [
+                                p
+                                for p in model[key].parameters()
+                                if p.grad is not None and p.requires_grad
+                            ]
+                            for p in parameters:
+                                param_norm = p.grad.detach().data.norm(2)
+                                total_norm[key] += param_norm.item() ** 2
+                            total_norm[key] = total_norm[key] ** 0.5
+
+                        # gradient scaling
+                        if total_norm["predictor"] > slmadv_params.thresh:
+                            for key in model.keys():
+                                for p in model[key].parameters():
+                                    if p.grad is not None:
+                                        p.grad *= 1 / total_norm["predictor"]
+
+                        for p in model.predictor.duration_proj.parameters():
+                            if p.grad is not None:
+                                p.grad *= slmadv_params.scale
+
+                        for p in model.predictor.lstm.parameters():
+                            if p.grad is not None:
+                                p.grad *= slmadv_params.scale
+
+                        for p in model.diffusion.parameters():
+                            if p.grad is not None:
+                                p.grad *= slmadv_params.scale
+
+                        optimizer.step("bert_encoder")
+                        optimizer.step("bert")
+                        optimizer.step("predictor")
+                        optimizer.step("diffusion")
+                    phase_end("lm", stepped=update)
+
+                    # SLM discriminator loss
+                    if d_loss_slm != 0:
+                        phase_begin("wd")
+                        check_finite("d_loss_slm", d_loss_slm, epoch, i)
+                        (d_loss_slm / grad_accum).backward(retain_graph=True)
+                        if update:
+                            optimizer.step("wd")
+                        phase_end("wd", stepped=update)
 
             else:
                 d_loss_slm, loss_gen_lm = 0, 0
