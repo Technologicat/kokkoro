@@ -450,6 +450,28 @@ def main(config_path):
     # The spectral norms' saved estimates can lag their weights far behind (a Stage 2 checkpoint's moved by up to 1.4
     # when converged), so the first steps would normalize by stale ones, and how many train-mode calls a step makes
     # would change the result. With `spectral_norm_warmup`, converge them once, after every load.
+    # Parts of the decoder kept fixed through joint training, by submodule name (`generator.noise_convs`, ...): their
+    # parameters get no gradient, so the decoder's optimizer leaves them as loaded.
+    frozen_parts = config.get("freeze_decoder_parts", [])
+
+    def under(name, part):
+        while name.startswith("module."):  # however many wrappers
+            name = name.removeprefix("module.")
+        return name == part or name.startswith(part + ".")
+
+    if frozen_parts:
+        names = [name for name, _ in model.decoder.named_parameters()]
+        unmatched = [part for part in frozen_parts if not any(under(name, part) for name in names)]
+        if unmatched:
+            raise ValueError("freeze_decoder_parts: no decoder parameter under %s" % ", ".join(unmatched))
+        frozen = 0
+        for name, param in model.decoder.named_parameters():
+            if any(under(name, part) for part in frozen_parts):
+                param.requires_grad_(False)
+                frozen += param.numel()
+        total = sum(param.numel() for param in model.decoder.parameters())
+        print("Decoder parts frozen (%s): %d of %d parameters" % (", ".join(frozen_parts), frozen, total))
+
     if config.get("spectral_norm_warmup", False):
         count, capped, most, seconds = converge_spectral_norms(model)
         print("Spectral norms: %d iterated, %d of them to the cap; at most %d iterations, %.1f s"
