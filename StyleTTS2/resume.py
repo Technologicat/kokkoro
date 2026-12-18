@@ -46,6 +46,18 @@ def describe(optimizer, iters, *, key):
     return f"iters={iters}, {key}: lr={lr:.6g}, adam step={adam_step}, scheduler step={scheduler.last_epoch}"
 
 
+def _numpy_state():
+    """numpy's random state in types `torch.load` accepts with `weights_only=True`: its key array as a tensor."""
+    name, keys, pos, has_gauss, cached_gaussian = np.random.get_state()
+    return {"name": name, "keys": torch.from_numpy(keys.astype(np.int64)), "pos": int(pos),
+            "has_gauss": int(has_gauss), "cached_gaussian": float(cached_gaussian)}
+
+
+def _set_numpy_state(state):
+    np.random.set_state((state["name"], state["keys"].numpy().astype(np.uint32), state["pos"], state["has_gauss"],
+                         state["cached_gaussian"]))
+
+
 def save(path, model, optimizer, *, epoch, step, iters, extra=None):
     """Write a resume checkpoint atomically: to a temporary file, then renamed over `path`."""
     state = {
@@ -56,7 +68,7 @@ def save(path, model, optimizer, *, epoch, step, iters, extra=None):
         "val_loss": None,
         "epoch": epoch,
         "step": step,
-        "rng": {"python": random.getstate(), "numpy": np.random.get_state(),
+        "rng": {"python": random.getstate(), "numpy": _numpy_state(),
                 "torch": torch.get_rng_state(), "cuda": torch.cuda.get_rng_state_all()},
         "extra": extra or {},
     }
@@ -67,7 +79,7 @@ def save(path, model, optimizer, *, epoch, step, iters, extra=None):
 
 def load(path, model, optimizer):
     """Restore a resume checkpoint into `model` and `optimizer` (strictly), and the RNGs. Returns the state dict."""
-    state = torch.load(path, map_location="cpu")
+    state = torch.load(path, map_location="cpu", weights_only=True)
     for key in model:
         model[key].load_state_dict(state["net"][key])
     for key, opt_state in state["optimizer"]:
@@ -76,7 +88,7 @@ def load(path, model, optimizer):
         optimizer.schedulers[key].load_state_dict(sched_state)
     rng = state["rng"]
     random.setstate(rng["python"])
-    np.random.set_state(rng["numpy"])
+    _set_numpy_state(rng["numpy"])
     torch.set_rng_state(rng["torch"])
     torch.cuda.set_rng_state_all(rng["cuda"])
     return state

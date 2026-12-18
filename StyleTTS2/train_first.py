@@ -8,11 +8,6 @@ import shutil
 import numpy as np
 import torch
 
-if getattr(torch, "_original_load", None) is None:
-    torch._original_load = torch.load
-    torch.load = lambda *args, **kwargs: torch._original_load(
-        *args, **{**kwargs, "weights_only": False}
-    )
 import click
 import warnings
 
@@ -25,11 +20,6 @@ from munch import Munch
 import numpy as np
 import torch
 
-if getattr(torch, "_original_load", None) is None:
-    torch._original_load = torch.load
-    torch.load = lambda *args, **kwargs: torch._original_load(
-        *args, **{**kwargs, "weights_only": False}
-    )
 from torch import nn
 import torch.nn.functional as F
 import torchaudio
