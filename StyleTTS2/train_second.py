@@ -8,8 +8,6 @@ from munch import Munch
 import numpy as np
 import torch
 
-torch.autograd.set_detect_anomaly(True)
-
 if getattr(torch, "_original_load", None) is None:
     torch._original_load = torch.load
     torch.load = lambda *args, **kwargs: torch._original_load(
@@ -71,6 +69,19 @@ logger.addHandler(handler)
 @click.option("-p", "--config_path", default="Configs/config.yml", type=str)
 def main(config_path):
     config = yaml.safe_load(open(config_path))
+    # Autograd's anomaly detection is a debugging aid, and slows training. Off by default; `detect_anomaly: true`
+    # turns it on, to find the operation behind a loss that is not finite.
+    detect_anomaly = config.get("detect_anomaly", False)
+    torch.autograd.set_detect_anomaly(detect_anomaly)
+
+    def check_finite(name, loss, epoch, step):
+        """Without anomaly detection, stop on a loss that is not finite, before its backward pass can carry it into
+        the weights, and say how to trace it."""
+        if not detect_anomaly and not torch.isfinite(loss).all():
+            raise RuntimeError(
+                "%s is not finite at epoch %d, step %d; rerun from the last checkpoint with detect_anomaly: true "
+                "to find the operation that produced it (it may not recur)" % (name, epoch + 1, step + 1)
+            )
 
     log_dir = config["log_dir"]
     if not osp.exists(log_dir):
@@ -686,6 +697,7 @@ def main(config_path):
             if start_ds:
                 phase_begin("d")
                 d_loss = dl(wav.detach(), y_rec.detach()).mean()
+                check_finite("d_loss", d_loss, epoch, i)
                 (d_loss / grad_accum).backward()
                 if update:
                     optimizer.step("msd")
@@ -742,6 +754,7 @@ def main(config_path):
             )
 
             running_loss += loss_mel.item()
+            check_finite("g_loss", g_loss, epoch, i)
             (g_loss / grad_accum).backward()
 
             if update:
@@ -789,6 +802,7 @@ def main(config_path):
 
                 # SLM generator loss
                 phase_begin("lm")
+                check_finite("loss_gen_lm", loss_gen_lm, epoch, i)
                 (loss_gen_lm / grad_accum).backward()
 
                 if update:
@@ -834,6 +848,7 @@ def main(config_path):
                 # SLM discriminator loss
                 if d_loss_slm != 0:
                     phase_begin("wd")
+                    check_finite("d_loss_slm", d_loss_slm, epoch, i)
                     (d_loss_slm / grad_accum).backward(retain_graph=True)
                     if update:
                         optimizer.step("wd")
