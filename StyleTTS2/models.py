@@ -861,6 +861,41 @@ def build_model(args, text_aligner, pitch_extractor, bert):
     return nets
 
 
+def converge_spectral_norms(model, tolerance=1e-6, max_iterations=10000):
+    """Run every spectral normalization's power iteration until its estimate stops moving.
+
+    A spectral norm keeps its estimate of the weight's top singular vector (u, v) as buffers, saved with a checkpoint
+    and advanced by one power iteration per forward pass in train mode; a checkpoint's estimate can lag its weights far
+    behind. This iterates each one on its weights alone (no data) until u moves by less than `tolerance` (relative) in
+    one iteration, or `max_iterations` are done (float32 resolves about 1.2e-7, so a tolerance much below 1e-6 is never
+    met). Returns (weights iterated, weights that reached the cap, most iterations needed, seconds taken).
+    """
+    import time
+    from torch.nn.utils import parametrize
+
+    start, count, capped, most = time.monotonic(), 0, 0, 0
+    with torch.no_grad():
+        for net in model.values():
+            for module in net.modules():
+                if not parametrize.is_parametrized(module, "weight"):
+                    continue
+                for p in module.parametrizations.weight:
+                    if "SpectralNorm" not in type(p).__name__:
+                        continue
+                    mode = module.training
+                    module.train()
+                    for k in range(1, max_iterations + 1):
+                        before = p._u.clone()
+                        module.weight  # in train mode, each access is one power iteration
+                        if (p._u - before).norm() <= tolerance * before.norm():
+                            break
+                    else:
+                        capped += 1
+                    module.train(mode)
+                    count, most = count + 1, max(most, k)
+    return count, capped, most, time.monotonic() - start
+
+
 def load_checkpoint(model, optimizer, path, load_only_params=True, ignore_modules=[]):
     state = torch.load(path, map_location="cpu")
     params = state["net"]

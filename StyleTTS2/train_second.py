@@ -441,6 +441,14 @@ def main(config_path):
 
     steps_per_epoch = len(train_dataloader) * (grad_accum if micro_batch_size else 1)
 
+    # The spectral norms' saved estimates can lag their weights far behind (a Stage 2 checkpoint's moved by up to 1.4
+    # when converged), so the first steps would normalize by stale ones, and how many train-mode calls a step makes
+    # would change the result. With `spectral_norm_warmup`, converge them once, after every load.
+    if config.get("spectral_norm_warmup", False):
+        count, capped, most, seconds = converge_spectral_norms(model)
+        print("Spectral norms: %d iterated, %d of them to the cap; at most %d iterations, %.1f s"
+              % (count, capped, most, seconds))
+
     for epoch in range(start_epoch, epochs):
         running_loss = 0
         phase_sums.clear()
