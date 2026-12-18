@@ -114,6 +114,14 @@ def main(config_path):
     # Gradient accumulation: an optimizer step every `grad_accum` batches, on their mean gradient, for a recipe's
     # batch where memory does not fit it (1: a step every batch).
     grad_accum = config.get("grad_accum", 1)
+    # Micro-batches: load batches of `batch_size` and train each as micro-batches of `micro_batch_size`, accumulating
+    # their gradients, for a batch that does not fit in memory. Unlike `grad_accum` alone, each micro-batch is cropped
+    # to the length the whole batch would be, its shortest clip's, so the training matches the full batch's (0: off).
+    micro_batch_size = config.get("micro_batch_size", 0)
+    if micro_batch_size:
+        if grad_accum != 1 or batch_size % micro_batch_size:
+            raise ValueError("micro_batch_size must divide batch_size, and replaces grad_accum")
+        grad_accum = batch_size // micro_batch_size
 
     optimizer_params = Munch(config["optimizer_params"])
 
@@ -136,7 +144,7 @@ def main(config_path):
         root_path,
         OOD_data=OOD_data,
         min_length=min_length,
-        batch_size=batch_size,
+        batch_size=micro_batch_size or batch_size,
         validation=True,
         num_workers=0,
         device=device,
@@ -408,6 +416,31 @@ def main(config_path):
             for q in params:
                 q.grad = None
 
+    def micro_batches(loader):
+        """(batch, shortest) for each batch of `loader`: with micro-batches, each batch split into them, every one
+        trimmed to its own longest text and mel as a batch of its size is padded, with the whole batch's shortest mel
+        length for the crop; otherwise each batch as it is, with None."""
+        for batch in loader:
+            if not micro_batch_size:
+                yield batch, None
+                continue
+            waves, texts, input_lengths, ref_texts, ref_lengths, mels, mel_lengths, ref_mels = batch
+            shortest = mel_lengths.min()
+            for k in range(0, len(waves), micro_batch_size):
+                m = slice(k, k + micro_batch_size)
+                yield (
+                    waves[m],
+                    texts[m, : int(input_lengths[m].max())],
+                    input_lengths[m],
+                    ref_texts[m, : int(ref_lengths[m].max())],
+                    ref_lengths[m],
+                    mels[m, :, : int(mel_lengths[m].max())],
+                    mel_lengths[m],
+                    ref_mels[m],
+                ), shortest
+
+    steps_per_epoch = len(train_dataloader) * (grad_accum if micro_batch_size else 1)
+
     for epoch in range(start_epoch, epochs):
         running_loss = 0
         phase_sums.clear()
@@ -420,8 +453,8 @@ def main(config_path):
         if epoch >= joint_epoch and loss_params.lambda_gen > 0:
             start_ds = True
 
-        steps = itertools.islice(train_dataloader, len(train_dataloader) - skip_steps)
-        for i, batch in enumerate(steps, start=skip_steps):
+        steps = itertools.islice(micro_batches(train_dataloader), steps_per_epoch - skip_steps)
+        for i, (batch, shortest) in enumerate(steps, start=skip_steps):
             update = (i + 1) % grad_accum == 0  # the last batch of an accumulation, when the optimizers step
             waves = batch[0]
             batch = [b.to(device) for b in batch[1:]]
@@ -574,8 +607,10 @@ def main(config_path):
 
                 sys.exit(1)
 
-            mel_len = min(int(mel_input_length.min().item() / 2 - 1), max_len // 2)
-            mel_len_st = int(mel_input_length.min().item() / 2 - 1)
+            if shortest is None:
+                shortest = mel_input_length.min()
+            mel_len = min(int(shortest.item() / 2 - 1), max_len // 2)
+            mel_len_st = int(shortest.item() / 2 - 1)
             en = []
             gt = []
             st = []
@@ -808,7 +843,7 @@ def main(config_path):
                         epoch + 1,
                         epochs,
                         i + 1,
-                        len(train_list) // batch_size,
+                        steps_per_epoch,
                         running_loss / log_interval,
                         d_loss,
                         loss_dur,
