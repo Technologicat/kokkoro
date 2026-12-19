@@ -5,6 +5,28 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## kokoro's CustomSTFT differs from torch.stft
+
+*Cluster: kokoro · Cost: ? · Gate: none · Filed: 2026-12-19*
+
+Two of kokoro's own tests fail, upstream as well as here, under torch 2.11 and 2.16 alike:
+`test_stft_reconstruction` (CustomSTFT's output differs from `torch.stft` beyond `rtol=1e-3, atol=1e-3`) and
+`test_different_window_sizes` (one window size returns 15872 samples for 16000 in). CustomSTFT is the path Kokoro
+uses for ONNX export (`disable_complex=True`); ordinary inference uses TorchSTFT. Both tests are marked
+`xfail(strict=True)`, so a fix shows as their passing. Whether the fault is in CustomSTFT or in the tests' tolerances
+is not known.
+
+## German: decimals of four or more digits, and "Euro" spelled out
+
+*Cluster: misaki · Cost: S · Gate: none · Filed: 2026-12-19*
+
+Two gaps in misaki's German normalizer, measured 2026-12-19:
+
+- **A decimal with four or more digits before the comma keeps the comma**: "1000,5 Kilo" becomes "eintausend,fünf
+  Kilo", where "999,50 Kilo" is read *neunhundertneunundneunzig Komma fünf null*.
+- **Money is read as money only with the € sign**: "1000,50 €" becomes *eintausend Euro und fünfzig Cent*, but
+  "3,50 Euro" becomes *drei Komma fünf null Euro*.
+
 ## German with Kokoro's own voices
 
 *Cluster: languages · Cost: S to evaluate · Gate: none · Filed: 2026-12-19*
