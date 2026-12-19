@@ -33,7 +33,9 @@ below pick one.
   table in `data/fi_abbreviations.tsv`, which gives each a reading and the stem a case ending attaches to. One
   not in the table is read as a word when it is easy to say as one (a vowel, at most one consonant at the start,
   no three consonants in a row, not ending in two; `NATO`), and spelled letter by letter otherwise (`SDP`:
-  *äs-dee-pee*). Two-letter acronyms are always spelled.
+  *äs-dee-pee*). Two-letter acronyms are always spelled. A few are read as the words they stand for, in the case
+  their ending gives (`KD:n`: *kristillisdemokraattien*), from `EXPANDED`; not as the first part of a compound
+  (`KD-puu`: *koo-dee-puu*).
 
 **Stress**: espeak-ng stresses every part of a hyphenated word as primary (*ee-uu*); Finnish gives a compound's
 later parts a secondary stress, so every primary stress after the first is demoted.
@@ -79,7 +81,7 @@ WRITTEN = {
     "eKr.": "ennen Kristusta", "jKr.": "jälkeen Kristuksen", "tri": "tohtori", "prof.": "professori",
     "dos.": "dosentti", "hra": "herra", "rva": "rouva", "nti": "neiti", "Oy": "osakeyhtiö",
     "Oyj": "julkinen osakeyhtiö", "ry": "rekisteröity yhdistys", "engl.": "englanniksi", "ruots.": "ruotsiksi",
-    "suom.": "suomeksi", "lyh.": "lyhenne",
+    "suom.": "suomeksi", "lyh.": "lyhenne", "P.S.": "pee-äs",
 }
 
 # The written abbreviations that can end a sentence, whose period may also be the sentence's ("..., jne. Sitten").
@@ -405,8 +407,42 @@ def _inflected(reading, stem, ending):
     return stem + ending
 
 
+# Acronyms read as the words they stand for, in each case an ending after them can give. Plural nouns, which a stem
+# and an ending cannot build.
+EXPANDED = {
+    "KD": {"nominative": "kristillisdemokraatit", "genitive": "kristillisdemokraattien",
+           "partitive": "kristillisdemokraatteja", "inessive": "kristillisdemokraateissa",
+           "elative": "kristillisdemokraateista", "illative": "kristillisdemokraatteihin",
+           "adessive": "kristillisdemokraateilla", "ablative": "kristillisdemokraateilta",
+           "allative": "kristillisdemokraateille", "essive": "kristillisdemokraatteina",
+           "translative": "kristillisdemokraateiksi"},
+    "PS": {"nominative": "perussuomalaiset", "genitive": "perussuomalaisten", "partitive": "perussuomalaisia",
+           "inessive": "perussuomalaisissa", "elative": "perussuomalaisista", "illative": "perussuomalaisiin",
+           "adessive": "perussuomalaisilla", "ablative": "perussuomalaisilta", "allative": "perussuomalaisille",
+           "essive": "perussuomalaisina", "translative": "perussuomalaisiksi"},
+}
+
+
+def _acronym_ending_case(ending):
+    """The case a case ending written after an acronym gives ("KD:n", "PS:ssä", "KD:hen", "PS:ää"); None if none."""
+    if not ending:
+        return "nominative"
+    if re.fullmatch(r"h?[aeiouyäö]{1,2}n", ending):
+        return "illative"
+    if ending == "n":
+        return "genitive"
+    if re.fullmatch(r"t?([aä])\1?", ending):
+        return "partitive"
+    return next((case for suffix, case in _ENDING_CASES if ending == suffix), None)
+
+
 def _read_acronyms(text):
     def acronym(m):
+        # The first part of a compound ("KD-puu") keeps its reading.
+        if m.group(1) in EXPANDED and m.string[m.end():m.end() + 1] != "-":
+            maybe_words = EXPANDED[m.group(1)].get(_acronym_ending_case(m.group(3)))
+            if maybe_words is not None:
+                return maybe_words
         reading, stem = _acronym_reading(m.group(1))
         return _inflected(reading, stem, m.group(3))
     return _ACRONYM_RE.sub(acronym, text)

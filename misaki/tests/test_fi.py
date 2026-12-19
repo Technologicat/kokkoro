@@ -110,6 +110,19 @@ class TestAbbreviations:
     def test_acronym(self, text, expected):
         check(f"Se on {text} asia.", f"Se on {expected} asia.")
 
+    @pytest.mark.parametrize("text, expected", [
+        ("KD", "kristillisdemokraatit"), ("KD:n", "kristillisdemokraattien"), ("KD:hen", "kristillisdemokraatteihin"),
+        ("PS:ssä", "perussuomalaisissa"), ("PS:ää", "perussuomalaisia"), ("PS:lle", "perussuomalaisille"),
+    ])
+    def test_expanded(self, text, expected):
+        check(f"Puhe {text} kannasta.", f"Puhe {expected} kannasta.")
+
+    def test_not_expanded_in_a_compound(self):
+        check("Haku KD-puusta.", "Haku koo-dee-puusta.")
+
+    def test_postscript(self):
+        check("Terveisin Matti. P.S. Muista.", "Terveisin Matti. Pee-äs Muista.")
+
 
 @pytest.fixture(scope="module")
 def g2p():
