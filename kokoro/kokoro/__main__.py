@@ -26,6 +26,7 @@ languages = [
     "d",  # German
     "h",  # Hindi
     "e",  # Spanish
+    "F",  # Finnish
     "f",  # French
     "i",  # Italian
     "p",  # Brazilian Portuguese

@@ -13,6 +13,7 @@ ALIASES = {
     'en-gb': 'b',
     'de': 'd',
     'es': 'e',
+    'fi': 'F',
     'fr-fr': 'f',
     'hi': 'h',
     'it': 'i',
@@ -29,6 +30,7 @@ LANG_CODES = dict(
     # espeak-ng
     d='de',
     e='es',
+    F='fi',  # uppercase: f is French's, and s is kept for Swedish
     f='fr-fr',
     h='hi',
     i='it',
@@ -86,8 +88,11 @@ class KPipeline:
             repo_id = 'hexgrad/Kokoro-82M'
             print(f"WARNING: Defaulting repo_id to {repo_id}. Pass repo_id='{repo_id}' to suppress this warning.")
         self.repo_id = repo_id
-        lang_code = lang_code.lower()
-        lang_code = ALIASES.get(lang_code, lang_code)
+        # Aliases match in any case. A code is taken as given when it is a known one, and lowercased only when it is
+        # not, so that 'F' stays Finnish while 'A' still means American English.
+        lang_code = ALIASES.get(lang_code.lower(), lang_code)
+        if lang_code not in LANG_CODES:
+            lang_code = lang_code.lower()
         assert lang_code in LANG_CODES, (lang_code, LANG_CODES)
         self.lang_code = lang_code
         self.model = None
@@ -147,6 +152,9 @@ class KPipeline:
             except ImportError:
                 logger.error("You need to `pip install misaki[de]` to use lang_code='d'")
                 raise
+        elif lang_code == 'F':
+            from misaki import fi
+            self.g2p = fi.FIG2P()
         else:
             language = LANG_CODES[lang_code]
             logger.warning(f"Using EspeakG2P(language='{language}'). Chunking logic not yet implemented, so long texts may be truncated unless you split them with '\\n'.")
