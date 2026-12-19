@@ -137,6 +137,9 @@ class TestUnits:
         ("1000 kg/m³", "tuhat kilogrammaa per kuutiometri"),
         ("3 kWh/m²", "kolme kilowattituntia per neliömetri"),
         ("2 Pa·s", "kaksi pascalsekuntia"),
+        ("5 A² s", "viisi ampeeri toiseen sekuntia"),
+        ("5 A²·s/kg", "viisi ampeeri toiseen sekuntia per kilogramma"),
+        ("5 kg·s²", "viisi kilogrammasekuntia toiseen"),  # an exponent on the last factor ends nothing
         ("15 m/s", "viisitoista metriä sekunnissa"),  # the everyday reading, from the table
     ])
     def test_composite_unit(self, text, expected):
@@ -144,6 +147,7 @@ class TestUnits:
 
     def test_composite_unit_case(self):
         check("Voiman 5 N·m:n verran.", "Voiman viiden newtonmetrin verran.")
+        check("Arvo 5 A² s:n verran.", "Arvo viiden ampeeri toiseen sekunnin verran.")
 
     def test_spaced_symbols_alone_are_not_a_product(self):
         check("Matka 5 m on pitkä.", "Matka viisi metriä on pitkä.")

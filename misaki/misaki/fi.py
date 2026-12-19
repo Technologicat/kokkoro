@@ -40,7 +40,8 @@ In training, a speech recognizer's hearing picked among the readings a number al
     - The numerator is one compound, its last part in the measure's case.
     - The denominator follows *per*, in the nominative (`kg/m³`: *kilogrammaa per kuutiometri*); a negative
       exponent puts its factor there (`50 s⁻¹`: *viisikymmentä per sekunti*).
-    - An exponent not on a length is read after the word (*toiseen*, *kolmanteen*).
+    - An exponent not on a length is read after the word (*toiseen*, *kolmanteen*), and ends the compound: the
+      last one takes the case, the others stay in the nominative (`5 A² s`: *viisi ampeeri toiseen sekuntia*).
     - The everyday ones in the `UNITS` table keep their own reading (`m/s`: *metriä sekunnissa*).
 
 - Every other number is written out by num2words, in a case found from spaCy's parse, by precedence:
@@ -469,9 +470,24 @@ def _read_composite_units(text):
                     factors.append((forms, exponent, below_now))
 
         def compound(fs, case):
-            words = "".join(f[0] for f, _, _ in fs[:-1]) + _unit_form(fs[-1][0] + ("",), case)
-            powers = [num2words(e, lang="fi", to="ordinal", case="illative") for _, e, _ in fs if e > 1]
-            return " ".join([words] + powers)
+            # An exponent ends a compound, and is read after it: `A² s` is *ampeeri toiseen sekuntia*. The last
+            # compound takes the case, the others stay in the nominative, as the last part of a single compound does.
+            segments, current = [], []
+            for f in fs:
+                current.append(f)
+                if f[1] > 1:
+                    segments.append(current)
+                    current = []
+            if current:
+                segments.append(current)
+            words = []
+            for k, segment in enumerate(segments):
+                last_forms, exponent, _ = segment[-1]
+                word = "".join(f[0] for f, _, _ in segment[:-1])
+                words.append(word + _unit_form(last_forms + ("",), case if k == len(segments) - 1 else "nominative"))
+                if exponent > 1:
+                    words.append(num2words(exponent, lang="fi", to="ordinal", case="illative"))
+            return " ".join(words)
 
         above = [f for f in factors if not f[2]]
         below = [f for f in factors if f[2]]
