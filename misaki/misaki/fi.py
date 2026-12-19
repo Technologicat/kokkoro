@@ -142,6 +142,7 @@ UNITS = {
     "¥": ("jeni", "jeniä", "jenin", "jeniin", "jeninä", ""),
     "snt": ("sentti", "senttiä", "sentin", "senttiin", "senttinä", ""),
     "km/h": ("kilometri", "kilometriä", "kilometrin", "kilometriin", "kilometrinä", " tunnissa"),
+    "m/s": ("metri", "metriä", "metrin", "metriin", "metrinä", " sekunnissa"),
     "km": ("kilometri", "kilometriä", "kilometrin", "kilometriin", "kilometrinä", ""),
     "m": ("metri", "metriä", "metrin", "metriin", "metrinä", ""),
     "cm": ("senttimetri", "senttimetriä", "senttimetrin", "senttimetriin", "senttimetrinä", ""),

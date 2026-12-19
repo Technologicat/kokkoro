@@ -95,6 +95,7 @@ class TestUnits:
         ("1 €", "yksi euro"), ("25 €", "kaksikymmentäviisi euroa"), ("5€", "viisi euroa"),
         ("1,5 %", "yksi pilkku viisi prosenttia"), ("50 km", "viisikymmentä kilometriä"),
         ("21 kg", "kaksikymmentäyksi kiloa"),
+        ("15 m/s", "viisitoista metriä sekunnissa"), ("100 km/h", "sata kilometriä tunnissa"),
     ])
     def test_unit(self, text, expected):
         check(f"Se on {text} nyt.", f"Se on {expected} nyt.")
@@ -106,6 +107,7 @@ class TestUnits:
         ("Ajoin 10 km:ssä.", "Ajoin kymmenessä kilometrissä."),
         ("Maksoin 5 €:lla.", "Maksoin viidellä eurolla."),
         ("Se on 1 km:n päässä.", "Se on yhden kilometrin päässä."),
+        ("Tuuli puhalsi 15 m/s:n nopeudella.", "Tuuli puhalsi viidentoista metrin sekunnissa nopeudella."),
         # a word starting like a postposition is not one
         ("Se on 5 km pääkaupungista.", "Se on viisi kilometriä pääkaupungista."),
         ("Siihen on 5 min aikaa.", "Siihen on viisi minuuttia aikaa."),
