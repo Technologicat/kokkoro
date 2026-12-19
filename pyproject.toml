@@ -127,7 +127,7 @@ train = [
     "torchaudio==2.11.1",
 ]
 # The data pipeline, from dataset packages to training lists, run from a checkout.
-recipe = [
+recipes = [
     "ctc-segmentation>=1.7.5",  # CTC alignment for long audio with imperfect text (Kürzinger et al. 2020)
     "librosa",
     "matplotlib",
