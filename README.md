@@ -10,7 +10,8 @@ Hugging Face *(to come)*.
 
 > [!NOTE]
 > **Work in progress.** Nothing is released yet. Today the package installs and speaks Kokoro's own languages, and
-> German through espeak; Finnish, the voice catalogue and the checkpoint on Hugging Face are being built.
+> German through espeak; Finnish turns text into phonemes, while the voice catalogue and the checkpoint on Hugging
+> Face are being built.
 
 ## Contents
 
@@ -129,12 +130,21 @@ move); the voicepack extractor loads safely and converges the spectral norms ([k
 
 **kokoro and misaki**: packaged together as Kokkoro, for Python 3.11 to 3.15; their `__version__` is Kokkoro's;
 misaki's transformer-based English G2P and its Hebrew are dropped (their dependencies do not install on the newer
-Pythons). *(Finnish, the checkpoint loader and the voice catalogue to come.)* And in how misaki reads numbers:
+Pythons). *(The checkpoint loader and the voice catalogue to come.)*
+
+- **Finnish**, as `lang_code='fi'` (internally `F`: `f` is French's). Kokoro lowercased every language code, which
+  would have made `F` French; a code is now lowercased only when it is not a known one, so `'A'` still means
+  American English. misaki's Finnish G2P (`misaki/fi.py`, its rules in the module's docstring) writes out numbers in
+  the case the sentence needs, from spaCy's parse ("3 kaupassa": *kolmessa kaupassa*), and dates, clock times,
+  units and abbreviations, then phonemizes with espeak-ng, stressing hyphenated words as compounds.
+
+And in how misaki reads numbers:
 
 - **Thousands written with spaces** ("25 000", the SI style), including the narrow no-break space typography uses,
   are read as one number, in English and German, where they were read digit by digit.
 - **English reads phone numbers digit by digit** ("040 123456", "+44 20 7946 0958", "555-123-4567"), as German
-  already did, where it read them as large numbers. Ranges and dates ("1990-1995", "2026-12-19") are left alone.
+  already did, where it read them as large numbers. Both now read one at the end of a sentence, and German one with a
+  four-digit group. Ranges and dates ("1990-1995", "2026-12-19") are left alone.
 - **Ranges are read with the language's word**: "12-15" is *twelve to fifteen* and *zwölf bis fünfzehn*, where the
   dash was left unread, and German read a range in mid-sentence as a phone number. Time spans too: "12:30-13:00" is
   *twelve thirty to thirteen hundred* and *zwölf Uhr dreißig bis dreizehn Uhr*.
