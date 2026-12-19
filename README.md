@@ -1,6 +1,162 @@
 # Kokkoro
 
-Kokoro TTS speaking Finnish, as well as English and German: the inference stack, the training stack and the training
-recipe, in one repository.
+**Kokoro TTS speaking Finnish**, as well as English and German. [Kokoro](https://github.com/hexgrad/kokoro) is a
+small, fast text-to-speech model (82M parameters); Kokkoro adds a Finnish model that speaks with all 54 of Kokoro's
+voices, and German from [kikiri-tts](https://github.com/semidark/kikiri-tts).
 
-Work in progress; nothing here is released yet.
+**This repository is the whole stack**: the inference code, the training code and its scripts, and the recipe that
+trained the Finnish model, from the original dataset packages to the checkpoint. The checkpoint itself will be on
+Hugging Face *(to come)*.
+
+> [!NOTE]
+> **Work in progress.** Nothing is released yet. Today the package installs and speaks Kokoro's own languages, and
+> German through espeak; Finnish, the voice catalogue and the checkpoint on Hugging Face are being built.
+
+## Contents
+
+- [Languages and voices](#languages-and-voices)
+- [Installation](#installation)
+- [Usage](#usage)
+- [What is in the repository](#what-is-in-the-repository)
+- [Training your own](#training-your-own)
+- [What differs from upstream](#what-differs-from-upstream)
+- [Guidelines](#guidelines)
+- [Licence](#licence)
+- [Acknowledgements](#acknowledgements)
+
+## Languages and voices
+
+- **Finnish** (`lang_code='fi'`): all 54 of Kokoro's voices, through a Finnish model fine-tuned from Kokoro. A voice
+  keeps its name in every language: `af_heart` speaking Finnish is still Heart. *(Being built.)*
+  - By ear, 35 of the voices are clean, 3 nearly so (`ef_dora`, `ff_siwis`, `hm_omega`), and 16 have an audible echo.
+    *(The tiered list, with samples, to come.)*
+- **English, and Kokoro's other languages** (Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, Mandarin
+  Chinese): Kokoro's own model and voices, unchanged.
+- **German** (`lang_code='de'`): kikiri-tts's two voices, `df_victoria` and `dm_martin`, each a model of its own.
+  kikiri-tts's names for them, `kikiri-german-victoria` and `kikiri-german-martin`, work too. *(Being built.)*
+
+Korean and Vietnamese have G2P support (through misaki, see [Installation](#installation)) but no voices.
+
+## Installation
+
+```bash
+pip install kokkoro
+```
+
+Python 3.11 to 3.15. English, German and Finnish need nothing more. For Kokoro's other languages, an extra:
+
+```bash
+pip install "kokkoro[ja]"   # Japanese; also zh (Mandarin Chinese), ko (Korean), vi (Vietnamese)
+```
+
+**Kokkoro replaces the `kokoro` and `misaki` packages.** It installs both, under their original names, so code written
+for Kokoro runs unchanged; uninstall PyPI's `kokoro` and `misaki` first, if present. Their `__version__` is
+Kokkoro's.
+
+On first use, spaCy downloads its language model, and the model weights download from Hugging Face.
+
+## Usage
+
+As with Kokoro:
+
+```python
+from kokoro import KPipeline
+
+pipeline = KPipeline(lang_code="a")  # American English
+for result in pipeline("Hello there, how are you?", voice="af_heart"):
+    audio = result.audio  # 24 kHz
+```
+
+For Finnish, `lang_code="fi"`, with any of Kokoro's voices *(being built)*.
+
+## What is in the repository
+
+| Folder | What it is | From |
+|---|---|---|
+| `kokoro/` | the inference package | [semidark/kokoro](https://github.com/semidark/kokoro), a fork of [hexgrad/kokoro](https://github.com/hexgrad/kokoro) |
+| `misaki/` | the G2P (text to phonemes) package | [semidark/misaki](https://github.com/semidark/misaki), a fork of [hexgrad/misaki](https://github.com/hexgrad/misaki) |
+| `StyleTTS2/` | the training code | [semidark/StyleTTS2](https://github.com/semidark/StyleTTS2), a fork of [yl4579/StyleTTS2](https://github.com/yl4579/StyleTTS2) |
+| `recipes/de_DE/` | the German recipe | [kikiri-tts](https://github.com/semidark/kikiri-tts) |
+| `recipes/fi_FI/` | the Finnish recipe *(to come)* | Kokkoro |
+| `tools/` | tools for fine-tuning: voicepack extraction, inference tests | kikiri-tts, Kokkoro |
+
+Each vendored part was brought in with its history (`git subtree`), and carries its own licence file.
+
+## Training your own
+
+From a checkout, with [PDM](https://pdm-project.org/):
+
+```bash
+git clone https://github.com/Technologicat/kokkoro.git
+cd kokkoro
+pdm install -G recipes   # or: -G train
+```
+
+| Group | What it adds | Who needs it |
+|---|---|---|
+| `train` | the training code's dependencies, and UTMOSv2 (a predicted listener score) for measuring the result | anyone training, with their data already in StyleTTS2's list format |
+| `recipes` | `train`, plus the data pipeline's: alignment, audio processing, speaker embeddings | anyone running a recipe from the dataset packages |
+
+The training guide is *(to come)*. kikiri-tts's own guide, for German, is in
+[`recipes/de_DE/docs/TRAINING_GUIDE.md`](recipes/de_DE/docs/TRAINING_GUIDE.md).
+
+## What differs from upstream
+
+Every change to a vendored part, with the pull request offered upstream where there is one.
+
+**StyleTTS2** (against [semidark/StyleTTS2](https://github.com/semidark/StyleTTS2)):
+
+- Training pauses and resumes mid-epoch, on SIGTERM or Ctrl+C.
+- With several speakers, the first joint training step no longer crashes ([#6](https://github.com/semidark/StyleTTS2/pull/6)).
+- Joint training's parts switch on and off one at a time; Stage 2 checkpoints load their weights, which they silently
+  did not ([#5](https://github.com/semidark/StyleTTS2/pull/5)), and can keep their predictor encoder ([#7](https://github.com/semidark/StyleTTS2/pull/7)).
+- The pitch extractor stays in eval mode ([#8](https://github.com/semidark/StyleTTS2/pull/8)).
+- Micro-batches: a batch trained in parts, cropped as the full batch would be, and looking like the full batch from
+  outside ([#12](https://github.com/semidark/StyleTTS2/pull/12)).
+- The spectral norms converge after every load.
+- Autograd's anomaly detection is a config switch, off by default, with a cheaper check for a loss that is not finite
+  in its place (offered in a comment on [#3](https://github.com/semidark/StyleTTS2/pull/3)).
+- A decoder pass that nothing learns from runs without a graph: 26% less GPU memory at batch 12.
+- Every checkpoint loads with `weights_only=True`.
+- A batch of one clip keeps its batch dimension (offered in a comment on [#4](https://github.com/semidark/StyleTTS2/pull/4)).
+- Named parts of the decoder can be kept fixed.
+- A step the SLM adversary skips still counts ([#11](https://github.com/semidark/StyleTTS2/pull/11)).
+- The SLM adversary collects at least two clips, so joint training runs at a batch of two ([#13](https://github.com/semidark/StyleTTS2/pull/13)).
+
+**kikiri-tts**: sorted into `recipes/de_DE/` and `tools/`, and its paths changed to match (its `NOTICE` lists each
+move); the voicepack extractor loads safely and converges the spectral norms ([kikiri-tts#48](https://github.com/semidark/kikiri-tts/pull/48)).
+
+**kokoro and misaki**: packaged together as Kokkoro, for Python 3.11 to 3.15; their `__version__` is Kokkoro's;
+misaki's transformer-based English G2P and its Hebrew are dropped (their dependencies do not install on the newer
+Pythons). *(Finnish, the checkpoint loader and the voice catalogue to come.)*
+
+## Guidelines
+
+No voice recognizable as a real person is made into a usable voice, or shipped. The Finnish model speaks with the
+voices Kokoro published. Where training needs a voicepack made from one training speaker's clips, a **speaker
+voicepack**, it serves only to calibrate measurements, and is never shipped or published. The German voices are
+kikiri-tts's, published there.
+
+## Licence
+
+Kokkoro is under the [Apache License 2.0](LICENSE). The vendored parts keep their own licences, in their folders:
+
+| Part | Licence |
+|---|---|
+| `kokoro/`, `misaki/` | Apache 2.0 |
+| `recipes/de_DE/`, and the two scripts in `tools/` that come from it | Apache 2.0 (kikiri-tts, © 2026 semidark) |
+| `StyleTTS2/` | MIT |
+
+Model weights: Kokoro's are Apache 2.0, and so is the Finnish model.
+
+## Acknowledgements
+
+- [Kokoro](https://github.com/hexgrad/kokoro) and [misaki](https://github.com/hexgrad/misaki), by hexgrad.
+- [kikiri-tts](https://github.com/semidark/kikiri-tts), by semidark: Kokoro fine-tuning for German, and the training
+  setup Kokkoro builds on.
+- StyleTTS 2: Yinghao Aaron Li, Cong Han, Vinay S. Raghavan, Gavin Mischler and Nima Mesgarani, *StyleTTS 2: Towards
+  Human-Level Text-to-Speech through Style Diffusion and Adversarial Training with Large Speech Language Models*,
+  NeurIPS 2023 ([arXiv:2306.07691](https://arxiv.org/abs/2306.07691)).
+- The Finnish model is trained on [Common Voice](https://commonvoice.mozilla.org/) 27.0 (Finnish),
+  [LibriVox](https://librivox.org/)'s Finnish recordings, and [VoxPopuli](https://github.com/facebookresearch/voxpopuli)
+  (Finnish). *(Full credits in the model card.)*
