@@ -25,7 +25,8 @@ below pick one.
   takes the first one's case. A decimal is nominative, its fraction after *pilkku*. Four-digit years are read
   whole, not by halves. A number, a period and a lowercase word is an ordinal (`5. kerroksessa`: *viidennessä*);
   before a hyphenated word it joins the word in the nominative (`11-vuotiaana`: *yksitoistavuotiaana*). Below
-  10 000 a number is one word (*kaksituhattayksi*), as Finnish writes it.
+  10 000 a number is one word (*kaksituhattayksi*), as Finnish writes it. A range's first number takes the case of
+  its second (`2-5 viikon kuluttua`: *kahden viiva viiden viikon kuluttua*).
 
 **Abbreviations**:
 
@@ -254,11 +255,12 @@ _WRITTEN_RE = re.compile(r"(?<![\w.:])(" + "|".join(_key_pattern(k) for k in sor
                          + r")(?!\w)")
 _WRITTEN_KEYS = {k.lower(): v for k, v in WRITTEN.items()}
 _SENTENCE_FINAL_KEYS = {k.lower() for k in SENTENCE_FINAL}
-_BEFORE_NUMBER_RE = re.compile(r"(?<![\w.:])(" + "|".join(_key_pattern(k) for k in sorted(BEFORE_NUMBER, key=len, reverse=True)) + r") (?=\d)")
+_BEFORE_NUMBER_KEYS = "|".join(_key_pattern(k) for k in sorted(BEFORE_NUMBER, key=len, reverse=True))
+_BEFORE_NUMBER_RE = re.compile(rf"(?<![\w.:])({_BEFORE_NUMBER_KEYS}) (?=\d)")
 # A unit after a number, which may have a decimal part, and a case ending after a colon ("5 km:n").
-_UNIT_RE = re.compile(r"(?<![\w,])(\d+)(?:,(\d+))? ?(" + "|".join(re.escape(u) for u in sorted(UNITS, key=len,
-                                                                                                  reverse=True))
-                      + r")(?::([a-zäö]+))?(?![\w²])")
+# A range's first number comes along ("2 viiva 5 km", as `read_ranges` writes "2-5 km"), to agree with the second.
+_UNIT_SYMBOLS = "|".join(re.escape(u) for u in sorted(UNITS, key=len, reverse=True))
+_UNIT_RE = re.compile(rf"(?<![\w,])(?:(\d+) viiva )?(\d+)(?:,(\d+))? ?({_UNIT_SYMBOLS})(?::([a-zäö]+))?(?![\w²])")
 _NEXT_WORD_RE = re.compile(r"\s+(\w+)")
 
 
@@ -298,7 +300,7 @@ def _read_units(text):
     genitive before the words in `GENITIVE_AFTER` and `GENITIVE_AFTER_STEMS`, else the partitive (*yksi* and the
     nominative after exactly 1)."""
     def unit(m):
-        whole, decimals, symbol, ending = m.groups()
+        maybe_range_start, whole, decimals, symbol, ending = m.groups()
         forms = UNITS[symbol]
         next_word = _NEXT_WORD_RE.match(m.string, m.end())
         if ending:
@@ -321,6 +323,8 @@ def _read_units(text):
         else:
             number = _cardinal(whole, number_case)
         words = f"{number} {maybe_form}"
+        if maybe_range_start is not None:
+            words = f"{_cardinal(maybe_range_start, number_case)} viiva {words}"
         return words + ("." if symbol.endswith(".") and not ending and _keeps_period(m.string, m.end()) else "")
     return _UNIT_RE.sub(unit, text)
 
@@ -394,13 +398,19 @@ def _case_at(doc, start):
     return _case_from_parse(token, doc) if token is not None else "nominative"
 
 
+def _number_case(m, doc):
+    """The case of the number token matched by `m`: the one an ending written on it gives, else `_case_at`'s."""
+    maybe_ending_case = _ending_case(m.group(4)) if m.group(4) else None
+    return maybe_ending_case[0] if maybe_ending_case else _case_at(doc, m.start())
+
+
 def _read_numbers(text):
     matches = list(_NUMBER_RE.finditer(text))
     if not matches:
         return text
     doc = _parse(text)
     parts, last = [], 0
-    for m in matches:
+    for i, m in enumerate(matches):
         prefix, whole, decimals, ending, period = m.groups()
         after = text[m.end():]
         end = m.end()
@@ -423,7 +433,10 @@ def _read_numbers(text):
             # A date written with the month's name ("19. joulukuuta") keeps the day in the nominative.
             words = _ordinal(whole, "nominative" if _MONTH_WORD_RE.match(after[1:]) else _case_at(doc, m.start()))
         else:
-            words = _cardinal(whole, _case_at(doc, m.start()))
+            # A range's first number takes the case of its second ("2 viiva 5 viikon": *kahden viiva viiden*).
+            maybe_next = matches[i + 1] if i + 1 < len(matches) else None
+            is_range_start = maybe_next is not None and text[m.end():maybe_next.start()] == " viiva "
+            words = _cardinal(whole, _number_case(maybe_next if is_range_start else m, doc))
         if prefix:
             words = f"{LETTER_NAMES.get(prefix.upper(), prefix)} {words}"
         parts += [text[last:m.start()], words + ("" if ordinal_period else period)]
@@ -522,8 +535,14 @@ def _read_acronyms(text):
 
 # --------------------------------------------------------------------------------
 
+# The hyphen (U+2010) and the non-breaking hyphen (U+2011), which typesetting uses for a hyphen that must not
+# break a line ("11\u2011vuotias"): hyphens in meaning, so read as the ASCII one.
+_HYPHENS_RE = re.compile("[\u2010\u2011]")
+
+
 def normalize_text_fi(text):
     """`text` with its numbers, dates, times, units and abbreviations written out as Finnish words."""
+    text = _HYPHENS_RE.sub("-", text)
     text = join_grouped_thousands(text)
     text = read_phone_numbers(text, DIGIT_WORDS)
     text = _read_dates(text)

@@ -48,15 +48,15 @@ def read_phone_numbers(text, digit_words, *, plus="plus"):
     return _PHONE_NUMBER_RE.sub(read, text)
 
 
-# A range of two numbers, or of two clock times, joined by a hyphen or a dash ("1990-1995", "12–15", "1,5-2,5",
-# "12:30-13:00"), with or without spaces around the dash. Not a phone number or a date: neither number may start
-# with a zero ("040-123456"), and the range may not continue with another dash ("555-123-4567", "2026-12-19"), nor
-# be part of a longer token ("A4-12").
+# A range of two numbers, or of two clock times, joined by a hyphen, a figure dash or an en dash ("1990-1995",
+# "12–15", "1,5-2,5", "12:30-13:00"), with or without spaces around the dash. Not a phone number or a date: neither
+# number may start with a zero ("040-123456"), and the range may not continue with another dash ("555-123-4567",
+# "2026-12-19"), nor be part of a longer token ("A4-12").
 _NUMBER = r"(?!0\d)\d+(?:[.,]\d+)*"
 _TIME = r"\d{1,2}:\d{2}"
-_DASH = r" ?[-\u2013] ?"
-_RANGE_RE = re.compile(rf"(?<![\w.,:+\-\u2013])(?:({_TIME}){_DASH}({_TIME})|({_NUMBER}){_DASH}({_NUMBER}))"
-                       rf"(?![\w\-\u2013:]|[.,]\d)")
+_DASH = r" ?[-\u2012\u2013] ?"  # a hyphen, a figure dash or an en dash
+_RANGE_RE = re.compile(rf"(?<![\w.,:+\-\u2012\u2013])(?:({_TIME}){_DASH}({_TIME})|({_NUMBER}){_DASH}({_NUMBER}))"
+                       rf"(?![\w\-\u2012\u2013:]|[.,]\d)")
 
 
 def read_ranges(text, word):

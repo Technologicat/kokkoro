@@ -28,6 +28,13 @@ class TestNumberCase:
 
     def test_ordinal_before_a_lowercase_word(self):
         check("Asun 5. kerroksessa.", "Asun viidennessä kerroksessa.")
+        check("Poistu 2. liittymästä.", "Poistu toisesta liittymästä.")
+
+    def test_range_inflects_both_numbers(self):
+        check("Palaan 2-5 viikon kuluttua.", "Palaan kahden viiva viiden viikon kuluttua.")
+        check("Se on 2–5 km päässä.", "Se on kahden viiva viiden kilometrin päässä.")
+        check("Se maksaa 2-5 €.", "Se maksaa kaksi viiva viisi euroa.")
+        check("Sivut 12\u201215.", "Sivut kaksitoista viiva viisitoista.")  # a figure dash
 
     def test_period_ending_the_sentence_is_kept(self):
         check("Niitä on 5. Ei enempää.", "Niitä on viisi. Ei enempää.")
@@ -37,6 +44,7 @@ class TestNumberCase:
 
     def test_compound(self):
         check("Hän on 11-vuotias.", "Hän on yksitoistavuotias.")
+        check("Hän on 11\u2011vuotias.", "Hän on yksitoistavuotias.")  # a non-breaking hyphen
         check("Lapset ovat 12- ja 13-vuotiaita.", "Lapset ovat kaksitoista- ja kolmetoistavuotiaita.")
 
     def test_comma_after_a_number(self):
