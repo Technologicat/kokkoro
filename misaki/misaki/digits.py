@@ -28,9 +28,10 @@ def join_grouped_thousands(text):
 # A phone number, for a language that has no range rule of its own to run first: digit groups separated by spaces or
 # hyphens, either two or more starting with "0" or "+" ("040 123456", "+44 20 7946 0958"), or three or more
 # ("555-123-4567"). So a range ("1990-1995", "12-15") is not one: two groups, and no leading zero. Nor is an ISO
-# date ("2026-12-19"), which has three.
+# date ("2026-12-19"), which has three. A period after it may end the sentence; one before a digit is part of
+# something else.
 _PHONE_NUMBER_RE = re.compile(r"(?<![\w.:+])(?!\d{4}-\d{2}-\d{2}(?![\w-]))"
-                              r"(?:(?:\+|0)\d{0,4}(?:[ -]\d{2,6})+|\d{2,4}(?:[ -]\d{2,6}){2,})(?![\w.:])")
+                              r"(?:(?:\+|0)\d{0,4}(?:[ -]\d{2,6})+|\d{2,4}(?:[ -]\d{2,6}){2,})(?![\w:]|\.\d)")
 
 
 def read_phone_numbers(text, digit_words, *, plus="plus"):

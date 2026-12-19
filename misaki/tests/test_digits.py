@@ -32,8 +32,15 @@ class TestReadPhoneNumbers:
     def test_phone_numbers(self, text, expected):
         assert read_phone_numbers(f"Call {text} now.", WORDS) == f"Call {expected} now."
 
-    @pytest.mark.parametrize("text", ["from 1990-1995", "pages 12-15", "on 2026-12-19", "at 12:30", "Python 3.11",
-                                      "25000 people"])
+    @pytest.mark.parametrize("text, expected", [
+        ("040 123 4567", "zero four zero one two three four five six seven"),
+        ("555-123-4567", "five five five one two three four five six seven"),
+    ])
+    def test_phone_number_ending_the_sentence(self, text, expected):
+        assert read_phone_numbers(f"Call {text}.", WORDS) == f"Call {expected}."
+
+    @pytest.mark.parametrize("text", ["from 1990-1995", "pages 12-15", "on 2026-12-19", "at 12:30", "at 09:05",
+                                      "Python 3.11", "25000 people"])
     def test_not_phone_numbers(self, text):
         assert read_phone_numbers(text, WORDS) == text
 
@@ -78,12 +85,13 @@ class TestEnglishClockTimes:
         assert read_clock_times(text) == text
 
 
-class TestEnglish:
-    @pytest.fixture(scope="class")
-    def g2p(self):
-        from misaki import en, espeak
-        return en.G2P(trf=False, british=False, fallback=espeak.EspeakFallback(british=False))
+@pytest.fixture(scope="module")
+def g2p():
+    from misaki import en, espeak
+    return en.G2P(trf=False, british=False, fallback=espeak.EspeakFallback(british=False))
 
+
+class TestEnglish:
     @pytest.mark.parametrize("text", ["There were 25 000 people.", "There were 25\u202f000 people."])
     def test_spaced_thousands_read_as_with_a_comma(self, g2p, text):
         assert g2p(text)[0] == g2p("There were 25,000 people.")[0]
