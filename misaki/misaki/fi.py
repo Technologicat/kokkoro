@@ -128,8 +128,8 @@ BEFORE_NUMBER = {"n.": "noin", "ca.": "noin", "v.": "vuonna", "s.": "sivu", "ss.
 
 # Abbreviations read only right after a number, since they are also words of their own (*jaa*, "share", and an
 # interjection).
-AFTER_NUMBER = {"eaa.": "ennen ajanlaskun alkua", "e.a.a.": "ennen ajanlaskun alkua",
-                "jaa.": "jälkeen ajanlaskun alun", "j.a.a.": "jälkeen ajanlaskun alun"}
+AFTER_NUMBER = {"eaa.": "ennen ajanlaskun alkua", "e.a.a.": "ennen ajanlaskun alkua", "EAA": "ennen ajanlaskun alkua",
+                "jaa.": "jälkeen ajanlaskun alun", "j.a.a.": "jälkeen ajanlaskun alun", "JAA": "jälkeen ajanlaskun alun"}
 
 # Units, and the symbols read like them, after a number: their nominative, partitive, genitive, illative and
 # essive singular, and words that follow in every case ("km/h": *kilometriä tunnissa*). The other cases are built
@@ -315,7 +315,7 @@ def _read_around_numbers(text):
     def after_number(m):  # the year in the nominative, whatever the words after it would make of it
         number, key = m.groups()
         words = f"{_cardinal(number)} {AFTER_NUMBER[key]}"
-        return words + ("." if _keeps_period(m.string, m.end()) else "")
+        return words + ("." if key.endswith(".") and _keeps_period(m.string, m.end()) else "")
 
     return _AFTER_NUMBER_RE.sub(after_number, _BEFORE_NUMBER_RE.sub(before_number, text))
 

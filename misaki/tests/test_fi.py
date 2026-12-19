@@ -154,6 +154,9 @@ class TestAbbreviations:
               "Rooma perustettiin seitsemänsataaviisikymmentäkolme ennen ajanlaskun alkua. Se kasvoi.")
         check("Vuonna 79 j.a.a. purkautui Vesuvius.",
               "Vuonna seitsemänkymmentäyhdeksän jälkeen ajanlaskun alun purkautui Vesuvius.")
+        check("Vuonna 753 EAA ja 79 JAA.",
+              "Vuonna seitsemänsataaviisikymmentäkolme ennen ajanlaskun alkua ja seitsemänkymmentäyhdeksän jälkeen "
+              "ajanlaskun alun.")
         check("Jaa. Jaa kakku.", "Jaa. Jaa kakku.")
 
     def test_not_expanded_in_a_compound(self):
