@@ -145,6 +145,10 @@ class TestRanges:
     def test_times(self):
         assert normalize_text_de("Von 12:30-13:00 Uhr.") == "Von zwölf Uhr dreißig bis dreizehn Uhr."
 
+    def test_until_the_end_of_the_day(self):
+        assert normalize_text_de("Von 23:00-24:00 Uhr.") == "Von dreiundzwanzig Uhr bis vierundzwanzig Uhr."
+        assert normalize_text_de("Um 24:15 Uhr.") == "Um 24:15 Uhr."
+
 
 class TestDecimals:
     def test_four_digits_before_the_comma_are_not_a_year(self):

@@ -66,12 +66,13 @@ class TestEnglishClockTimes:
         ("9:00", "nine o'clock"),
         ("13:00", "thirteen hundred"),
         ("13:45", "thirteen forty-five"),
+        ("24:00", "twenty-four hundred"),
     ])
     def test_clock_times(self, text, expected):
         from misaki.en import read_clock_times
         assert read_clock_times(f"at {text} today") == f"at {expected} today"
 
-    @pytest.mark.parametrize("text", ["1:30:00", "3.14", "24:00", "9:60", "ratio 3:1"])
+    @pytest.mark.parametrize("text", ["1:30:00", "3.14", "24:15", "9:60", "ratio 3:1"])
     def test_not_clock_times(self, text):
         from misaki.en import read_clock_times
         assert read_clock_times(text) == text

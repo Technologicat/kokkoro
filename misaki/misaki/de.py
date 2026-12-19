@@ -268,7 +268,7 @@ def normalize_text_de(text):
     # 5. Times (HH:MM)
     def _time_repl(m):
         h, mi = int(m.group(1)), int(m.group(2))
-        if h > 23 or mi > 59:
+        if h > 24 or mi > 59 or (h == 24 and mi):  # 24:00 is the end of a day
             return m.group(0)
         return _int_to_de(h) + " Uhr" + (" " + _int_to_de(mi) if mi else "")
 

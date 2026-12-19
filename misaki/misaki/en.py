@@ -56,9 +56,9 @@ class TokenContext:
 # BEGIN HACK: Scope so we don't use regex elsewhere.
 DIGIT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
 
-# A clock time, H:MM with a valid hour and minute ("12:15", "09:05", "13:00"). Not part of a longer time ("1:30:00",
-# usually a duration), a decimal or a token.
-CLOCK_TIME_RE = re.compile(r"(?<![\w:.])([01]?\d|2[0-3]):([0-5]\d)(?![\w:]|[.,]\d)")
+# A clock time, H:MM with a valid hour and minute ("12:15", "09:05", "13:00"), or 24:00, the end of a day. Not part
+# of a longer time ("1:30:00", usually a duration), a decimal or a token.
+CLOCK_TIME_RE = re.compile(r"(?<![\w:.])([01]?\d|2[0-3]|24(?=:00)):([0-5]\d)(?![\w:]|[.,]\d)")
 
 def read_clock_times(text):
     """Write out clock times as they are spoken: "12:15" is "twelve fifteen", "9:05" "nine oh five", "9:00" "nine
