@@ -311,7 +311,7 @@ def normalize_text_de(text):
         n = int(m.group(1))
         return _year_de(n) if 1100 <= n <= 2099 else _int_to_de(n)
 
-    text = re.sub(r"\b(\d{4})\b", _year_repl, text)
+    text = re.sub(r"\b(\d{4})\b(?![.,]\d)", _year_repl, text)  # not the whole part of a decimal ("1000,50")
 
     # 9. German-format numbers: 1.234.567 or 1.234,56
     def _grouped_num_repl(m):

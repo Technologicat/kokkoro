@@ -143,6 +143,14 @@ class TestRanges:
         assert normalize_text_de("Es kostet 10-20 €.") == "Es kostet zehn bis zwanzig Euro."
 
 
+class TestDecimals:
+    def test_four_digits_before_the_comma_are_not_a_year(self):
+        assert normalize_text_de("Es sind 1000,5 Kilo.") == "Es sind eintausend Komma fünf Kilo."
+
+    def test_years_still_read_as_years(self):
+        assert normalize_text_de("Im Jahr 1990, als er kam.") == "Im Jahr neunzehnhundertneunzig, als er kam."
+
+
 class TestNormalize:
     def test_empty(self):
         assert normalize_text_de("") == ""

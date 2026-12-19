@@ -16,16 +16,12 @@ uses for ONNX export (`disable_complex=True`); ordinary inference uses TorchSTFT
 `xfail(strict=True)`, so a fix shows as their passing. Whether the fault is in CustomSTFT or in the tests' tolerances
 is not known.
 
-## German: decimals of four or more digits, and "Euro" spelled out
+## German: money with "Euro" spelled out
 
 *Cluster: misaki · Cost: S · Gate: none · Filed: 2026-12-19*
 
-Two gaps in misaki's German normalizer, measured 2026-12-19:
-
-- **A decimal with four or more digits before the comma keeps the comma**: "1000,5 Kilo" becomes "eintausend,fünf
-  Kilo", where "999,50 Kilo" is read *neunhundertneunundneunzig Komma fünf null*.
-- **Money is read as money only with the € sign**: "1000,50 €" becomes *eintausend Euro und fünfzig Cent*, but
-  "3,50 Euro" becomes *drei Komma fünf null Euro*.
+misaki's German normalizer reads an amount as money only with the € sign: "1000,50 €" becomes *eintausend Euro und
+fünfzig Cent*, but "3,50 Euro" becomes *drei Komma fünf null Euro* (measured 2026-12-19).
 
 ## German with Kokoro's own voices
 
