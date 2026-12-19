@@ -24,3 +24,6 @@ pdm.lock
 .mypy_cache/
 .coverage
 htmlcov/
+
+# LibreOffice lock files, from a data file open in it
+.~lock.*
