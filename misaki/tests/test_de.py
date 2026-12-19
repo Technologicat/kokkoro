@@ -142,6 +142,9 @@ class TestRanges:
     def test_currency(self):
         assert normalize_text_de("Es kostet 10-20 €.") == "Es kostet zehn bis zwanzig Euro."
 
+    def test_times(self):
+        assert normalize_text_de("Von 12:30-13:00 Uhr.") == "Von zwölf Uhr dreißig bis dreizehn Uhr."
+
 
 class TestDecimals:
     def test_four_digits_before_the_comma_are_not_a_year(self):

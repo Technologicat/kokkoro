@@ -135,7 +135,10 @@ Pythons). *(Finnish, the checkpoint loader and the voice catalogue to come.)* An
 - **English reads phone numbers digit by digit** ("040 123456", "+44 20 7946 0958", "555-123-4567"), as German
   already did, where it read them as large numbers. Ranges and dates ("1990-1995", "2026-12-19") are left alone.
 - **Ranges are read with the language's word**: "12-15" is *twelve to fifteen* and *zwölf bis fünfzehn*, where the
-  dash was left unread, and German read a range in mid-sentence as a phone number.
+  dash was left unread, and German read a range in mid-sentence as a phone number. Time spans too: "12:30-13:00" is
+  *twelve thirty to thirteen hundred* and *zwölf Uhr dreißig bis dreizehn Uhr*.
+- **English reads clock times as they are spoken**: "12:15" *twelve fifteen*, "9:05" *nine oh five*, "9:00" *nine
+  o'clock*, "13:00" *thirteen hundred*, where it read "9:05" as *nine, zero five*.
 - **German large numbers**: one of each is singular again ("eine Million", "eine Billion"), and the scale is German's
   long scale (Billiarde 10^15, Trillion 10^18).
 

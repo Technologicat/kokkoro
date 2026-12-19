@@ -46,14 +46,35 @@ class TestReadRanges:
         ("1990\u20131995", "1990 to 1995"),
         ("1990 \u2013 1995", "1990 to 1995"),
         ("1.5-2.5 litres", "1.5 to 2.5 litres"),
+        ("open 12:30-13:00", "open 12:30 to 13:00"),
+        ("open 9:00\u201317:00", "open 9:00 to 17:00"),
     ])
     def test_ranges(self, text, expected):
         assert read_ranges(text, "to") == expected
 
     @pytest.mark.parametrize("text", ["call 040-123456", "555-123-4567", "on 2026-12-19", "A4-12 format", "3-fold",
-                                      "at 12:30-13:00"])
+                                      "12:30-13", "1:30:00-2:00:00"])
     def test_not_ranges(self, text):
         assert read_ranges(text, "to") == text
+
+
+class TestEnglishClockTimes:
+    @pytest.mark.parametrize("text, expected", [
+        ("12:15", "twelve fifteen"),
+        ("9:05", "nine oh five"),
+        ("09:05", "nine oh five"),
+        ("9:00", "nine o'clock"),
+        ("13:00", "thirteen hundred"),
+        ("13:45", "thirteen forty-five"),
+    ])
+    def test_clock_times(self, text, expected):
+        from misaki.en import read_clock_times
+        assert read_clock_times(f"at {text} today") == f"at {expected} today"
+
+    @pytest.mark.parametrize("text", ["1:30:00", "3.14", "24:00", "9:60", "ratio 3:1"])
+    def test_not_clock_times(self, text):
+        from misaki.en import read_clock_times
+        assert read_clock_times(text) == text
 
 
 class TestEnglish:
@@ -68,6 +89,9 @@ class TestEnglish:
 
     def test_range_read_with_to(self, g2p):
         assert g2p("Read pages 12-15 today.")[0] == g2p("Read pages 12 to 15 today.")[0]
+
+    def test_clock_time_and_time_span(self, g2p):
+        assert g2p("Open 12:30-13:00 daily.")[0] == g2p("Open twelve thirty to thirteen hundred daily.")[0]
 
     def test_phone_number_read_digit_by_digit(self, g2p):
         assert g2p("Call 040 123456 now.")[0] == g2p("Call zero four zero one two three four five six now.")[0]

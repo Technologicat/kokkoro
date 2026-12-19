@@ -56,6 +56,22 @@ class TokenContext:
 # BEGIN HACK: Scope so we don't use regex elsewhere.
 DIGIT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
 
+# A clock time, H:MM with a valid hour and minute ("12:15", "09:05", "13:00"). Not part of a longer time ("1:30:00",
+# usually a duration), a decimal or a token.
+CLOCK_TIME_RE = re.compile(r"(?<![\w:.])([01]?\d|2[0-3]):([0-5]\d)(?![\w:]|[.,]\d)")
+
+def read_clock_times(text):
+    """Write out clock times as they are spoken: "12:15" is "twelve fifteen", "9:05" "nine oh five", "9:00" "nine
+    o'clock", and a full hour past twelve, as a 24-hour time is read, "thirteen hundred"."""
+    def read(match):
+        hour, minute = int(match.group(1)), int(match.group(2))
+        if minute == 0:
+            return f"{num2words(hour)} o'clock" if 1 <= hour <= 12 else f"{num2words(hour)} hundred"
+        if minute < 10:
+            return f"{num2words(hour)} oh {num2words(minute)}"
+        return f"{num2words(hour)} {num2words(minute)}"
+    return CLOCK_TIME_RE.sub(read, text)
+
 def make_subtokenize_once():
     import regex
     SUBTOKEN_REGEX = regex.compile(r"^['‘’]+|\p{Lu}(?=\p{Lu}\p{Ll})|(?:^-)?(?:\d?[,.]?\d)+|[-_]+|['‘’]{2,}|\p{L}*?(?:['‘’]\p{L})*?\p{Ll}(?=\p{Lu})|\p{L}+(?:['‘’]\p{L})*|[^-_\p{L}'‘’\d]|['‘’]+$")
@@ -554,6 +570,7 @@ class G2P:
         text = join_grouped_thousands(text)
         text = read_phone_numbers(text, DIGIT_WORDS)
         text = read_ranges(text, 'to')
+        text = read_clock_times(text)
         for m in LINK_REGEX.finditer(text):
             result += text[last_end:m.start()]
             tokens.extend(text[last_end:m.start()].split())

@@ -47,17 +47,24 @@ def read_phone_numbers(text, digit_words, *, plus="plus"):
     return _PHONE_NUMBER_RE.sub(read, text)
 
 
-# A range of two numbers joined by a hyphen or a dash ("1990-1995", "12–15", "1,5-2,5"), with or without spaces
-# around the dash. Not a phone number or a date: neither number may start with a zero ("040-123456"), and the range
-# may not continue with another dash ("555-123-4567", "2026-12-19"), nor be part of a longer token ("A4-12").
+# A range of two numbers, or of two clock times, joined by a hyphen or a dash ("1990-1995", "12–15", "1,5-2,5",
+# "12:30-13:00"), with or without spaces around the dash. Not a phone number or a date: neither number may start
+# with a zero ("040-123456"), and the range may not continue with another dash ("555-123-4567", "2026-12-19"), nor
+# be part of a longer token ("A4-12").
 _NUMBER = r"(?!0\d)\d+(?:[.,]\d+)*"
-_RANGE_RE = re.compile(rf"(?<![\w.,:+\-\u2013])({_NUMBER}) ?[-\u2013] ?({_NUMBER})(?![\w\-\u2013]|[.,:]\d)")
+_TIME = r"\d{1,2}:\d{2}"
+_DASH = r" ?[-\u2013] ?"
+_RANGE_RE = re.compile(rf"(?<![\w.,:+\-\u2013])(?:({_TIME}){_DASH}({_TIME})|({_NUMBER}){_DASH}({_NUMBER}))"
+                       rf"(?![\w\-\u2013:]|[.,]\d)")
 
 
 def read_ranges(text, word):
-    """Write the dash of a numeric range as the language's word for it ("bis", "to"): "1990-1995" becomes
-    "1990 bis 1995", for the numbers to be written out afterwards.
+    """Write the dash of a range of numbers or clock times as the language's word for it ("bis", "to"): "1990-1995"
+    becomes "1990 bis 1995", for the numbers and times to be written out afterwards.
 
     Run `read_phone_numbers` first in a language that uses it, since a range rule does not know a phone number.
     """
-    return _RANGE_RE.sub(lambda m: f"{m.group(1)} {word} {m.group(2)}", text)
+    def read(match):
+        start, end = (match.group(1), match.group(2)) if match.group(1) else (match.group(3), match.group(4))
+        return f"{start} {word} {end}"
+    return _RANGE_RE.sub(read, text)
