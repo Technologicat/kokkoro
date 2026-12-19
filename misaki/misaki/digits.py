@@ -3,7 +3,7 @@ numbers read digit by digit."""
 
 import re
 
-__all__ = ["join_grouped_thousands", "read_phone_numbers"]
+__all__ = ["join_grouped_thousands", "read_phone_numbers", "read_ranges"]
 
 # The spaces typography puts between digit groups: no-break (U+00A0), figure (U+2007), thin (U+2009) and narrow
 # no-break (U+202F).
@@ -45,3 +45,19 @@ def read_phone_numbers(text, digit_words, *, plus="plus"):
         words += [digit_words[int(d)] for d in number if d.isdigit()]
         return " ".join(words)
     return _PHONE_NUMBER_RE.sub(read, text)
+
+
+# A range of two numbers joined by a hyphen or a dash ("1990-1995", "12–15", "1,5-2,5"), with or without spaces
+# around the dash. Not a phone number or a date: neither number may start with a zero ("040-123456"), and the range
+# may not continue with another dash ("555-123-4567", "2026-12-19"), nor be part of a longer token ("A4-12").
+_NUMBER = r"(?!0\d)\d+(?:[.,]\d+)*"
+_RANGE_RE = re.compile(rf"(?<![\w.,:+\-\u2013])({_NUMBER}) ?[-\u2013] ?({_NUMBER})(?![\w\-\u2013]|[.,:]\d)")
+
+
+def read_ranges(text, word):
+    """Write the dash of a numeric range as the language's word for it ("bis", "to"): "1990-1995" becomes
+    "1990 bis 1995", for the numbers to be written out afterwards.
+
+    Run `read_phone_numbers` first in a language that uses it, since a range rule does not know a phone number.
+    """
+    return _RANGE_RE.sub(lambda m: f"{m.group(1)} {word} {m.group(2)}", text)

@@ -1,5 +1,5 @@
 from . import data
-from .digits import join_grouped_thousands, read_phone_numbers
+from .digits import join_grouped_thousands, read_phone_numbers, read_ranges
 import os
 from .token import MToken
 from dataclasses import dataclass, replace
@@ -553,6 +553,7 @@ class G2P:
         text = text.lstrip()
         text = join_grouped_thousands(text)
         text = read_phone_numbers(text, DIGIT_WORDS)
+        text = read_ranges(text, 'to')
         for m in LINK_REGEX.finditer(text):
             result += text[last_end:m.start()]
             tokens.extend(text[last_end:m.start()].split())

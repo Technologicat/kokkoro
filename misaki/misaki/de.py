@@ -14,7 +14,7 @@ import unicodedata
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from . import data
-from .digits import join_grouped_thousands
+from .digits import join_grouped_thousands, read_ranges
 
 # ── cardinal numbers ─────────────────────────────────────────────────────────
 
@@ -247,6 +247,10 @@ def normalize_text_de(text):
         text = re.sub(rf"\b{abbr}\.(?=\s)", full, text)
     text = re.sub(r"§§\s*(?=\d)", "Paragrafen ", text)
     text = re.sub(r"§\s*(?=\d)", "Paragraf ", text)
+
+    # 3b. Numeric ranges ("1990-1995", "Seiten 12-15"), before the years and the phone numbers, which would
+    # each take their half
+    text = read_ranges(text, "bis")
 
     # 4. Currency (symbol before or after amount)
     csym = r"[€$£¥]"

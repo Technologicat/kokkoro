@@ -134,6 +134,8 @@ Pythons). *(Finnish, the checkpoint loader and the voice catalogue to come.)* An
   are read as one number, in English and German, where they were read digit by digit.
 - **English reads phone numbers digit by digit** ("040 123456", "+44 20 7946 0958", "555-123-4567"), as German
   already did, where it read them as large numbers. Ranges and dates ("1990-1995", "2026-12-19") are left alone.
+- **Ranges are read with the language's word**: "12-15" is *twelve to fifteen* and *zwölf bis fünfzehn*, where the
+  dash was left unread, and German read a range in mid-sentence as a phone number.
 - **German large numbers**: one of each is singular again ("eine Million", "eine Billion"), and the scale is German's
   long scale (Billiarde 10^15, Trillion 10^18).
 

@@ -2,7 +2,7 @@
 
 import pytest
 
-from misaki.digits import join_grouped_thousands, read_phone_numbers
+from misaki.digits import join_grouped_thousands, read_phone_numbers, read_ranges
 
 WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 
@@ -38,6 +38,24 @@ class TestReadPhoneNumbers:
         assert read_phone_numbers(text, WORDS) == text
 
 
+class TestReadRanges:
+    @pytest.mark.parametrize("text, expected", [
+        ("from 1990-1995", "from 1990 to 1995"),
+        ("pages 12-15 today", "pages 12 to 15 today"),
+        ("pages 12-15.", "pages 12 to 15."),
+        ("1990\u20131995", "1990 to 1995"),
+        ("1990 \u2013 1995", "1990 to 1995"),
+        ("1.5-2.5 litres", "1.5 to 2.5 litres"),
+    ])
+    def test_ranges(self, text, expected):
+        assert read_ranges(text, "to") == expected
+
+    @pytest.mark.parametrize("text", ["call 040-123456", "555-123-4567", "on 2026-12-19", "A4-12 format", "3-fold",
+                                      "at 12:30-13:00"])
+    def test_not_ranges(self, text):
+        assert read_ranges(text, "to") == text
+
+
 class TestEnglish:
     @pytest.fixture(scope="class")
     def g2p(self):
@@ -47,6 +65,9 @@ class TestEnglish:
     @pytest.mark.parametrize("text", ["There were 25 000 people.", "There were 25\u202f000 people."])
     def test_spaced_thousands_read_as_with_a_comma(self, g2p, text):
         assert g2p(text)[0] == g2p("There were 25,000 people.")[0]
+
+    def test_range_read_with_to(self, g2p):
+        assert g2p("Read pages 12-15 today.")[0] == g2p("Read pages 12 to 15 today.")[0]
 
     def test_phone_number_read_digit_by_digit(self, g2p):
         assert g2p("Call 040 123456 now.")[0] == g2p("Call zero four zero one two three four five six now.")[0]

@@ -131,6 +131,18 @@ class TestGroupedThousands:
         assert normalize_text_de("Ruf 040 123456 an.") == "Ruf null vier null eins zwei drei vier fünf sechs an."
 
 
+class TestRanges:
+    def test_years(self):
+        assert normalize_text_de("Von 1990-1995 lebte er dort.") == (
+            "Von neunzehnhundertneunzig bis neunzehnhundertfünfundneunzig lebte er dort.")
+
+    def test_pages_mid_sentence_are_not_a_phone_number(self):
+        assert normalize_text_de("Bitte die Seiten 12-15 lesen.") == "Bitte die Seiten zwölf bis fünfzehn lesen."
+
+    def test_currency(self):
+        assert normalize_text_de("Es kostet 10-20 €.") == "Es kostet zehn bis zwanzig Euro."
+
+
 class TestNormalize:
     def test_empty(self):
         assert normalize_text_de("") == ""
