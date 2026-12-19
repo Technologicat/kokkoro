@@ -51,6 +51,12 @@ Python 3.11 to 3.15. English, German and Finnish need nothing more. For Kokoro's
 pip install "kokkoro[ja]"   # Japanese; also zh (Mandarin Chinese), ko (Korean), vi (Vietnamese)
 ```
 
+Japanese also needs unidic's dictionary, about 770 MB, downloaded once:
+
+```bash
+python -m unidic download
+```
+
 **Kokkoro replaces the `kokoro` and `misaki` packages.** It installs both, under their original names, so code written
 for Kokoro runs unchanged; uninstall PyPI's `kokoro` and `misaki` first, if present. Their `__version__` is
 Kokkoro's.
@@ -150,6 +156,13 @@ And in how misaki reads numbers:
   *twelve thirty to thirteen hundred* and *zwölf Uhr dreißig bis dreizehn Uhr*.
 - **English reads clock times as they are spoken**: "12:15" *twelve fifteen*, "9:05" *nine oh five*, "9:00" *nine
   o'clock*, "13:00" *thirteen hundred*, where it read "9:05" as *nine, zero five*.
+- **Units are read in words** in English and Finnish, through a parser the languages share: SI units with their
+  prefixes, and composite units ("9.81 m/s²", *nine point eight one meters per second squared*), where English spelled
+  the symbols letter by letter (*kay em*). A four-digit number before a unit is no longer read as a year in English
+  ("1013 hPa" was *ten thirteen*).
+- **Japanese reads a number with its counter**, through pyopenjtalk: "12時15分" is *jūni-ji jūgo-fun*, "12月1日"
+  *jūni-gatsu tsuitachi*, where misaki's default tokenizer read *jūni toki*, *go bun* and *tsuki*. Thousands commas,
+  decimal points, units, ISO dates, clock times and phone numbers too.
 - **German large numbers**: one of each is singular again ("eine Million", "eine Billion"), and the scale is German's
   long scale (Billiarde 10^15, Trillion 10^18).
 
