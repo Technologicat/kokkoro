@@ -143,6 +143,8 @@ UNITS = {
     "snt": ("sentti", "senttiä", "sentin", "senttiin", "senttinä", ""),
     "km/h": ("kilometri", "kilometriä", "kilometrin", "kilometriin", "kilometrinä", " tunnissa"),
     "m/s": ("metri", "metriä", "metrin", "metriin", "metrinä", " sekunnissa"),
+    "m/s²": ("metri", "metriä", "metrin", "metriin", "metrinä", " sekunnissa toiseen"),
+    "m/s2": ("metri", "metriä", "metrin", "metriin", "metrinä", " sekunnissa toiseen"),
     "km": ("kilometri", "kilometriä", "kilometrin", "kilometriin", "kilometrinä", ""),
     "m": ("metri", "metriä", "metrin", "metriin", "metrinä", ""),
     "cm": ("senttimetri", "senttimetriä", "senttimetrin", "senttimetriin", "senttimetrinä", ""),
