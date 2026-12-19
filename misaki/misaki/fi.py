@@ -32,6 +32,9 @@ In training, a speech recognizer's hearing picked among the readings a number al
   - The genitive, before the words in `GENITIVE_AFTER` and `GENITIVE_AFTER_STEMS` (`50 km päässä`:
     *viidenkymmenen kilometrin päässä*).
   - Otherwise the partitive (*kaksi euroa*), or the nominative after exactly 1 (*yksi euro*).
+  - The SI units come with their prefixes (`SI_BASES`, `SI_PREFIXES`; `4 GHz`: *neljä gigahertsiä*), lengths with
+    their squares and cubes (`5 mm²`: *viisi neliömillimetriä*). `A` and `B` only with a prefix, being too
+    ambiguous alone (`Kotikatu 5 A`).
 
 - Every other number is written out by num2words, in a case found from spaCy's parse, by precedence:
   - An explicit ending (`33:een`, `33a`).
@@ -134,6 +137,9 @@ AFTER_NUMBER = {"eaa.": "ennen ajanlaskun alkua", "e.a.a.": "ennen ajanlaskun al
 # Units, and the symbols read like them, after a number: their nominative, partitive, genitive, illative and
 # essive singular, and words that follow in every case ("km/h": *kilometriä tunnissa*). The other cases are built
 # on the genitive's stem, in the partitive's vowel harmony.
+#
+# The SI units with their prefixes are generated (`SI_BASES`, `SI_PREFIXES`); this table holds the rest, and
+# overrides a generated entry where everyday speech reads a unit otherwise (`kg`: *kilo*, not *kilogramma*).
 UNITS = {
     "%": ("prosentti", "prosenttia", "prosentin", "prosenttiin", "prosenttina", ""),
     "€": ("euro", "euroa", "euron", "euroon", "eurona", ""),
@@ -145,27 +151,9 @@ UNITS = {
     "m/s": ("metri", "metriä", "metrin", "metriin", "metrinä", " sekunnissa"),
     "m/s²": ("metri", "metriä", "metrin", "metriin", "metrinä", " sekunnissa toiseen"),
     "m/s2": ("metri", "metriä", "metrin", "metriin", "metrinä", " sekunnissa toiseen"),
-    "km": ("kilometri", "kilometriä", "kilometrin", "kilometriin", "kilometrinä", ""),
-    "m": ("metri", "metriä", "metrin", "metriin", "metrinä", ""),
-    "cm": ("senttimetri", "senttimetriä", "senttimetrin", "senttimetriin", "senttimetrinä", ""),
-    "mm": ("millimetri", "millimetriä", "millimetrin", "millimetriin", "millimetrinä", ""),
-    "m²": ("neliömetri", "neliömetriä", "neliömetrin", "neliömetriin", "neliömetrinä", ""),
-    "m2": ("neliömetri", "neliömetriä", "neliömetrin", "neliömetriin", "neliömetrinä", ""),
-    "m³": ("kuutiometri", "kuutiometriä", "kuutiometrin", "kuutiometriin", "kuutiometrinä", ""),
-    "m3": ("kuutiometri", "kuutiometriä", "kuutiometrin", "kuutiometriin", "kuutiometrinä", ""),
-    "km²": ("neliökilometri", "neliökilometriä", "neliökilometrin", "neliökilometriin", "neliökilometrinä", ""),
-    "km2": ("neliökilometri", "neliökilometriä", "neliökilometrin", "neliökilometriin", "neliökilometrinä", ""),
-    "cm³": ("kuutiosenttimetri", "kuutiosenttimetriä", "kuutiosenttimetrin", "kuutiosenttimetriin", "kuutiosenttimetrinä", ""),
-    "cm3": ("kuutiosenttimetri", "kuutiosenttimetriä", "kuutiosenttimetrin", "kuutiosenttimetriin", "kuutiosenttimetrinä", ""),
     "kg": ("kilo", "kiloa", "kilon", "kiloon", "kilona", ""),
-    "g": ("gramma", "grammaa", "gramman", "grammaan", "grammana", ""),
-    "l": ("litra", "litraa", "litran", "litraan", "litrana", ""),
-    "dl": ("desilitra", "desilitraa", "desilitran", "desilitraan", "desilitrana", ""),
-    "ml": ("millilitra", "millilitraa", "millilitran", "millilitraan", "millilitrana", ""),
     "h": ("tunti", "tuntia", "tunnin", "tuntiin", "tuntina", ""),
     "min": ("minuutti", "minuuttia", "minuutin", "minuuttiin", "minuuttina", ""),
-    "s": ("sekunti", "sekuntia", "sekunnin", "sekuntiin", "sekuntina", ""),
-    "ms": ("millisekunti", "millisekuntia", "millisekunnin", "millisekuntiin", "millisekuntina", ""),
     "vrk": ("vuorokausi", "vuorokautta", "vuorokauden", "vuorokauteen", "vuorokautena", ""),
     "kk": ("kuukausi", "kuukautta", "kuukauden", "kuukauteen", "kuukautena", ""),
     "kpl": ("kappale", "kappaletta", "kappaleen", "kappaleeseen", "kappaleena", ""),
@@ -173,13 +161,53 @@ UNITS = {
     "°": ("aste", "astetta", "asteen", "asteeseen", "asteena", ""),
     "milj.": ("miljoona", "miljoonaa", "miljoonan", "miljoonaan", "miljoonana", ""),
     "mrd.": ("miljardi", "miljardia", "miljardin", "miljardiin", "miljardina", ""),
-    "kWh": ("kilowattitunti", "kilowattituntia", "kilowattitunnin", "kilowattituntiin", "kilowattituntina", ""),
-    "kW": ("kilowatti", "kilowattia", "kilowatin", "kilowattiin", "kilowattina", ""),
-    "MW": ("megawatti", "megawattia", "megawatin", "megawattiin", "megawattina", ""),
-    "Hz": ("hertsi", "hertsiä", "hertsin", "hertsiin", "hertsinä", ""),
-    "MB": ("megatavu", "megatavua", "megatavun", "megatavuun", "megatavuna", ""),
-    "GB": ("gigatavu", "gigatavua", "gigatavun", "gigatavuun", "gigatavuna", ""),
 }
+
+# The SI base units read with prefixes (and some derived ones): their forms as in `UNITS`, without the words after.
+SI_BASES = {
+    "m": ("metri", "metriä", "metrin", "metriin", "metrinä"),
+    "g": ("gramma", "grammaa", "gramman", "grammaan", "grammana"),
+    "l": ("litra", "litraa", "litran", "litraan", "litrana"),
+    "s": ("sekunti", "sekuntia", "sekunnin", "sekuntiin", "sekuntina"),
+    "W": ("watti", "wattia", "watin", "wattiin", "wattina"),
+    "Wh": ("wattitunti", "wattituntia", "wattitunnin", "wattituntiin", "wattituntina"),
+    "Hz": ("hertsi", "hertsiä", "hertsin", "hertsiin", "hertsinä"),
+    "B": ("tavu", "tavua", "tavun", "tavuun", "tavuna"),
+    "V": ("voltti", "volttia", "voltin", "volttiin", "volttina"),
+    "A": ("ampeeri", "ampeeria", "ampeerin", "ampeeriin", "ampeerina"),
+    "J": ("joule", "joulea", "joulen", "jouleen", "joulena"),
+    "N": ("newton", "newtonia", "newtonin", "newtoniin", "newtonina"),
+    "Pa": ("pascal", "pascalia", "pascalin", "pascaliin", "pascalina"),
+}
+SI_PREFIXES = {"k": "kilo", "M": "mega", "G": "giga", "T": "tera", "m": "milli", "\u00b5": "mikro", "\u03bc": "mikro",
+               "n": "nano", "p": "piko"}  # \u00b5 is the micro sign, \u03bc the Greek mu; both are written
+# Prefixes used with some bases only: centi and deci with lengths and volumes, hecto with pressure (*hehtopascal*).
+SI_PREFIXES_FOR = {"m": {"c": "sentti", "d": "desi"}, "l": {"c": "sentti", "d": "desi"}, "Pa": {"h": "hehto"}}
+# Bases not read unprefixed, being too ambiguous alone: "5 B" is more likely a grade or a size than five bytes, and
+# "5 A" a staircase in an address ("Kotikatu 5 A 12") or a school class than five amperes. And symbols left out for
+# meaning something else after a number ("5 pm", a time of day).
+SI_PREFIXED_ONLY = {"A", "B"}
+SI_EXCLUDED = {"pm"}
+# A length's square and cube, in either spelling.
+SI_POWERS = {"²": "neliö", "2": "neliö", "³": "kuutio", "3": "kuutio"}
+
+
+def _si_units():
+    """The prefixed SI units, and the squares and cubes of the lengths, as `UNITS` entries."""
+    out = {}
+    for base, forms in SI_BASES.items():
+        prefixes = {"": "", **SI_PREFIXES, **SI_PREFIXES_FOR.get(base, {})}
+        for symbol, word in prefixes.items():
+            if (not symbol and base in SI_PREFIXED_ONLY) or symbol + base in SI_EXCLUDED:
+                continue
+            out[symbol + base] = tuple(word + f for f in forms) + ("",)
+            if base == "m":
+                for power, power_word in SI_POWERS.items():
+                    out[symbol + base + power] = tuple(power_word + word + f for f in forms) + ("",)
+    return out
+
+
+UNITS = {**_si_units(), **UNITS}
 
 # Words after a measure that take it in the genitive ("50 km päässä": *viidenkymmenen kilometrin päässä*): whole
 # postpositions, and the stems of adjectives in any of their forms (*mittainen*, *mittaisen*). Only whole words for
@@ -307,7 +335,7 @@ _AFTER_NUMBER_RE = re.compile(r"(?<![\w,.:])(\d+) (" + "|".join(re.escape(k) for
 # A unit after a number, which may have a decimal part, and a case ending after a colon ("5 km:n").
 # A range's first number comes along ("2 viiva 5 km", as `read_ranges` writes "2-5 km"), to agree with the second.
 _UNIT_SYMBOLS = "|".join(re.escape(u) for u in sorted(UNITS, key=len, reverse=True))
-_UNIT_RE = re.compile(rf"(?<![\w,])(?:(\d+) viiva )?(\d+)(?:,(\d+))? ?({_UNIT_SYMBOLS})(?::([a-zäö]+))?(?![\w²])")
+_UNIT_RE = re.compile(rf"(?<![\w,])(?:(\d+) viiva )?(\d+)(?:,(\d+))? ?({_UNIT_SYMBOLS})(?::([a-zäö]+))?(?![\w²³])")
 _NEXT_WORD_RE = re.compile(r"\s+(\w+)")
 
 

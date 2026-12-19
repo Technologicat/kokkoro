@@ -119,6 +119,23 @@ class TestUnits:
     def test_unit_case(self, text, expected):
         check(text, expected)
 
+    @pytest.mark.parametrize("text, expected", [
+        ("5 mm²", "viisi neliömillimetriä"), ("3 \u00b5m", "kolme mikrometriä"), ("3 \u03bcm", "kolme mikrometriä"),
+        ("1013 hPa", "tuhatkolmetoista hehtopascalia"), ("230 V", "kaksisataakolmekymmentä volttia"),
+        ("5 kN", "viisi kilonewtonia"), ("2 TB", "kaksi teratavua"), ("4 GHz", "neljä gigahertsiä"),
+        ("2 cl", "kaksi senttilitraa"), ("1 mA", "yksi milliampeeri"),
+    ])
+    def test_si_unit(self, text, expected):
+        check(f"Se on {text} nyt.", f"Se on {expected} nyt.")
+
+    @pytest.mark.parametrize("text, expected", [
+        ("Kotikatu 5 A 12", "Kotikatu viisi A kaksitoista"),  # a staircase, not amperes
+        ("Arvosana 5 B", "Arvosana viisi B"),                 # a grade, not bytes
+        ("Kello 5 pm", "Kello viisi pm"),                     # a time of day, not picometres
+    ])
+    def test_not_a_unit(self, text, expected):
+        check(text, expected)
+
     def test_unit_ending_a_sentence(self):
         check("Arvo oli 5 milj. Se riitti.", "Arvo oli viisi miljoonaa. Se riitti.")
         check("Sadetta tuli 5 mm.", "Sadetta tuli viisi millimetriä.")  # not "mm." (muun muassa)
