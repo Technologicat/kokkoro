@@ -52,11 +52,16 @@ _TENS = [
     "neunzig",
 ]
 _LARGE_SCALES = [
-    (1_000_000_000_000_000, "eine Trillionen", "Trillionen"),
-    (1_000_000_000_000, "eine Billionen", "Billionen"),
+    (1_000_000_000_000_000_000, "eine Trillion", "Trillionen"),
+    (1_000_000_000_000_000, "eine Billiarde", "Billiarden"),
+    (1_000_000_000_000, "eine Billion", "Billionen"),
     (1_000_000_000, "eine Milliarde", "Milliarden"),
-    (1_000_000, "eine Millionen", "Millionen"),
+    (1_000_000, "eine Million", "Millionen"),
 ]
+# Thousands separated by spaces ("25 000", "1 000 000"): a leading group of one to three digits, not starting with a
+# zero, then groups of exactly three. So a year beside a count ("2014 500") stays two numbers, and a phone number
+# ("040 123456") is left to _PHONE_NUMBER_RE, a number not starting with a zero.
+_GROUPED_THOUSANDS_RE = re.compile(r"(?<![\d,.])[1-9]\d{0,2}(?: \d{3})+(?!\d)")
 _PHONE_NUMBER_RE = re.compile(r"(?<![\d.:])\d{2,4}(?:[ -]\d{2,6}){1,}(?![\d.:])")
 
 
@@ -198,6 +203,7 @@ def normalize_text_de(text):
 
     # 2. Non-breaking whitespace
     text = re.sub(r"[^\S \n]", " ", text)
+    text = _GROUPED_THOUSANDS_RE.sub(lambda m: m.group(0).replace(" ", ""), text)
 
     # 3. Abbreviations
     text = re.sub(r"\bDr\.(?=\s)", "Doktor", text)

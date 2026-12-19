@@ -54,6 +54,13 @@ class TestIntToDe:
     def test_trillions(self):
         assert _int_to_de(1_000_000_000_000) == "eine Billion"
 
+    def test_long_scale(self):
+        # German names every factor of a thousand above a million: Billiarde is 10^15, Trillion 10^18.
+        assert _int_to_de(1_500_000) == "eine Million fünfhunderttausend"
+        assert _int_to_de(2_000_000_000_000) == "zwei Billionen"
+        assert _int_to_de(1_000_000_000_000_000) == "eine Billiarde"
+        assert _int_to_de(1_000_000_000_000_000_000) == "eine Trillion"
+
     def test_negative(self):
         assert _int_to_de(-5) == "minus fünf"
 
@@ -104,6 +111,24 @@ class TestYearDe:
 
 
 # ── normalize_text_de ────────────────────────────────────────────────────────
+
+
+class TestGroupedThousands:
+    def test_space_separated(self):
+        assert normalize_text_de("Es waren 25 000 Menschen.") == "Es waren fünfundzwanzigtausend Menschen."
+        assert normalize_text_de("Es waren 1 000 000 Menschen.") == "Es waren eine Million Menschen."
+
+    def test_narrow_no_break_space(self):
+        assert normalize_text_de("Es waren 1\u202f000\u202f000 Menschen.") == "Es waren eine Million Menschen."
+
+    def test_end_of_sentence(self):
+        assert normalize_text_de("Es waren 25 000.") == "Es waren fünfundzwanzigtausend."
+
+    def test_year_beside_a_count_stays_two_numbers(self):
+        assert normalize_text_de("Im Jahr 2014 500 Menschen.") == "Im Jahr zweitausendvierzehn fünfhundert Menschen."
+
+    def test_phone_number_is_not_grouped(self):
+        assert normalize_text_de("Ruf 040 123456 an.") == "Ruf null vier null eins zwei drei vier fünf sechs an."
 
 
 class TestNormalize:
