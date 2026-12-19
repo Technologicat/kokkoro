@@ -14,8 +14,10 @@ below pick one.
   with the month's name (`19. joulukuuta 2026`) reads the same.
 - Clock times after *klo* or *kello* (`klo 12.15`, `klo 9`), and any written with a colon (`12:15`), read as
   *kaksitoista viisitoista*; `12.00` as *kaksitoista*, `12.05` as *kaksitoista nolla viisi*.
-- After a number, `%`, `€`, `$`, `£` and units (`km`, `kg`, `h`, ...) become words, singular after exactly 1
-  (*yksi euro*), partitive otherwise (*kaksi euroa*).
+- A number with a unit after it (`km`, `kg`, `h`, ..., and `%`, `€`, `$`, `£`, `¥`) is read in the unit's case: the
+  one an ending written on the unit gives (`5 km:ssä`: *viidessä kilometrissä*); the genitive before the words in
+  `GENITIVE_AFTER` and `GENITIVE_AFTER_STEMS` (`50 km päässä`: *viidenkymmenen kilometrin päässä*); otherwise the
+  partitive (*kaksi euroa*), or the nominative after exactly 1 (*yksi euro*).
 - Every other number is written out by num2words, in a case found from spaCy's parse, by precedence: an
   explicit ending (`33:een`, `33a`); agreement with the noun after it (`3 kaupassa`: *kolmessa kaupassa*), but
   nominative before a partitive singular (*kolmekymmentä prosenttia*); otherwise nominative, which covers a
@@ -89,24 +91,57 @@ WRITTEN = {
 SENTENCE_FINAL = {"jne.", "ym.", "yms.", "tms.", "eKr.", "jKr."}
 
 # Abbreviations that mean something else, or nothing, unless a number follows ("n. 50": *noin viisikymmentä*).
-BEFORE_NUMBER = {"n.": "noin", "ca.": "noin", "v.": "vuonna", "s.": "sivu"}
+BEFORE_NUMBER = {"n.": "noin", "ca.": "noin", "v.": "vuonna", "s.": "sivu", "ss.": "sivut"}
 
-# Units, and the symbols read like them, after a number: (after exactly 1, otherwise).
+# Units, and the symbols read like them, after a number: their nominative, partitive, genitive, illative and
+# essive singular, and words that follow in every case ("km/h": *kilometriä tunnissa*). The other cases are built
+# on the genitive's stem, in the partitive's vowel harmony.
 UNITS = {
-    "%": ("prosentti", "prosenttia"), "€": ("euro", "euroa"), "$": ("dollari", "dollaria"),
-    "£": ("punta", "puntaa"), "snt": ("sentti", "senttiä"),
-    "km/h": ("kilometri tunnissa", "kilometriä tunnissa"), "km": ("kilometri", "kilometriä"),
-    "m": ("metri", "metriä"), "cm": ("senttimetri", "senttimetriä"), "mm": ("millimetri", "millimetriä"),
-    "m²": ("neliömetri", "neliömetriä"), "m2": ("neliömetri", "neliömetriä"),
-    "kg": ("kilo", "kiloa"), "g": ("gramma", "grammaa"),
-    "l": ("litra", "litraa"), "dl": ("desilitra", "desilitraa"), "ml": ("millilitra", "millilitraa"),
-    "h": ("tunti", "tuntia"), "min": ("minuutti", "minuuttia"), "s": ("sekunti", "sekuntia"),
-    "ms": ("millisekunti", "millisekuntia"), "vrk": ("vuorokausi", "vuorokautta"), "kk": ("kuukausi", "kuukautta"),
-    "kpl": ("kappale", "kappaletta"), "°C": ("aste", "astetta"), "°": ("aste", "astetta"),
-    "milj.": ("miljoona", "miljoonaa"), "mrd.": ("miljardi", "miljardia"),
-    "kWh": ("kilowattitunti", "kilowattituntia"), "kW": ("kilowatti", "kilowattia"), "MW": ("megawatti", "megawattia"),
-    "Hz": ("hertsi", "hertsiä"), "MB": ("megatavu", "megatavua"), "GB": ("gigatavu", "gigatavua"),
+    "%": ("prosentti", "prosenttia", "prosentin", "prosenttiin", "prosenttina", ""),
+    "€": ("euro", "euroa", "euron", "euroon", "eurona", ""),
+    "$": ("dollari", "dollaria", "dollarin", "dollariin", "dollarina", ""),
+    "£": ("punta", "puntaa", "punnan", "puntaan", "puntana", ""),
+    "¥": ("jeni", "jeniä", "jenin", "jeniin", "jeninä", ""),
+    "snt": ("sentti", "senttiä", "sentin", "senttiin", "senttinä", ""),
+    "km/h": ("kilometri", "kilometriä", "kilometrin", "kilometriin", "kilometrinä", " tunnissa"),
+    "km": ("kilometri", "kilometriä", "kilometrin", "kilometriin", "kilometrinä", ""),
+    "m": ("metri", "metriä", "metrin", "metriin", "metrinä", ""),
+    "cm": ("senttimetri", "senttimetriä", "senttimetrin", "senttimetriin", "senttimetrinä", ""),
+    "mm": ("millimetri", "millimetriä", "millimetrin", "millimetriin", "millimetrinä", ""),
+    "m²": ("neliömetri", "neliömetriä", "neliömetrin", "neliömetriin", "neliömetrinä", ""),
+    "m2": ("neliömetri", "neliömetriä", "neliömetrin", "neliömetriin", "neliömetrinä", ""),
+    "kg": ("kilo", "kiloa", "kilon", "kiloon", "kilona", ""),
+    "g": ("gramma", "grammaa", "gramman", "grammaan", "grammana", ""),
+    "l": ("litra", "litraa", "litran", "litraan", "litrana", ""),
+    "dl": ("desilitra", "desilitraa", "desilitran", "desilitraan", "desilitrana", ""),
+    "ml": ("millilitra", "millilitraa", "millilitran", "millilitraan", "millilitrana", ""),
+    "h": ("tunti", "tuntia", "tunnin", "tuntiin", "tuntina", ""),
+    "min": ("minuutti", "minuuttia", "minuutin", "minuuttiin", "minuuttina", ""),
+    "s": ("sekunti", "sekuntia", "sekunnin", "sekuntiin", "sekuntina", ""),
+    "ms": ("millisekunti", "millisekuntia", "millisekunnin", "millisekuntiin", "millisekuntina", ""),
+    "vrk": ("vuorokausi", "vuorokautta", "vuorokauden", "vuorokauteen", "vuorokautena", ""),
+    "kk": ("kuukausi", "kuukautta", "kuukauden", "kuukauteen", "kuukautena", ""),
+    "kpl": ("kappale", "kappaletta", "kappaleen", "kappaleeseen", "kappaleena", ""),
+    "°C": ("aste", "astetta", "asteen", "asteeseen", "asteena", ""),
+    "°": ("aste", "astetta", "asteen", "asteeseen", "asteena", ""),
+    "milj.": ("miljoona", "miljoonaa", "miljoonan", "miljoonaan", "miljoonana", ""),
+    "mrd.": ("miljardi", "miljardia", "miljardin", "miljardiin", "miljardina", ""),
+    "kWh": ("kilowattitunti", "kilowattituntia", "kilowattitunnin", "kilowattituntiin", "kilowattituntina", ""),
+    "kW": ("kilowatti", "kilowattia", "kilowatin", "kilowattiin", "kilowattina", ""),
+    "MW": ("megawatti", "megawattia", "megawatin", "megawattiin", "megawattina", ""),
+    "Hz": ("hertsi", "hertsiä", "hertsin", "hertsiin", "hertsinä", ""),
+    "MB": ("megatavu", "megatavua", "megatavun", "megatavuun", "megatavuna", ""),
+    "GB": ("gigatavu", "gigatavua", "gigatavun", "gigatavuun", "gigatavuna", ""),
 }
+
+# Words after a measure that take it in the genitive ("50 km päässä": *viidenkymmenen kilometrin päässä*): whole
+# postpositions, and the stems of adjectives in any of their forms (*mittainen*, *mittaisen*). Only whole words for
+# the postpositions, since a prefix would also catch other words (*pääkaupungista*, *aikaa*). spaCy's parse does not
+# find these reliably: it tags *päässä* a postposition after *kilometrin* and a noun after *kilometriä*.
+GENITIVE_AFTER = {"päässä", "päähän", "päästä", "aikana", "ajan", "ajaksi", "verran", "jälkeen", "kuluttua",
+                  "kuluessa", "sisällä", "sisään", "välein", "takia", "vuoksi", "edestä", "tuntumassa", "matka",
+                  "matkan", "matkalla", "matkalle", "etäisyydellä", "etäisyydelle", "arvosta"}
+GENITIVE_AFTER_STEMS = ("mittai", "pitui", "painoi", "ikäi", "levyi", "korkui", "syvyi", "kestoi", "arvoi")
 
 CASES = ("nominative", "genitive", "partitive", "inessive", "elative", "illative", "adessive", "ablative",
          "allative", "essive", "translative", "abessive", "instructive", "comitative")
@@ -219,38 +254,74 @@ _WRITTEN_RE = re.compile(r"(?<![\w.:])(" + "|".join(_key_pattern(k) for k in sor
                          + r")(?!\w)")
 _WRITTEN_KEYS = {k.lower(): v for k, v in WRITTEN.items()}
 _SENTENCE_FINAL_KEYS = {k.lower() for k in SENTENCE_FINAL}
-_BEFORE_NUMBER_RE = re.compile(r"(?<![\w.:])(" + "|".join(_key_pattern(k) for k in BEFORE_NUMBER) + r") (?=\d)")
-# A unit after a number, which may have a decimal part; not followed by a letter, nor by a colon and an ending.
-_UNIT_RE = re.compile(r"(?<![\w,])(\d+(?:,\d+)?) ?(" + "|".join(re.escape(u) for u in sorted(UNITS, key=len,
-                                                                                               reverse=True))
-                      + r")(?![\w:²])")
+_BEFORE_NUMBER_RE = re.compile(r"(?<![\w.:])(" + "|".join(_key_pattern(k) for k in sorted(BEFORE_NUMBER, key=len, reverse=True)) + r") (?=\d)")
+# A unit after a number, which may have a decimal part, and a case ending after a colon ("5 km:n").
+_UNIT_RE = re.compile(r"(?<![\w,])(\d+)(?:,(\d+))? ?(" + "|".join(re.escape(u) for u in sorted(UNITS, key=len,
+                                                                                                  reverse=True))
+                      + r")(?::([a-zäö]+))?(?![\w²])")
+_NEXT_WORD_RE = re.compile(r"\s+(\w+)")
 
 
 def _capitalized_like(source, words):
     return words[0].upper() + words[1:] if source[0].isupper() else words
 
 
-def _read_abbreviations(text):
+def _read_before_number(text):
+    def before_number(m):
+        key = m.group(1)
+        return _capitalized_like(key, BEFORE_NUMBER[key.lower()]) + " "
+    return _BEFORE_NUMBER_RE.sub(before_number, text)
+
+
+def _read_written(text):
     def written(m):
         key = m.group(1)
         words = _capitalized_like(key, _WRITTEN_KEYS[key.lower()])
         final = key.lower() in _SENTENCE_FINAL_KEYS and _keeps_period(m.string, m.end())
         return words + ("." if final else "")
-
-    def before_number(m):
-        key = m.group(1)
-        return _capitalized_like(key, BEFORE_NUMBER[key.lower()]) + " "
-
-    text = _BEFORE_NUMBER_RE.sub(before_number, text)
     return _WRITTEN_RE.sub(written, text)
 
 
+def _unit_form(forms, case):
+    """A unit's singular in `case`, from its `UNITS` entry; None for a case not built."""
+    nominative, partitive, genitive, illative, essive, tail = forms
+    stem, a = genitive[:-1], partitive[-1]
+    built = {"nominative": nominative, "partitive": partitive, "genitive": genitive, "illative": illative,
+             "essive": essive, "inessive": f"{stem}ss{a}", "elative": f"{stem}st{a}", "adessive": f"{stem}ll{a}",
+             "ablative": f"{stem}lt{a}", "allative": f"{stem}lle", "translative": f"{stem}ksi",
+             "abessive": f"{stem}tt{a}"}
+    return built[case] + tail if case in built else None
+
+
 def _read_units(text):
+    """A number and a unit after it as words: the case from an ending written on the unit ("5 km:ssä"), else the
+    genitive before the words in `GENITIVE_AFTER` and `GENITIVE_AFTER_STEMS`, else the partitive (*yksi* and the
+    nominative after exactly 1)."""
     def unit(m):
-        number, symbol = m.groups()
-        singular, plural = UNITS[symbol]
-        words = f"{number} {singular if number == '1' else plural}"
-        return words + ("." if symbol.endswith(".") and _keeps_period(m.string, m.end()) else "")
+        whole, decimals, symbol, ending = m.groups()
+        forms = UNITS[symbol]
+        next_word = _NEXT_WORD_RE.match(m.string, m.end())
+        if ending:
+            case = _abbreviation_ending_case(ending) or "partitive"
+        elif next_word and (next_word.group(1).lower() in GENITIVE_AFTER
+                            or next_word.group(1).lower().startswith(GENITIVE_AFTER_STEMS)):
+            case = "genitive"
+        else:
+            case = "partitive"
+        if case == "partitive" and decimals is None and whole == "1":
+            case = "nominative"
+        maybe_form = _unit_form(forms, case)
+        if maybe_form is None:
+            case, maybe_form = "partitive", _unit_form(forms, "partitive")
+        # Before a partitive or a nominative the number is nominative; otherwise it agrees with the unit. A decimal
+        # stays nominative, as in speech.
+        number_case = "nominative" if case in ("partitive", "nominative") else case
+        if decimals is not None:
+            number = f"{_cardinal(whole)} pilkku {_fraction(decimals)}"
+        else:
+            number = _cardinal(whole, number_case)
+        words = f"{number} {maybe_form}"
+        return words + ("." if symbol.endswith(".") and not ending and _keeps_period(m.string, m.end()) else "")
     return _UNIT_RE.sub(unit, text)
 
 
@@ -423,8 +494,9 @@ EXPANDED = {
 }
 
 
-def _acronym_ending_case(ending):
-    """The case a case ending written after an acronym gives ("KD:n", "PS:ssä", "KD:hen", "PS:ää"); None if none."""
+def _abbreviation_ending_case(ending):
+    """The case an ending written after an abbreviation or a unit gives ("KD:n", "PS:ssä", "KD:hen", "km:ssä");
+    None if none."""
     if not ending:
         return "nominative"
     if re.fullmatch(r"h?[aeiouyäö]{1,2}n", ending):
@@ -440,7 +512,7 @@ def _read_acronyms(text):
     def acronym(m):
         # The first part of a compound ("KD-puu") keeps its reading.
         if m.group(1) in EXPANDED and m.string[m.end():m.end() + 1] != "-":
-            maybe_words = EXPANDED[m.group(1)].get(_acronym_ending_case(m.group(3)))
+            maybe_words = EXPANDED[m.group(1)].get(_abbreviation_ending_case(m.group(3)))
             if maybe_words is not None:
                 return maybe_words
         reading, stem = _acronym_reading(m.group(1))
@@ -458,8 +530,9 @@ def normalize_text_fi(text):
     text = _read_times(text)
     text = read_ranges(text, "viiva")
     text = _read_times(text)  # the times a range had joined
+    text = _read_before_number(text)  # while the numbers are digits
     text = _read_units(text)
-    text = _read_abbreviations(text)
+    text = _read_written(text)  # after the units, so that "5 mm." is not taken for "mm." (muun muassa)
     text = _read_numbers(text)
     return _read_acronyms(text)
 

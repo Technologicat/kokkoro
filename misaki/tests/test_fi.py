@@ -91,6 +91,25 @@ class TestUnits:
     def test_unit(self, text, expected):
         check(f"Se on {text} nyt.", f"Se on {expected} nyt.")
 
+    @pytest.mark.parametrize("text, expected", [
+        ("Kauppa on 50 km päässä.", "Kauppa on viidenkymmenen kilometrin päässä."),
+        ("Se on 3 m mittainen.", "Se on kolmen metrin mittainen."),
+        ("Hinta nousi 5 %:n verran.", "Hinta nousi viiden prosentin verran."),
+        ("Ajoin 10 km:ssä.", "Ajoin kymmenessä kilometrissä."),
+        ("Maksoin 5 €:lla.", "Maksoin viidellä eurolla."),
+        ("Se on 1 km:n päässä.", "Se on yhden kilometrin päässä."),
+        # a word starting like a postposition is not one
+        ("Se on 5 km pääkaupungista.", "Se on viisi kilometriä pääkaupungista."),
+        ("Siihen on 5 min aikaa.", "Siihen on viisi minuuttia aikaa."),
+    ])
+    def test_unit_case(self, text, expected):
+        check(text, expected)
+
+    def test_unit_ending_a_sentence(self):
+        check("Arvo oli 5 milj. Se riitti.", "Arvo oli viisi miljoonaa. Se riitti.")
+        check("Sadetta tuli 5 mm.", "Sadetta tuli viisi millimetriä.")  # not "mm." (muun muassa)
+        check("Hinta on 500 ¥.", "Hinta on viisisataa jeniä.")
+
 
 class TestAbbreviations:
     def test_written(self):
@@ -98,6 +117,7 @@ class TestAbbreviations:
 
     def test_before_number_only(self):
         check("Matkaa on n. 50 km.", "Matkaa on noin viisikymmentä kilometriä.")
+        check("Ks. ss. 12–15 ja s. 7.", "Katso sivut kaksitoista viiva viisitoista ja sivu seitsemän.")
         check("Kirjain n. on lyhyt.", "Kirjain n. on lyhyt.")
 
     @pytest.mark.parametrize("text, expected", [
