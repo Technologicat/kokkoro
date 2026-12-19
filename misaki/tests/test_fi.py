@@ -124,14 +124,34 @@ class TestUnits:
         ("1013 hPa", "tuhatkolmetoista hehtopascalia"), ("230 V", "kaksisataakolmekymmentä volttia"),
         ("5 kN", "viisi kilonewtonia"), ("2 TB", "kaksi teratavua"), ("4 GHz", "neljä gigahertsiä"),
         ("2 cl", "kaksi senttilitraa"), ("1 mA", "yksi milliampeeri"),
+        ("5 pm", "viisi pikometriä"),
     ])
     def test_si_unit(self, text, expected):
         check(f"Se on {text} nyt.", f"Se on {expected} nyt.")
 
     @pytest.mark.parametrize("text, expected", [
+        ("5 kg m/s²", "viisi kilogrammametriä per sekunti toiseen"),
+        ("75 J/(mol K)", "seitsemänkymmentäviisi joulea per moolikelvin"),
+        ("50 s⁻¹", "viisikymmentä per sekunti"),
+        ("30 N·m", "kolmekymmentä newtonmetriä"),
+        ("1000 kg/m³", "tuhat kilogrammaa per kuutiometri"),
+        ("3 kWh/m²", "kolme kilowattituntia per neliömetri"),
+        ("2 Pa·s", "kaksi pascalsekuntia"),
+        ("15 m/s", "viisitoista metriä sekunnissa"),  # the everyday reading, from the table
+    ])
+    def test_composite_unit(self, text, expected):
+        check(f"Arvo on {text} nyt.", f"Arvo on {expected} nyt.")
+
+    def test_composite_unit_case(self):
+        check("Voiman 5 N·m:n verran.", "Voiman viiden newtonmetrin verran.")
+
+    def test_spaced_symbols_alone_are_not_a_product(self):
+        check("Matka 5 m on pitkä.", "Matka viisi metriä on pitkä.")
+
+    @pytest.mark.parametrize("text, expected", [
         ("Kotikatu 5 A 12", "Kotikatu viisi A kaksitoista"),  # a staircase, not amperes
-        ("Arvosana 5 B", "Arvosana viisi B"),                 # a grade, not bytes
-        ("Kello 5 pm", "Kello viisi pm"),                     # a time of day, not picometres
+        ("Kotikatu 5 B 12", "Kotikatu viisi B kaksitoista"),  # a staircase, not bytes
+        ("Tulos oli 5 K", "Tulos oli viisi K"),                 # perhaps thousands, perhaps kelvins
     ])
     def test_not_a_unit(self, text, expected):
         check(text, expected)

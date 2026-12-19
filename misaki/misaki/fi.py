@@ -33,8 +33,15 @@ In training, a speech recognizer's hearing picked among the readings a number al
     *viidenkymmenen kilometrin päässä*).
   - Otherwise the partitive (*kaksi euroa*), or the nominative after exactly 1 (*yksi euro*).
   - The SI units come with their prefixes (`SI_BASES`, `SI_PREFIXES`; `4 GHz`: *neljä gigahertsiä*), lengths with
-    their squares and cubes (`5 mm²`: *viisi neliömillimetriä*). `A` and `B` only with a prefix, being too
+    their squares and cubes (`5 mm²`: *viisi neliömillimetriä*). `A`, `B` and `K` only with a prefix, being too
     ambiguous alone (`Kotikatu 5 A`).
+  - A composite unit, of units joined by `·`, `*`, a space or `/`, with exponents (`²`, `^2`, `⁻¹`), in the formal
+    names (`5 kg m/s²`: *viisi kilogrammametriä per sekunti toiseen*):
+    - The numerator is one compound, its last part in the measure's case.
+    - The denominator follows *per*, in the nominative (`kg/m³`: *kilogrammaa per kuutiometri*); a negative
+      exponent puts its factor there (`50 s⁻¹`: *viisikymmentä per sekunti*).
+    - An exponent not on a length is read after the word (*toiseen*, *kolmanteen*).
+    - The everyday ones in the `UNITS` table keep their own reading (`m/s`: *metriä sekunnissa*).
 
 - Every other number is written out by num2words, in a case found from spaCy's parse, by precedence:
   - An explicit ending (`33:een`, `33a`).
@@ -178,16 +185,18 @@ SI_BASES = {
     "J": ("joule", "joulea", "joulen", "jouleen", "joulena"),
     "N": ("newton", "newtonia", "newtonin", "newtoniin", "newtonina"),
     "Pa": ("pascal", "pascalia", "pascalin", "pascaliin", "pascalina"),
+    "K": ("kelvin", "kelviniä", "kelvinin", "kelviniin", "kelvininä"),
+    "mol": ("mooli", "moolia", "moolin", "mooliin", "moolina"),
+    "Ω": ("ohmi", "ohmia", "ohmin", "ohmiin", "ohmina"),
 }
 SI_PREFIXES = {"k": "kilo", "M": "mega", "G": "giga", "T": "tera", "m": "milli", "\u00b5": "mikro", "\u03bc": "mikro",
                "n": "nano", "p": "piko"}  # \u00b5 is the micro sign, \u03bc the Greek mu; both are written
 # Prefixes used with some bases only: centi and deci with lengths and volumes, hecto with pressure (*hehtopascal*).
 SI_PREFIXES_FOR = {"m": {"c": "sentti", "d": "desi"}, "l": {"c": "sentti", "d": "desi"}, "Pa": {"h": "hehto"}}
-# Bases not read unprefixed, being too ambiguous alone: "5 B" is more likely a grade or a size than five bytes, and
-# "5 A" a staircase in an address ("Kotikatu 5 A 12") or a school class than five amperes. And symbols left out for
-# meaning something else after a number ("5 pm", a time of day).
-SI_PREFIXED_ONLY = {"A", "B"}
-SI_EXCLUDED = {"pm"}
+# Bases not read unprefixed, being too ambiguous alone: "5 A" and "5 B" are more likely a staircase in an address
+# ("Kotikatu 5 A 12") or a school class than amperes or bytes, and "5 K" is as often five thousand as five kelvins.
+# All three are read in a composite unit (`J/(mol K)`).
+SI_PREFIXED_ONLY = {"A", "B", "K"}
 # A length's square and cube, in either spelling.
 SI_POWERS = {"²": "neliö", "2": "neliö", "³": "kuutio", "3": "kuutio"}
 
@@ -198,7 +207,7 @@ def _si_units():
     for base, forms in SI_BASES.items():
         prefixes = {"": "", **SI_PREFIXES, **SI_PREFIXES_FOR.get(base, {})}
         for symbol, word in prefixes.items():
-            if (not symbol and base in SI_PREFIXED_ONLY) or symbol + base in SI_EXCLUDED:
+            if not symbol and base in SI_PREFIXED_ONLY:
                 continue
             out[symbol + base] = tuple(word + f for f in forms) + ("",)
             if base == "m":
@@ -208,6 +217,18 @@ def _si_units():
 
 
 UNITS = {**_si_units(), **UNITS}
+
+
+def _si_atoms():
+    """Every prefixed SI unit, bare `SI_PREFIXED_ONLY` bases included, as symbol -> (forms, whether a length)."""
+    out = {}
+    for base, forms in SI_BASES.items():
+        for symbol, word in {"": "", **SI_PREFIXES, **SI_PREFIXES_FOR.get(base, {})}.items():
+            out[symbol + base] = (tuple(word + f for f in forms), base == "m")
+    return out
+
+
+_SI_ATOMS = _si_atoms()
 
 # Words after a measure that take it in the genitive ("50 km päässä": *viidenkymmenen kilometrin päässä*): whole
 # postpositions, and the stems of adjectives in any of their forms (*mittainen*, *mittaisen*). Only whole words for
@@ -377,36 +398,104 @@ def _unit_form(forms, case):
     return built[case] + tail if case in built else None
 
 
+_SUPERSCRIPTS = {"\u207b": "-", "\u00b9": "1", "\u00b2": "2", "\u00b3": "3", "\u2074": "4", "\u2075": "5",
+                 "\u2076": "6", "\u2077": "7", "\u2078": "8", "\u2079": "9"}  # superscript minus, one to nine
+_ATOM_SYMBOLS = "|".join(re.escape(a) for a in sorted(_SI_ATOMS, key=len, reverse=True))
+_EXPONENT = "(?:\\^-?[1-9]|\u207b?[\u00b9\u00b2\u00b3\u2074-\u2079]|[2-9])"
+_ATOM = rf"(?:{_ATOM_SYMBOLS}){_EXPONENT}?"
+_PRODUCT = rf"{_ATOM}(?:[ ·*\u22c5]{_ATOM})*"  # a space, a middle dot, an asterisk or a dot operator
+_COMPOSITE_RE = re.compile(rf"(?<![\w,])(?:(\d+) viiva )?(\d+)(?:,(\d+))? ?({_PRODUCT}(?:/(?:\({_PRODUCT}\)|{_PRODUCT}))?)"
+                           r"(?::([a-zäö]+))?(?![\w²³\u207b\u00b9\u2074-\u2079/·*])")
+_ATOM_RE = re.compile(rf"({_ATOM_SYMBOLS})({_EXPONENT})?")
+
+
+def _exponent(written):
+    """The integer a written exponent stands for ("²", "^2", "2", "⁻¹"); 1 for none."""
+    if not written:
+        return 1
+    return int("".join(_SUPERSCRIPTS.get(c, c) for c in written.lstrip("^")))
+
+
+def _measure_case(m, ending, whole, decimals):
+    """The case a measure takes: from an ending written on its unit, else the genitive before the words in
+    `GENITIVE_AFTER` and `GENITIVE_AFTER_STEMS`, else the partitive, or the nominative after exactly 1."""
+    next_word = _NEXT_WORD_RE.match(m.string, m.end())
+    if ending:
+        case = _abbreviation_ending_case(ending) or "partitive"
+    elif next_word and (next_word.group(1).lower() in GENITIVE_AFTER
+                        or next_word.group(1).lower().startswith(GENITIVE_AFTER_STEMS)):
+        case = "genitive"
+    else:
+        case = "partitive"
+    if case == "partitive" and decimals is None and whole == "1":
+        case = "nominative"
+    return case
+
+
+def _measure_number(maybe_range_start, whole, decimals, case):
+    """The number of a measure in words: nominative before a partitive or a nominative unit, else agreeing with it; a
+    decimal nominative, as in speech; a range's first number like the second."""
+    number_case = "nominative" if case in ("partitive", "nominative") else case
+    words = f"{_cardinal(whole)} pilkku {_fraction(decimals)}" if decimals is not None else _cardinal(whole, number_case)
+    if maybe_range_start is not None:
+        words = f"{_cardinal(maybe_range_start, number_case)} viiva {words}"
+    return words
+
+
+def _read_composite_units(text):
+    """A number and a composite unit after it (`kg m/s²`, `J/(mol K)`, `s⁻¹`) as words: the numerator one compound,
+    its last part in the measure's case (*kilogrammametriä*); the denominator after *per*, in the nominative; a
+    length's square and cube as *neliö-* and *kuutio-*, any other exponent as an ordinal after the word (*toiseen*);
+    a negative exponent puts its factor under *per*. A single unit, or one the `UNITS` table reads, is left to
+    `_read_units`, and so is a product written with spaces alone, which may be words that only look like units."""
+    def composite(m):
+        maybe_range_start, whole, decimals, expression, ending = m.groups()
+        has_operator = any(c in expression for c in "/·*\u22c5")
+        has_exponent = any(_ATOM_RE.fullmatch(a).group(2) for a in re.split(r"[ ·*\u22c5/()]+", expression) if a)
+        if expression in UNITS or not (has_operator or has_exponent):
+            return m.group(0)
+        numerator, _, denominator = expression.partition("/")
+        factors = []  # (forms, exponent, whether in the denominator)
+        for part, below in ((numerator, False), (denominator.strip("()"), True)):
+            for atom in re.split(r"[ ·*\u22c5]+", part):
+                if atom:
+                    symbol, written = _ATOM_RE.fullmatch(atom).groups()
+                    forms, is_length = _SI_ATOMS[symbol]
+                    exponent = _exponent(written)
+                    below_now = below != (exponent < 0)
+                    exponent = abs(exponent)
+                    if is_length and exponent in (2, 3):
+                        forms, exponent = tuple(SI_POWERS[str(exponent)] + f for f in forms), 1
+                    factors.append((forms, exponent, below_now))
+
+        def compound(fs, case):
+            words = "".join(f[0] for f, _, _ in fs[:-1]) + _unit_form(fs[-1][0] + ("",), case)
+            powers = [num2words(e, lang="fi", to="ordinal", case="illative") for _, e, _ in fs if e > 1]
+            return " ".join([words] + powers)
+
+        above = [f for f in factors if not f[2]]
+        below = [f for f in factors if f[2]]
+        case = _measure_case(m, ending, whole, decimals) if above else "nominative"
+        if above and _unit_form(above[-1][0] + ("",), case) is None:
+            case = "partitive"
+        parts = [_measure_number(maybe_range_start, whole, decimals, case)]
+        if above:
+            parts.append(compound(above, case))
+        if below:
+            parts.append("per " + compound(below, "nominative"))
+        return " ".join(parts)
+    return _COMPOSITE_RE.sub(composite, text)
+
+
 def _read_units(text):
-    """A number and a unit after it as words: the case from an ending written on the unit ("5 km:ssä"), else the
-    genitive before the words in `GENITIVE_AFTER` and `GENITIVE_AFTER_STEMS`, else the partitive (*yksi* and the
-    nominative after exactly 1)."""
+    """A number and a unit after it as words, in the case `_measure_case` finds."""
     def unit(m):
         maybe_range_start, whole, decimals, symbol, ending = m.groups()
-        forms = UNITS[symbol]
-        next_word = _NEXT_WORD_RE.match(m.string, m.end())
-        if ending:
-            case = _abbreviation_ending_case(ending) or "partitive"
-        elif next_word and (next_word.group(1).lower() in GENITIVE_AFTER
-                            or next_word.group(1).lower().startswith(GENITIVE_AFTER_STEMS)):
-            case = "genitive"
-        else:
-            case = "partitive"
-        if case == "partitive" and decimals is None and whole == "1":
-            case = "nominative"
-        maybe_form = _unit_form(forms, case)
+        case = _measure_case(m, ending, whole, decimals)
+        maybe_form = _unit_form(UNITS[symbol], case)
         if maybe_form is None:
-            case, maybe_form = "partitive", _unit_form(forms, "partitive")
-        # Before a partitive or a nominative the number is nominative; otherwise it agrees with the unit. A decimal
-        # stays nominative, as in speech.
-        number_case = "nominative" if case in ("partitive", "nominative") else case
-        if decimals is not None:
-            number = f"{_cardinal(whole)} pilkku {_fraction(decimals)}"
-        else:
-            number = _cardinal(whole, number_case)
-        words = f"{number} {maybe_form}"
-        if maybe_range_start is not None:
-            words = f"{_cardinal(maybe_range_start, number_case)} viiva {words}"
+            case, maybe_form = "partitive", _unit_form(UNITS[symbol], "partitive")
+        words = f"{_measure_number(maybe_range_start, whole, decimals, case)} {maybe_form}"
         return words + ("." if symbol.endswith(".") and not ending and _keeps_period(m.string, m.end()) else "")
     return _UNIT_RE.sub(unit, text)
 
@@ -668,6 +757,7 @@ def normalize_text_fi(text):
     text = read_ranges(text, "viiva")
     text = _read_times(text)  # the times a range had joined
     text = _read_around_numbers(text)
+    text = _read_composite_units(text)
     text = _read_units(text)
     text = _read_company_forms(text)
     text = _read_written(text)  # after the units, so that "5 mm." is not taken for "mm." (muun muassa)
