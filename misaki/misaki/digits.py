@@ -1,9 +1,20 @@
-"""Digit groups in running text, for the languages' text normalizers: thousands written with spaces, and phone
-numbers read digit by digit."""
+"""Digit groups and dashes in running text, for the languages' text normalizers: the hyphen's typographic variants
+made plain, thousands written with spaces joined, phone numbers read digit by digit, and a range's dash read as the
+language's word."""
 
 import re
 
-__all__ = ["join_grouped_thousands", "read_phone_numbers", "read_ranges"]
+__all__ = ["plain_hyphens", "join_grouped_thousands", "read_phone_numbers", "read_ranges"]
+
+# The hyphen (U+2010) and the non-breaking hyphen (U+2011), which typesetting uses for a hyphen that must not break a
+# line: hyphens in meaning, written as the ASCII one.
+_HYPHENS_RE = re.compile("[\u2010\u2011]")
+
+
+def plain_hyphens(text):
+    """Replace the hyphen's typographic variants with the ASCII hyphen-minus, which the other rules look for."""
+    return _HYPHENS_RE.sub("-", text)
+
 
 # The spaces typography puts between digit groups: no-break (U+00A0), figure (U+2007), thin (U+2009) and narrow
 # no-break (U+202F).

@@ -14,7 +14,7 @@ import unicodedata
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from . import data
-from .digits import join_grouped_thousands, read_phone_numbers, read_ranges
+from .digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, read_ranges
 
 # ── cardinal numbers ─────────────────────────────────────────────────────────
 
@@ -190,6 +190,7 @@ def normalize_text_de(text):
 
     # 2. Non-breaking whitespace
     text = re.sub(r"[^\S \n]", " ", text)
+    text = plain_hyphens(text)
     text = join_grouped_thousands(text)  # before the phone numbers, which they would otherwise look like
 
     # 3. Abbreviations

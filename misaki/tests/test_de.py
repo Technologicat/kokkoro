@@ -147,6 +147,9 @@ class TestRanges:
     def test_pages_mid_sentence_are_not_a_phone_number(self):
         assert normalize_text_de("Bitte die Seiten 12-15 lesen.") == "Bitte die Seiten zwölf bis fünfzehn lesen."
 
+    def test_range_with_a_non_breaking_hyphen(self):
+        assert normalize_text_de("Bitte die Seiten 12\u201115 lesen.") == "Bitte die Seiten zwölf bis fünfzehn lesen."
+
     def test_currency(self):
         assert normalize_text_de("Es kostet 10-20 €.") == "Es kostet zehn bis zwanzig Euro."
 

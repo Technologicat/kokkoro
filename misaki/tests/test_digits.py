@@ -2,7 +2,7 @@
 
 import pytest
 
-from misaki.digits import join_grouped_thousands, read_phone_numbers, read_ranges
+from misaki.digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, read_ranges
 
 WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 
@@ -21,6 +21,14 @@ class TestJoinGroupedThousands:
     @pytest.mark.parametrize("text", ["2014 500 people", "040 123456", "0.123 456", "1 2 3"])
     def test_not_thousands(self, text):
         assert join_grouped_thousands(text) == text
+
+
+class TestPlainHyphens:
+    def test_variants_become_ascii(self):
+        assert plain_hyphens("well\u2010known 11\u2011year\u2011old") == "well-known 11-year-old"
+
+    def test_dashes_stay(self):
+        assert plain_hyphens("12\u201315, 12\u201215, a \u2014 b") == "12\u201315, 12\u201215, a \u2014 b"
 
 
 class TestReadPhoneNumbers:
@@ -98,6 +106,9 @@ class TestEnglish:
 
     def test_range_read_with_to(self, g2p):
         assert g2p("Read pages 12-15 today.")[0] == g2p("Read pages 12 to 15 today.")[0]
+
+    def test_range_with_a_non_breaking_hyphen(self, g2p):
+        assert g2p("Read pages 12\u201115 today.")[0] == g2p("Read pages 12 to 15 today.")[0]
 
     def test_clock_time_and_time_span(self, g2p):
         assert g2p("Open 12:30-13:00 daily.")[0] == g2p("Open twelve thirty to thirteen hundred daily.")[0]

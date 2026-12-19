@@ -1,5 +1,5 @@
 from . import data
-from .digits import join_grouped_thousands, read_phone_numbers, read_ranges
+from .digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, read_ranges
 import os
 from .token import MToken
 from dataclasses import dataclass, replace
@@ -567,6 +567,7 @@ class G2P:
         features = {}
         last_end = 0
         text = text.lstrip()
+        text = plain_hyphens(text)
         text = join_grouped_thousands(text)
         text = read_phone_numbers(text, DIGIT_WORDS)
         text = read_ranges(text, 'to')
