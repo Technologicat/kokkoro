@@ -121,14 +121,15 @@ WRITTEN = {
 
 # The written abbreviations that can end a sentence, whose period may also be the sentence's ("..., jne. Sitten").
 # Any other is taken to go on, even before a capital ("esim. EU:n").
-SENTENCE_FINAL = {"jne.", "ym.", "yms.", "tms.", "eKr.", "jKr.", "eaa.", "jaa."}
+SENTENCE_FINAL = {"jne.", "ym.", "yms.", "tms.", "eKr.", "jKr."}
 
 # Abbreviations that mean something else, or nothing, unless a number follows ("n. 50": *noin viisikymmentä*).
 BEFORE_NUMBER = {"n.": "noin", "ca.": "noin", "v.": "vuonna", "s.": "sivu", "ss.": "sivut"}
 
 # Abbreviations read only right after a number, since they are also words of their own (*jaa*, "share", and an
 # interjection).
-AFTER_NUMBER = {"eaa.": "ennen ajanlaskun alkua", "jaa.": "jälkeen ajanlaskun alun"}
+AFTER_NUMBER = {"eaa.": "ennen ajanlaskun alkua", "e.a.a.": "ennen ajanlaskun alkua",
+                "jaa.": "jälkeen ajanlaskun alun", "j.a.a.": "jälkeen ajanlaskun alun"}
 
 # Units, and the symbols read like them, after a number: their nominative, partitive, genitive, illative and
 # essive singular, and words that follow in every case ("km/h": *kilometriä tunnissa*). The other cases are built
