@@ -1,6 +1,7 @@
 from .num2kana import Convert
 from .token import MToken
 from typing import List, Optional, Tuple
+import jaconv
 import pyopenjtalk
 import re
 
@@ -247,6 +248,64 @@ assert len(PUNCT_STARTS) == 2, len(PUNCT_STARTS)
 PUNCT_STOPS = frozenset('!),.:;?”')
 assert len(PUNCT_STOPS) == 8, len(PUNCT_STOPS)
 
+# Numbers in Japanese text, with what is read together with them, for `read_numbers_ja`: digits (full-width too),
+# with thousands commas and a decimal part, then a unit in Latin letters, a percent sign or a degree sign, then a
+# counter (one kanji, or one with 間, or ヶ月); chained, so that a date or a time is one span ("12月19日"), which
+# pyopenjtalk needs to read 1日 as tsuitachi in a date.
+_JA_DIGITS = "[0-9\uff10-\uff19]"
+_JA_NUMBER = rf"{_JA_DIGITS}+(?:[,\uff0c]{_JA_DIGITS}{{3}})*(?:[.\uff0e]{_JA_DIGITS}+)?"
+_JA_UNIT = "(?: ?[A-Za-z\u00b5\u03bc\u03a9/\u00b2\u00b3]+|%|\uff05|\u2103|\u00b0C?)?"  # µ μ Ω ² ³; ％ ℃ °
+_JA_COUNTER = "(?:[\u30f6\u304b\u30ab]\u6708|[\u4e00-\u9fff]\u9593?)?"  # ヶ月 か月 カ月; a kanji, then 間
+_JA_NUMBER_SPAN_RE = re.compile(rf"(?:{_JA_NUMBER}{_JA_UNIT}{_JA_COUNTER})+")
+_JA_ISO_DATE_RE = re.compile(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?![\d-])")
+_JA_CLOCK_TIME_RE = re.compile(r"(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])")
+
+
+_JA_KANJI_OR_DIGIT_RE = re.compile("[\u4e00-\u9fff0-9\uff10-\uff19]")
+# A phone number, read digit by digit: a leading zero, and groups joined by hyphens ("03-1234-5678", "090-1234-5678").
+_JA_PHONE_NUMBER_RE = re.compile(r"(?<!\d)0\d{1,4}-\d{1,4}-\d{3,4}(?![\d-])")
+_JA_DIGIT_WORDS = ("ぜろ", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう")
+
+
+def read_numbers_ja(text):
+    """Numbers, with their counters and units, written as pyopenjtalk reads them, in hiragana: "12月19日" as
+    じゅーにがつ じゅー く にち, "12時15分" as じゅー に じ じゅー ご ふん, "1,000円" as せん えん, "9.81" as
+    きゅー てん はち いち, "5km" as ご きろめーとる.
+
+    For the cutlet tokenizer, which reads a number apart from its counter ("12月" as jūni tsuki, "15分" as go bun)
+    and does not know thousands commas or decimal points; pyopenjtalk does, and cutlet then reads the katakana in its
+    own phonemes. An ISO date is first written as a Japanese one, a clock time with 時 and 分, and ℃ as 度; a phone
+    number is read digit by digit.
+    """
+    def iso(m):
+        return f"{int(m.group(1))}年{int(m.group(2))}月{int(m.group(3))}日"
+
+    def clock(m):
+        h, mi = int(m.group(1)), int(m.group(2))
+        if h > 24 or mi > 59:
+            return m.group(0)
+        return f"{h}時" + (f"{mi}分" if mi else "")
+
+    text = _JA_ISO_DATE_RE.sub(iso, text)
+    text = _JA_CLOCK_TIME_RE.sub(clock, text)
+    text = text.replace("\u2103", "度")  # ℃, read as degrees; "C" after it would be read as shī
+    def word(w):
+        kana = w["pron"].replace("\u2019", "")  # ’, an accent mark
+        # A number or a counter in hiragana: cutlet splits a long katakana run wrongly, and drops a mora where it does
+        # ("ジューニガツツイタチ" lost the tsu of tsuitachi). A unit (ｋｍ, ％) keeps its katakana, as a loanword is
+        # written; in hiragana cutlet would read a へ in it as the particle.
+        return jaconv.kata2hira(kana) if _JA_KANJI_OR_DIGIT_RE.search(w["string"]) else kana
+
+    def read(m):
+        return " ".join(word(w) for w in pyopenjtalk.run_frontend(m.group(0).replace(" ", "")))
+
+    def phone(m):
+        return " ".join(_JA_DIGIT_WORDS[int(d)] for d in m.group(0) if d.isdigit())
+
+    text = _JA_PHONE_NUMBER_RE.sub(phone, text)
+    return _JA_NUMBER_SPAN_RE.sub(read, text)
+
+
 class JAG2P:
     def __init__(self, version='cutlet', unk='❓'):
         assert version in ('cutlet', 'pyopenjtalk'), version
@@ -271,7 +330,7 @@ class JAG2P:
 
     def __call__(self, text) -> Tuple[str, Optional[List[MToken]]]:
         if self.cutlet:
-            return self.cutlet(text)
+            return self.cutlet(read_numbers_ja(text))
         tokens = []
         last_a, last_p = 0, ''
         acc, mcount = None, 0

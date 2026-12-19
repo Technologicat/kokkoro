@@ -1,0 +1,44 @@
+"""Japanese numbers with their counters and units (misaki.ja.read_numbers_ja), read through pyopenjtalk for the
+cutlet tokenizer. Skipped without the `ja` extra, or without unidic's dictionary (`python -m unidic download`)."""
+
+import pytest
+
+ja = pytest.importorskip("misaki.ja")
+
+
+@pytest.fixture(scope="module")
+def g2p():
+    try:
+        return ja.JAG2P()
+    except RuntimeError as e:  # MeCab cannot find unidic's dictionary
+        pytest.skip(f"unidic's dictionary is not installed: {e}")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("12月19日", "じゅーにがつ じゅー く にち"),
+    ("12月1日", "じゅーにがつ ついたち"),       # 1日 in a date is tsuitachi
+    ("12時15分", "じゅー に じ じゅー ご ふん"),  # the counters read with the number: ji, fun
+    ("12:15", "じゅー に じ じゅー ご ふん"),     # a clock time as 時 and 分
+    ("2026-12-19", "に せん に じゅー ろく ねん じゅーにがつ じゅー く にち"),  # an ISO date as a Japanese one
+    ("1,000円", "せん えん"),                     # a thousands comma
+    ("9.81", "きゅー テン はち いち"),            # a decimal point
+    ("5km", "ご キロメートル"),                   # a unit in katakana, as a loanword is written
+    ("5 km", "ご キロメートル"),
+    ("50℃", "ご じゅー ど"),
+    ("03-1234-5678", "ぜろ さん いち に さん よん ご ろく なな はち"),  # a phone number digit by digit
+])
+def test_read_numbers(text, expected):
+    assert ja.read_numbers_ja(text) == expected
+
+
+def test_text_without_numbers_is_untouched():
+    assert ja.read_numbers_ja("今日は良い天気です。") == "今日は良い天気です。"
+
+
+@pytest.mark.parametrize("text, written", [
+    ("12月1日です。", "じゅーにがつ ついたちです。"),
+    ("12時15分です。", "じゅーにじじゅうごふんです。"),
+    ("気圧は1013hPaです。", "気圧はせんじゅうさんヘクトパスカルです。"),
+])
+def test_g2p_reads_as_written_out(g2p, text, written):
+    assert g2p(text)[0].replace(" ", "") == g2p(written)[0].replace(" ", "")
