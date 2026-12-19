@@ -1,0 +1,26 @@
+# Local scratch area, never committed
+00_stuff/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# PDM: a library, so no committed lockfile (each install resolves against the declared ranges)
+.pdm-python
+.pdm-build/
+pdm.lock
+# local dev interpreter pin; requires-python covers it
+.python-version
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/

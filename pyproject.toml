@@ -1,0 +1,197 @@
+[project]
+name = "kokkoro"
+version = "1.0.0.dev0"
+description = "Kokoro TTS speaking Finnish, as well as English and German: the inference stack, the training stack and the training recipe."
+authors = [{ name = "Juha Jeronen", email = "juha.jeronen@jamk.fi" }]
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "kokoro/LICENSE", "misaki/LICENSE"]
+requires-python = ">=3.11"
+keywords = ["tts", "text-to-speech", "kokoro", "finnish", "speech-synthesis", "styletts2"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# The wheel installs two packages, `kokoro` and `misaki`, under the names of the projects they are forked from, so
+# that code written for them runs unchanged. English, German and Finnish need nothing beyond these: kokoro imports
+# misaki's English G2P for every language, which brings spaCy, num2words, transformers and torch, and German and
+# Finnish go through espeak (phonemizer-fork, espeakng-loader). spaCy's language models download on first use, which
+# is what `pip` is for.
+dependencies = [
+    "torch>=2.11",
+    "transformers",
+    "huggingface_hub",
+    "numpy",
+    "loguru",
+    "addict",
+    "regex",
+    "pip",
+    "num2words",
+    "spacy<4",  # misaki's own cap
+    "phonemizer-fork",
+    "espeakng-loader",
+]
+
+# misaki's other languages, as misaki offers them. Kokoro's voices use Japanese and Chinese; Korean and Vietnamese
+# have G2P support but no voices. misaki's Hebrew is not offered: its one dependency, mishkal-hebrew, installs only
+# below Python 3.12, and there are no Hebrew voices.
+[project.optional-dependencies]
+ja = ["fugashi", "jaconv", "mojimoji", "unidic", "pyopenjtalk"]
+zh = ["jieba", "ordered-set", "pypinyin", "cn2an", "pypinyin-dict"]
+ko = ["jamo", "nltk"]
+vi = ["underthesea"]
+
+[project.urls]
+Homepage = "https://github.com/Technologicat/kokkoro"
+Repository = "https://github.com/Technologicat/kokkoro"
+
+[project.scripts]
+kokoro = "kokoro.__main__:main"
+
+# hatchling, not the fleet's pdm-backend: the two packages live one level down in their subtrees, at
+# kokoro/kokoro/ and misaki/misaki/, and the wheel maps each to the top level.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["kokoro/kokoro", "misaki/misaki"]
+# An editable install maps exactly these two packages, with an import hook. The default puts kokoro/ and misaki/ on the
+# path, which makes their tests/, examples/ and demo/ importable as top-level names too.
+dev-mode-exact = true
+
+[tool.hatch.build.targets.wheel.sources]
+"kokoro/kokoro" = "kokoro"
+"misaki/misaki" = "misaki"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["kokoro/kokoro", "misaki/misaki", "kokoro/LICENSE", "misaki/LICENSE", "LICENSE", "README.md"]
+
+[dependency-groups]
+dev = [
+    # Test
+    "pytest>=8.0",
+    "coverage",                # `coverage run -m pytest` / `coverage xml` for CI's coverage workflow
+    "pip",                     # ensures `python -m pip` works in the venv
+
+    # Linters (for local checks — CI also installs them separately)
+    "ruff>=0.14.0",
+    "flake8",                  # Emacs flycheck
+    "autopep8",                # autoformat on save (Emacs)
+
+    # Editor tooling (jedi-based IDE features in Emacs)
+    "jedi>=0.19.2",
+    "epc",                     # Emacs <-> Python RPC
+    "importmagic",             # auto-import suggestions
+
+    # Release and CI-workflow tooling
+    "build",                   # `python -m build --sdist` for pre-release sanity checks
+    "pyyaml>=6.0.3",           # validate .github/workflows/*.yml from the dev venv
+
+    # Diagnostics
+    "py-spy",                  # sampling profiler; attaches to a *running* process, no instrumentation
+
+    # The docs' links and tables of contents resolve.
+    "spiritlevel>=0.2.0",
+]
+# Training, run from a checkout (StyleTTS2/ is a folder of scripts, not a package).
+train = [
+    "accelerate",
+    "click",
+    "einops",
+    "einops-exts",
+    "librosa",
+    "matplotlib",
+    "munch",
+    "nltk",
+    "pandas",
+    "pydub",
+    "pyyaml",
+    "scipy",
+    "soundfile",
+    "tensorboard",
+    "tqdm",
+    "monotonic_align @ git+https://github.com/resemble-ai/monotonic_align.git@c6e5e6cb19882164027eb6e35118e841eed9298e",
+    # StyleTTS2 still uses torchaudio for its mel spectrograms and resampling, until those are ported into it.
+    # torchaudio stopped at 2.11.1 while torch moves on; 2.11.1 runs beside torch 2.16, checked on Python 3.11-3.15.
+    "torchaudio==2.11.1",
+]
+# The data pipeline, from dataset packages to training lists, run from a checkout.
+recipe = [
+    "ctc-segmentation>=1.7.5",  # CTC alignment for long audio with imperfect text (Kürzinger et al. 2020)
+    "librosa",
+    "matplotlib",
+    "odfpy",                    # tables kept as LibreOffice spreadsheets
+    "pyarrow",                  # VoxPopuli's parquet files
+    "scipy",
+    "soundfile",
+    "soxr",                     # resampling to the aligner's 16 kHz
+    "speechbrain",              # ECAPA speaker embeddings
+]
+# UTMOSv2, a predicted mean opinion score, for measuring training output.
+utmos = [
+    "utmosv2 @ git+https://github.com/sarulab-speech/UTMOSv2@cc2700db57bb83ee13dc31ebe1b868c254e15d09",
+    # UTMOSv2 imports torchaudio for one resampling call, so the frozen 2.11.1 is pinned here until a release
+    # without it (pull request drafted: resample array input with librosa, as file input is).
+    "torchaudio==2.11.1",
+]
+
+[tool.coverage.run]
+branch = true
+omit = ["*/tests/*"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+# The vendored parts keep their upstreams' style; ruff lints Kokkoro's own code.
+exclude = [
+    ".git",
+    "__pycache__",
+    "build",
+    "dist",
+    ".venv",
+    "00_stuff",                # local non-tracked scratch area
+    "kokoro",
+    "misaki",
+    "StyleTTS2",
+    "recipes/de_DE",
+]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "SIM"]
+ignore = [
+    # pycodestyle
+    "E203",   # whitespace before ':' — needed for slice alignment
+    "E265",   # block comment should start with '# ' — commented-out code, markers
+    "E301",   # expected 1 blank line — blank lines are semantic paragraph breaks
+    "E302",   # expected 2 blank lines before def — same
+    "E305",   # expected 2 blank lines after end — same
+    "E306",   # expected blank line before nested def — same
+    "E402",   # module level import not at top — conditional/deferred imports
+    "E501",   # line too long — advisory, not enforced
+    "E731",   # lambda assignment — closures are idiomatic in this codebase
+    # flake8-simplify
+    "SIM102",  # collapsible if — nested ifs often represent distinct semantic guards
+    # Note: SIM103 (return condition directly) is intentionally NOT ignored here.
+    # It is enabled as an advisory — CI runs it in a non-failing second pass.
+    "SIM105",  # contextlib.suppress — try/except/pass is more flexible and explicit
+    "SIM108",  # ternary instead of if/else — often less readable, no real gain
+    "SIM114",  # combine if branches — match-casing style; autofix would damage semantics
+    "SIM117",  # combine with statements — nesting shows parent/child relationships
+    "SIM118",  # in-dict-keys — explicit .keys() marks the variable as a dictlike
+    "SIM300",  # yoda conditions — natural reading order preferred
+    "SIM910",  # dict.get with None default — explicit None documents programmer intent
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401", "F403"]  # re-exports via star-import
