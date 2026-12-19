@@ -1,0 +1,475 @@
+"""Finnish G2P: the text normalized, then phonemized by espeak-ng.
+
+The Finnish model was trained on text that went through three steps, and inference repeats them: numbers written
+out in words, abbreviations respelled, then espeak-ng's Finnish, with each hyphenated word given the stress of a
+compound. In training, a speech recognizer's hearing picked among the readings a number allows; here the rules
+below pick one.
+
+**Numbers** (`normalize_text_fi`, in this order):
+
+- Thousands written with spaces are joined ("25 000"); phone numbers are read digit by digit ("040 123 4567");
+  a range's dash is read *viiva* ("12-15": *kaksitoista viiva viisitoista*, which sidesteps inflecting).
+- Dates, as `19.12.2026`, `19.12.` and `2026-12-19`, read as *yhdeksästoista joulukuuta
+  kaksituhattakaksikymmentäkuusi*: the day an ordinal, the month by name, both in the nominative. A date written
+  with the month's name (`19. joulukuuta 2026`) reads the same.
+- Clock times after *klo* or *kello* (`klo 12.15`, `klo 9`), and any written with a colon (`12:15`), read as
+  *kaksitoista viisitoista*; `12.00` as *kaksitoista*, `12.05` as *kaksitoista nolla viisi*.
+- After a number, `%`, `€`, `$`, `£` and units (`km`, `kg`, `h`, ...) become words, singular after exactly 1
+  (*yksi euro*), partitive otherwise (*kaksi euroa*).
+- Every other number is written out by num2words, in a case found from spaCy's parse, by precedence: an
+  explicit ending (`33:een`, `33a`); agreement with the noun after it (`3 kaupassa`: *kolmessa kaupassa*), but
+  nominative before a partitive singular (*kolmekymmentä prosenttia*); otherwise nominative, which covers a
+  number after its noun (*vuonna kaksituhattaneljätoista*). The second of two numbers joined by *ja* or *tai*
+  takes the first one's case. A decimal is nominative, its fraction after *pilkku*. Four-digit years are read
+  whole, not by halves. A number, a period and a lowercase word is an ordinal (`5. kerroksessa`: *viidennessä*);
+  before a hyphenated word it joins the word in the nominative (`11-vuotiaana`: *yksitoistavuotiaana*). Below
+  10 000 a number is one word (*kaksituhattayksi*), as Finnish writes it.
+
+**Abbreviations**:
+
+- Written ones read as their words (`esim.`: *esimerkiksi*, `jne.`: *ja niin edelleen*), from `WRITTEN`;
+  those meaningful only before a number (`n. 50`: *noin*) from `BEFORE_NUMBER`.
+- Acronyms (two or more capitals, with or without a case ending and its colon: `EU`, `EUn`, `EU:n`) from the
+  table in `data/fi_abbreviations.tsv`, which gives each a reading and the stem a case ending attaches to. One
+  not in the table is read as a word when it is easy to say as one (a vowel, at most one consonant at the start,
+  no three consonants in a row, not ending in two; `NATO`), and spelled letter by letter otherwise (`SDP`:
+  *äs-dee-pee*). Two-letter acronyms are always spelled.
+
+**Stress**: espeak-ng stresses every part of a hyphenated word as primary (*ee-uu*); Finnish gives a compound's
+later parts a secondary stress, so every primary stress after the first is demoted.
+"""
+
+import csv
+import importlib.resources
+import re
+from typing import Tuple
+
+from num2words import num2words
+
+from . import data
+from .digits import join_grouped_thousands, read_phone_numbers, read_ranges
+
+__all__ = ["normalize_text_fi", "FIG2P"]
+
+DIGIT_WORDS = ("nolla", "yksi", "kaksi", "kolme", "neljä", "viisi", "kuusi", "seitsemän", "kahdeksan", "yhdeksän")
+
+MONTHS = ("tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta", "heinäkuuta",
+          "elokuuta", "syyskuuta", "lokakuuta", "marraskuuta", "joulukuuta")
+_MONTH_WORD_RE = re.compile(r"(?:tammi|helmi|maalis|huhti|touko|kesä|heinä|elo|syys|loka|marras|joulu)kuu",
+                            re.IGNORECASE)
+
+# Letter names as said in a spelled acronym, W reduced to vee.
+LETTER_NAMES = {"A": "aa", "B": "bee", "C": "see", "D": "dee", "E": "ee", "F": "äf", "G": "gee", "H": "hoo",
+                "I": "ii", "J": "jii", "K": "koo", "L": "äl", "M": "äm", "N": "än", "O": "oo", "P": "pee",
+                "Q": "kuu", "R": "är", "S": "äs", "T": "tee", "U": "uu", "V": "vee", "W": "vee",
+                "X": "äks", "Y": "yy", "Z": "tset", "Å": "oo", "Ä": "ää", "Ö": "öö"}
+# A consonant-final letter name before a case ending: the consonant doubled, then ä (ECR:n, *ee-see-ärrän*).
+LETTER_STEMS = {"äf": "äffä", "äl": "ällä", "äm": "ämmä", "än": "ännä", "är": "ärrä", "äs": "ässä", "äks": "äksä",
+                "tset": "tseta"}
+_VOWELS = "aeiouyäö"
+
+# Written abbreviations, read as the words they stand for. A key's first letter matches in either case, and the
+# reading's follows it ("Esim." reads *Esimerkiksi*).
+WRITTEN = {
+    "esim.": "esimerkiksi", "mm.": "muun muassa", "jne.": "ja niin edelleen", "ym.": "ynnä muuta",
+    "yms.": "ynnä muuta sellaista", "tms.": "tai muuta sellaista", "ns.": "niin sanottu", "nk.": "niin kutsuttu",
+    "ts.": "toisin sanoen", "vrt.": "vertaa", "ks.": "katso", "ko.": "kyseinen", "em.": "edellä mainittu",
+    "vs.": "versus", "yht.": "yhteensä", "klo": "kello", "puh.": "puhelin", "pvm.": "päivämäärä",
+    "pvm": "päivämäärä", "nro": "numero", "n:o": "numero", "ap.": "aamupäivällä", "ip.": "iltapäivällä",
+    "eKr.": "ennen Kristusta", "jKr.": "jälkeen Kristuksen", "tri": "tohtori", "prof.": "professori",
+    "dos.": "dosentti", "hra": "herra", "rva": "rouva", "nti": "neiti", "Oy": "osakeyhtiö",
+    "Oyj": "julkinen osakeyhtiö", "ry": "rekisteröity yhdistys", "engl.": "englanniksi", "ruots.": "ruotsiksi",
+    "suom.": "suomeksi", "lyh.": "lyhenne",
+}
+
+# The written abbreviations that can end a sentence, whose period may also be the sentence's ("..., jne. Sitten").
+# Any other is taken to go on, even before a capital ("esim. EU:n").
+SENTENCE_FINAL = {"jne.", "ym.", "yms.", "tms.", "eKr.", "jKr."}
+
+# Abbreviations that mean something else, or nothing, unless a number follows ("n. 50": *noin viisikymmentä*).
+BEFORE_NUMBER = {"n.": "noin", "ca.": "noin", "v.": "vuonna", "s.": "sivu"}
+
+# Units, and the symbols read like them, after a number: (after exactly 1, otherwise).
+UNITS = {
+    "%": ("prosentti", "prosenttia"), "€": ("euro", "euroa"), "$": ("dollari", "dollaria"),
+    "£": ("punta", "puntaa"), "snt": ("sentti", "senttiä"),
+    "km/h": ("kilometri tunnissa", "kilometriä tunnissa"), "km": ("kilometri", "kilometriä"),
+    "m": ("metri", "metriä"), "cm": ("senttimetri", "senttimetriä"), "mm": ("millimetri", "millimetriä"),
+    "m²": ("neliömetri", "neliömetriä"), "m2": ("neliömetri", "neliömetriä"),
+    "kg": ("kilo", "kiloa"), "g": ("gramma", "grammaa"),
+    "l": ("litra", "litraa"), "dl": ("desilitra", "desilitraa"), "ml": ("millilitra", "millilitraa"),
+    "h": ("tunti", "tuntia"), "min": ("minuutti", "minuuttia"), "s": ("sekunti", "sekuntia"),
+    "ms": ("millisekunti", "millisekuntia"), "vrk": ("vuorokausi", "vuorokautta"), "kk": ("kuukausi", "kuukautta"),
+    "kpl": ("kappale", "kappaletta"), "°C": ("aste", "astetta"), "°": ("aste", "astetta"),
+    "milj.": ("miljoona", "miljoonaa"), "mrd.": ("miljardi", "miljardia"),
+    "kWh": ("kilowattitunti", "kilowattituntia"), "kW": ("kilowatti", "kilowattia"), "MW": ("megawatti", "megawattia"),
+    "Hz": ("hertsi", "hertsiä"), "MB": ("megatavu", "megatavua"), "GB": ("gigatavu", "gigatavua"),
+}
+
+CASES = ("nominative", "genitive", "partitive", "inessive", "elative", "illative", "adessive", "ablative",
+         "allative", "essive", "translative", "abessive", "instructive", "comitative")
+_SPACY_CASES = {"Nom": "nominative", "Gen": "genitive", "Par": "partitive", "Ine": "inessive", "Ela": "elative",
+                "Ill": "illative", "Ade": "adessive", "Abl": "ablative", "All": "allative", "Ess": "essive",
+                "Tra": "translative", "Abe": "abessive", "Ins": "instructive", "Com": "comitative"}
+# Case endings after a number, longest first; a bare -n is the genitive, a vowel plus -n the illative (33:een).
+_ENDING_CASES = [("ssa", "inessive"), ("ssä", "inessive"), ("sta", "elative"), ("stä", "elative"),
+                 ("lla", "adessive"), ("llä", "adessive"), ("lta", "ablative"), ("ltä", "ablative"),
+                 ("lle", "allative"), ("ksi", "translative"), ("tta", "abessive"), ("ttä", "abessive"),
+                 ("ta", "partitive"), ("tä", "partitive"), ("na", "essive"), ("nä", "essive"),
+                 ("a", "partitive"), ("ä", "partitive")]
+
+
+def _cardinal(n, case="nominative"):
+    words = num2words(int(n), lang="fi", case=case)
+    return words.replace(" ", "") if int(n) < 10000 else words
+
+
+def _ordinal(n, case="nominative"):
+    words = num2words(int(n), lang="fi", to="ordinal", case=case)
+    return words.replace(" ", "") if int(n) < 10000 else words
+
+
+def _fraction(digits):
+    """A decimal fraction as said after *pilkku*: leading zeros one by one ("07": *nolla seitsemän*)."""
+    zeros = len(digits) - len(digits.lstrip("0"))
+    rest = digits[zeros:]
+    return " ".join(["nolla"] * zeros + ([_cardinal(rest)] if rest else []))
+
+
+def _keeps_period(text, end):
+    """Whether a period consumed by a match ending at `end` also ended the sentence, and must be put back."""
+    rest = text[end:]
+    return not rest.strip() or (rest[0].isspace() and rest.lstrip()[0].isupper())
+
+
+# --------------------------------------------------------------------------------
+# Dates and clock times
+
+def _date(day, month, year):
+    words = f"{_ordinal(day)} {MONTHS[month - 1]}"
+    return f"{words} {_cardinal(year)}" if year else words
+
+
+_ISO_DATE_RE = re.compile(r"(?<![\w.:\-])(\d{4})-(\d{2})-(\d{2})(?![\w\-])")
+_DATE_RE = re.compile(r"(?<![\w.,:])(\d{1,2})\.(\d{1,2})\.(\d{4})?(?![\w,]|\.\d)")
+
+
+def _read_dates(text):
+    def iso(m):
+        year, month, day = (int(g) for g in m.groups())
+        return _date(day, month, year) if 1 <= month <= 12 and 1 <= day <= 31 else m.group(0)
+
+    def finnish(m):
+        day, month = int(m.group(1)), int(m.group(2))
+        if not (1 <= month <= 12 and 1 <= day <= 31):
+            return m.group(0)
+        words = _date(day, month, m.group(3))
+        return words + ("." if _keeps_period(m.string, m.end()) else "")
+
+    return _DATE_RE.sub(finnish, _ISO_DATE_RE.sub(iso, text))
+
+
+def _time(hours, minutes):
+    h, mi = int(hours), int(minutes or 0)
+    words = _cardinal(h)
+    if mi:
+        words += f" {_cardinal(mi)}" if mi >= 10 else f" nolla {_cardinal(mi)}"
+    return words
+
+
+def _valid_time(hours, minutes):
+    h, mi = int(hours), int(minutes or 0)
+    return h < 24 and mi < 60 or (h == 24 and mi == 0)
+
+
+_TIME = r"(\d{1,2})(?:[.:](\d{2}))?"
+_KLO_TIME_RE = re.compile(rf"\b([Kk]lo|[Kk]ello) {_TIME}(?: ?[-\u2013] ?{_TIME})?(?![\w:]|[.,]\d)")
+_COLON_TIME_RE = re.compile(r"(?<![\w:.,])(\d{1,2}):(\d{2})(?![\w:]|[.,]\d)")
+
+
+def _read_times(text):
+    def klo(m):
+        word, h1, m1, h2, m2 = m.groups()
+        if not _valid_time(h1, m1) or (h2 and not _valid_time(h2, m2)):
+            return m.group(0)
+        word = "Kello" if word[0].isupper() else "kello"
+        words = f"{word} {_time(h1, m1)}" + (f" viiva {_time(h2, m2)}" if h2 else "")
+        # A time written with a period ("klo 12.15.") may end the sentence on that same period.
+        return words
+
+    def colon(m):
+        return _time(*m.groups()) if _valid_time(*m.groups()) else m.group(0)
+
+    return _COLON_TIME_RE.sub(colon, _KLO_TIME_RE.sub(klo, text))
+
+
+# --------------------------------------------------------------------------------
+# Written abbreviations and units
+
+def _key_pattern(key):
+    """`key` as a regex whose first letter matches in either case."""
+    first = key[0]
+    head = f"[{first.upper()}{first.lower()}]" if first.isalpha() else re.escape(first)
+    return head + re.escape(key[1:])
+
+
+_WRITTEN_RE = re.compile(r"(?<![\w.:])(" + "|".join(_key_pattern(k) for k in sorted(WRITTEN, key=len, reverse=True))
+                         + r")(?!\w)")
+_WRITTEN_KEYS = {k.lower(): v for k, v in WRITTEN.items()}
+_SENTENCE_FINAL_KEYS = {k.lower() for k in SENTENCE_FINAL}
+_BEFORE_NUMBER_RE = re.compile(r"(?<![\w.:])(" + "|".join(_key_pattern(k) for k in BEFORE_NUMBER) + r") (?=\d)")
+# A unit after a number, which may have a decimal part; not followed by a letter, nor by a colon and an ending.
+_UNIT_RE = re.compile(r"(?<![\w,])(\d+(?:,\d+)?) ?(" + "|".join(re.escape(u) for u in sorted(UNITS, key=len,
+                                                                                               reverse=True))
+                      + r")(?![\w:²])")
+
+
+def _capitalized_like(source, words):
+    return words[0].upper() + words[1:] if source[0].isupper() else words
+
+
+def _read_abbreviations(text):
+    def written(m):
+        key = m.group(1)
+        words = _capitalized_like(key, _WRITTEN_KEYS[key.lower()])
+        final = key.lower() in _SENTENCE_FINAL_KEYS and _keeps_period(m.string, m.end())
+        return words + ("." if final else "")
+
+    def before_number(m):
+        key = m.group(1)
+        return _capitalized_like(key, BEFORE_NUMBER[key.lower()]) + " "
+
+    text = _BEFORE_NUMBER_RE.sub(before_number, text)
+    return _WRITTEN_RE.sub(written, text)
+
+
+def _read_units(text):
+    def unit(m):
+        number, symbol = m.groups()
+        singular, plural = UNITS[symbol]
+        words = f"{number} {singular if number == '1' else plural}"
+        return words + ("." if symbol.endswith(".") and _keeps_period(m.string, m.end()) else "")
+    return _UNIT_RE.sub(unit, text)
+
+
+# --------------------------------------------------------------------------------
+# Numbers
+
+# A number token: an optional letter glued in front ("G20"), an optional decimal part, an optional case ending with
+# or without its colon ("33:een", "33a"), and an optional period, which may end the sentence or mark an ordinal.
+_NUMBER_RE = re.compile(r"(?<![\w,.:])([A-Za-zÅÄÖåäö]?)(\d+)(?:,(\d+))?(?::?([a-zäö]{1,6}))?(\.?)(?!\w|[.,]\d)")
+_HYPHENATED_RE = re.compile(r"-[^\W\d_]")  # a compound's head after the number: "11-vuotiaana"
+_ELIDED_RE = re.compile(r"- (?:ja|tai) ")  # "12- ja 13-vuotiaita"
+
+_nlp = None
+
+
+def _parse(text):
+    """spaCy's Finnish parse of `text`; the model is loaded on first use, and downloaded if it is not installed."""
+    global _nlp
+    if _nlp is None:
+        import spacy
+        name = "fi_core_news_sm"
+        if not spacy.util.is_package(name):
+            spacy.cli.download(name)
+        _nlp = spacy.load(name)
+    return _nlp(text)
+
+
+def _ending_case(ending):
+    """The case, and whether it is an ordinal's, that a case ending written after a number gives; None if none."""
+    ordinal = False
+    if ending in ("s", "nen"):
+        return "nominative", True
+    for prefix in ("nne", "nte"):
+        if ending.startswith(prefix):
+            ending, ordinal = ending[len(prefix):], True
+            break
+    if re.fullmatch(r"h?[aeiouyäö]{1,2}n", ending):  # the illative: "3:een", "100:aan", "5:nteen"
+        return "illative", ordinal
+    if ending == "n":
+        return "genitive", ordinal
+    for suffix, case in _ENDING_CASES:
+        if ending == suffix:
+            return case, ordinal
+    return None
+
+
+def _token_case(token):
+    case = token.morph.get("Case")
+    return _SPACY_CASES.get(case[0]) if case else None
+
+
+def _case_from_parse(token, doc):
+    before = doc[token.i - 1] if token.i > 0 else None
+    if (before is not None and before.pos_ == "CCONJ" and token.i > 1
+            and any(c.isdigit() for c in doc[token.i - 2].text)):
+        return _case_from_parse(doc[token.i - 2], doc)
+    head = token.head
+    if head is not token and head.i > token.i and head.pos_ in ("NOUN", "PROPN", "ADJ"):
+        case = _token_case(head)
+        if case == "partitive" and head.morph.get("Number") == ["Sing"]:
+            return "nominative"
+        if case:
+            return case
+    return "nominative"
+
+
+def _case_at(doc, start):
+    """The case for the number whose token starts at `start` in `doc`, by `_case_from_parse`."""
+    token = next((t for t in doc if t.idx <= start < t.idx + len(t.text)), None)
+    return _case_from_parse(token, doc) if token is not None else "nominative"
+
+
+def _read_numbers(text):
+    matches = list(_NUMBER_RE.finditer(text))
+    if not matches:
+        return text
+    doc = _parse(text)
+    parts, last = [], 0
+    for m in matches:
+        prefix, whole, decimals, ending, period = m.groups()
+        after = text[m.end():]
+        end = m.end()
+        # A period before a lowercase word cannot end the sentence, so it marks an ordinal; any other is punctuation.
+        ordinal_period = bool(period) and not (ending or decimals) and after[:1] == " " and after[1:2].islower()
+        if decimals:
+            words = f"{_cardinal(whole)} pilkku {_fraction(decimals)}"
+            if ending:  # an ending on a decimal is left as written; it is rare
+                words += f":{ending}"
+        elif ending and _ending_case(ending):
+            case, ordinal = _ending_case(ending)
+            words = (_ordinal if ordinal else _cardinal)(whole, case)
+        elif ending:
+            words = _cardinal(whole) + ending
+        elif not period and _HYPHENATED_RE.match(after):
+            words, end = _cardinal(whole), m.end() + 1  # joined to its head, the hyphen dropped
+        elif not period and _ELIDED_RE.match(after):
+            words = _cardinal(whole)
+        elif ordinal_period:
+            # A date written with the month's name ("19. joulukuuta") keeps the day in the nominative.
+            words = _ordinal(whole, "nominative" if _MONTH_WORD_RE.match(after[1:]) else _case_at(doc, m.start()))
+        else:
+            words = _cardinal(whole, _case_at(doc, m.start()))
+        if prefix:
+            words = f"{LETTER_NAMES.get(prefix.upper(), prefix)} {words}"
+        parts += [text[last:m.start()], words + ("" if ordinal_period else period)]
+        last = end
+    parts.append(text[last:])
+    return "".join(parts)
+
+
+# --------------------------------------------------------------------------------
+# Acronyms
+
+_ACRONYM_RE = re.compile(r"(?<![\w:])([A-ZÅÄÖ]{2,})(:?)([a-zäö]*)(?![\w:])")
+
+
+def _load_acronyms():
+    with (importlib.resources.files(data) / "fi_abbreviations.tsv").open(encoding="utf-8") as f:
+        return {r["abbreviation"]: (r["reading"], r["stem"]) for r in csv.DictReader(f, delimiter="\t")}
+
+
+_ACRONYMS = _load_acronyms()
+
+
+def _reads_as_word(acronym):
+    """Whether an acronym not in the table is easy to say as a word: at least three letters, a vowel, at most one
+    consonant at the start, no three consonants in a row, and not ending in two."""
+    shape = "".join("V" if c.lower() in _VOWELS else "C" for c in acronym)
+    return (len(acronym) >= 3 and "V" in shape and not shape.startswith("CC") and "CCC" not in shape
+            and not shape.endswith("CC"))
+
+
+def _acronym_reading(acronym):
+    """(reading, stem) of an acronym: from the table, else as a word or spelled, by `_reads_as_word`."""
+    if acronym in _ACRONYMS:
+        return _ACRONYMS[acronym]
+    if _reads_as_word(acronym):
+        word = acronym.lower()
+        return word, word if word[-1] in _VOWELS else word + "i"
+    names = [LETTER_NAMES[c] for c in acronym]
+    return "-".join(names), "-".join(names[:-1] + [LETTER_STEMS.get(names[-1], names[-1])])
+
+
+def _inflected(reading, stem, ending):
+    """`reading` with a case ending: on the stem, unless the ending already begins with what the stem adds.
+
+    "OLAFin": stem *olafi*, ending "in", which already holds the i, so *olafin*. "ECRn": *ee-see-ärrä* + n.
+    """
+    if not ending:
+        return reading
+    extension = stem[len(reading):] if stem.startswith(reading) else ""
+    if extension and ending.startswith(extension[0]):
+        return reading + ending
+    return stem + ending
+
+
+def _read_acronyms(text):
+    def acronym(m):
+        reading, stem = _acronym_reading(m.group(1))
+        return _inflected(reading, stem, m.group(3))
+    return _ACRONYM_RE.sub(acronym, text)
+
+
+# --------------------------------------------------------------------------------
+
+def normalize_text_fi(text):
+    """`text` with its numbers, dates, times, units and abbreviations written out as Finnish words."""
+    text = join_grouped_thousands(text)
+    text = read_phone_numbers(text, DIGIT_WORDS)
+    text = _read_dates(text)
+    text = _read_times(text)
+    text = read_ranges(text, "viiva")
+    text = _read_times(text)  # the times a range had joined
+    text = _read_units(text)
+    text = _read_abbreviations(text)
+    text = _read_numbers(text)
+    return _read_acronyms(text)
+
+
+# A hyphenated word ("ee-uu", "EU-maa"); a dash (two hyphens, or a hyphen beside a space) is punctuation.
+_COMPOUND_RE = re.compile(r"(?<![\w-])\w+(?:-\w+)+(?![\w-])")
+
+
+def _demoted(phonemes):
+    """`phonemes` with every primary stress after the first made secondary."""
+    k = phonemes.find("ˈ")
+    return phonemes if k < 0 else phonemes[:k + 1] + phonemes[k + 1:].replace("ˈ", "ˌ")
+
+
+class FIG2P:
+    """Finnish G2P: normalize the text, phonemize it with espeak-ng, and stress hyphenated words as compounds."""
+
+    def __init__(self):
+        from .espeak import EspeakG2P
+
+        self.espeak = EspeakG2P(language="fi")
+
+    def _phonemize(self, text):
+        return self.espeak(text)[0] if text.strip() else ""
+
+    def __call__(self, text) -> Tuple[str, None]:
+        text = normalize_text_fi(text)
+        words = text.split()
+        if not any(_COMPOUND_RE.search(w) for w in words):
+            return self._phonemize(text), None
+        # The whole text goes to espeak at once, which keeps what happens between words (*ärrän kanta*: -ŋ k-),
+        # and its words are paired with the text's to find the hyphenated ones.
+        phonemes = self._phonemize(text).split(" ")
+        if len(words) == len(phonemes):
+            return " ".join(_demoted(p) if _COMPOUND_RE.search(w) else p for w, p in zip(words, phonemes)), None
+        # espeak wrote a different number of words than the text has (a dash between two words, say), so they
+        # cannot be paired: each hyphenated word is phonemized alone instead, losing only what happens at its edges.
+        out, last = "", 0
+        for m in _COMPOUND_RE.finditer(text):
+            if text[last:m.start()].strip():
+                out += self._phonemize(text[last:m.start()].strip()) + " "
+            parts = [self._phonemize(part) for part in m.group(0).split("-")]
+            out += parts[0] + "".join(part.replace("ˈ", "ˌ") for part in parts[1:])
+            last = m.end()
+            if last < len(text) and text[last].isspace():
+                out += " "
+        if text[last:].strip():
+            out += self._phonemize(text[last:].strip())
+        return out.strip(), None

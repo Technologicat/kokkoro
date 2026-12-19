@@ -1,0 +1,126 @@
+"""Finnish text normalization and G2P (misaki.fi): numbers in the case the sentence wants, dates, clock times, units,
+abbreviations, and the stress of hyphenated words."""
+
+import pytest
+
+from misaki.fi import FIG2P, normalize_text_fi
+
+
+def check(text, expected):
+    assert normalize_text_fi(text) == expected
+
+
+class TestNumberCase:
+    @pytest.mark.parametrize("text, expected", [
+        # agreement with the noun after the number
+        ("Ostin sen 3 kaupassa.", "Ostin sen kolmessa kaupassa."),
+        # nominative before a partitive singular
+        ("Hän osti 30 kirjaa.", "Hän osti kolmekymmentä kirjaa."),
+        # after its noun: nominative; a year whole
+        ("Se tapahtui vuonna 2014.", "Se tapahtui vuonna kaksituhattaneljätoista."),
+        # an explicit ending, with or without its colon
+        ("Matka 33:een maahan.", "Matka kolmeenkymmeneenkolmeen maahan."),
+        ("Se on 5:nnessä kerroksessa.", "Se on viidennessä kerroksessa."),
+        ("Hän sijoittui 7:ään.", "Hän sijoittui seitsemään."),
+    ])
+    def test_case(self, text, expected):
+        check(text, expected)
+
+    def test_ordinal_before_a_lowercase_word(self):
+        check("Asun 5. kerroksessa.", "Asun viidennessä kerroksessa.")
+
+    def test_period_ending_the_sentence_is_kept(self):
+        check("Niitä on 5. Ei enempää.", "Niitä on viisi. Ei enempää.")
+
+    def test_decimal(self):
+        check("Arvo on 3,07.", "Arvo on kolme pilkku nolla seitsemän.")
+
+    def test_compound(self):
+        check("Hän on 11-vuotias.", "Hän on yksitoistavuotias.")
+        check("Lapset ovat 12- ja 13-vuotiaita.", "Lapset ovat kaksitoista- ja kolmetoistavuotiaita.")
+
+    def test_comma_after_a_number(self):
+        check("Väkiluku on 25 000, ei 1 000 000.", "Väkiluku on kaksikymmentäviisituhatta, ei miljoona.")
+
+
+class TestDatesAndTimes:
+    DATE = "yhdeksästoista joulukuuta kaksituhattakaksikymmentäkuusi"
+
+    @pytest.mark.parametrize("date", ["19.12.2026", "2026-12-19", "19. joulukuuta 2026"])
+    def test_date(self, date):
+        check(f"Kokous on {date} alkaen.", f"Kokous on {self.DATE} alkaen.")
+
+    def test_date_without_year(self):
+        check("Kokous on 19.12.", "Kokous on yhdeksästoista joulukuuta.")
+        check("Kokous on 19.12. alkaen.", "Kokous on yhdeksästoista joulukuuta alkaen.")
+
+    def test_not_a_date(self):
+        words = normalize_text_fi("Kokous on 2026-19-12.")  # no month 19
+        assert "joulukuuta" not in words and "yhdeksäntoista" in words, words
+
+    @pytest.mark.parametrize("text, expected", [
+        ("klo 12.15", "kello kaksitoista viisitoista"),
+        ("klo 12", "kello kaksitoista"),
+        ("klo 12.00", "kello kaksitoista"),
+        ("klo 9.05", "kello yhdeksän nolla viisi"),
+        ("klo 09.05", "kello yhdeksän nolla viisi"),
+        ("09:05", "yhdeksän nolla viisi"),
+        ("klo 24.00", "kello kaksikymmentäneljä"),
+        ("klo 9.05–10.30", "kello yhdeksän nolla viisi viiva kymmenen kolmekymmentä"),
+        ("12:30", "kaksitoista kolmekymmentä"),
+    ])
+    def test_time(self, text, expected):
+        check(f"Alkaa {text} tänään.", f"Alkaa {expected} tänään.")
+
+
+class TestDigitGroups:
+    def test_phone_number(self):
+        check("Soita 040 123 4567.", "Soita nolla neljä nolla yksi kaksi kolme neljä viisi kuusi seitsemän.")
+
+    def test_range(self):
+        check("Sivut 12-15 ja vuodet 2014–2015.",
+              "Sivut kaksitoista viiva viisitoista ja vuodet kaksituhattaneljätoista viiva kaksituhattaviisitoista.")
+
+
+class TestUnits:
+    @pytest.mark.parametrize("text, expected", [
+        ("1 €", "yksi euro"), ("25 €", "kaksikymmentäviisi euroa"), ("5€", "viisi euroa"),
+        ("1,5 %", "yksi pilkku viisi prosenttia"), ("50 km", "viisikymmentä kilometriä"),
+        ("21 kg", "kaksikymmentäyksi kiloa"),
+    ])
+    def test_unit(self, text, expected):
+        check(f"Se on {text} nyt.", f"Se on {expected} nyt.")
+
+
+class TestAbbreviations:
+    def test_written(self):
+        check("Esim. EU:n kanta, jne. Sitten kotiin.", "Esimerkiksi ee-uun kanta, ja niin edelleen. Sitten kotiin.")
+
+    def test_before_number_only(self):
+        check("Matkaa on n. 50 km.", "Matkaa on noin viisikymmentä kilometriä.")
+        check("Kirjain n. on lyhyt.", "Kirjain n. on lyhyt.")
+
+    @pytest.mark.parametrize("text, expected", [
+        ("EU", "ee-uu"), ("EUn", "ee-uun"), ("EU:n", "ee-uun"), ("YK:ssa", "yy-koossa"),
+        ("ASEANin", "aseanin"),  # from the table, its stem taking the ending
+        ("NATOn", "naton"),      # not in the table, easy to say as a word
+        ("SDP:n", "äs-dee-peen"),  # not in the table, spelled
+        ("ECR:n", "ee-see-ärrän"),  # spelled, a consonant-final letter name before an ending
+    ])
+    def test_acronym(self, text, expected):
+        check(f"Se on {text} asia.", f"Se on {expected} asia.")
+
+
+@pytest.fixture(scope="module")
+def g2p():
+    return FIG2P()
+
+
+class TestG2P:
+    def test_hyphenated_word_has_one_primary_stress(self, g2p):
+        phonemes, _ = g2p("EU")
+        assert phonemes.count("ˈ") == 1 and "ˌ" in phonemes, phonemes
+
+    def test_plain_text_is_espeaks(self, g2p):
+        phonemes, _ = g2p("Hyvää päivää.")
+        assert phonemes == g2p.espeak("Hyvää päivää.")[0]
