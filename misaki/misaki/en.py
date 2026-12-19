@@ -1,4 +1,5 @@
 from . import data
+from .digits import join_grouped_thousands, read_phone_numbers
 import os
 from .token import MToken
 from dataclasses import dataclass, replace
@@ -53,6 +54,8 @@ class TokenContext:
     future_to: bool = False
 
 # BEGIN HACK: Scope so we don't use regex elsewhere.
+DIGIT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+
 def make_subtokenize_once():
     import regex
     SUBTOKEN_REGEX = regex.compile(r"^['‘’]+|\p{Lu}(?=\p{Lu}\p{Ll})|(?:^-)?(?:\d?[,.]?\d)+|[-_]+|['‘’]{2,}|\p{L}*?(?:['‘’]\p{L})*?\p{Ll}(?=\p{Lu})|\p{L}+(?:['‘’]\p{L})*|[^-_\p{L}'‘’\d]|['‘’]+$")
@@ -548,6 +551,8 @@ class G2P:
         features = {}
         last_end = 0
         text = text.lstrip()
+        text = join_grouped_thousands(text)
+        text = read_phone_numbers(text, DIGIT_WORDS)
         for m in LINK_REGEX.finditer(text):
             result += text[last_end:m.start()]
             tokens.extend(text[last_end:m.start()].split())

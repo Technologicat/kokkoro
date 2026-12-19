@@ -128,7 +128,14 @@ move); the voicepack extractor loads safely and converges the spectral norms ([k
 
 **kokoro and misaki**: packaged together as Kokkoro, for Python 3.11 to 3.15; their `__version__` is Kokkoro's;
 misaki's transformer-based English G2P and its Hebrew are dropped (their dependencies do not install on the newer
-Pythons). *(Finnish, the checkpoint loader and the voice catalogue to come.)*
+Pythons). *(Finnish, the checkpoint loader and the voice catalogue to come.)* And in how misaki reads numbers:
+
+- **Thousands written with spaces** ("25 000", the SI style), including the narrow no-break space typography uses,
+  are read as one number, in English and German, where they were read digit by digit.
+- **English reads phone numbers digit by digit** ("040 123456", "+44 20 7946 0958", "555-123-4567"), as German
+  already did, where it read them as large numbers. Ranges and dates ("1990-1995", "2026-12-19") are left alone.
+- **German large numbers**: one of each is singular again ("eine Million", "eine Billion"), and the scale is German's
+  long scale (Billiarde 10^15, Trillion 10^18).
 
 ## Guidelines
 

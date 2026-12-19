@@ -1,0 +1,52 @@
+"""Digit groups in running text: thousands written with spaces, and phone numbers, in misaki.digits and in English."""
+
+import pytest
+
+from misaki.digits import join_grouped_thousands, read_phone_numbers
+
+WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+
+
+class TestJoinGroupedThousands:
+    @pytest.mark.parametrize("space", [" ", "\u00a0", "\u2007", "\u2009", "\u202f"])
+    def test_any_typographic_space(self, space):
+        assert join_grouped_thousands(f"25{space}000 people") == "25000 people"
+
+    def test_several_groups_and_a_decimal(self):
+        assert join_grouped_thousands("1 000 000 and 25 000.5") == "1000000 and 25000.5"
+
+    def test_end_of_sentence(self):
+        assert join_grouped_thousands("There were 25 000.") == "There were 25000."
+
+    @pytest.mark.parametrize("text", ["2014 500 people", "040 123456", "0.123 456", "1 2 3"])
+    def test_not_thousands(self, text):
+        assert join_grouped_thousands(text) == text
+
+
+class TestReadPhoneNumbers:
+    @pytest.mark.parametrize("text, expected", [
+        ("040 123456", "zero four zero one two three four five six"),
+        ("+44 20 7946 0958", "plus four four two zero seven nine four six zero nine five eight"),
+        ("555-123-4567", "five five five one two three four five six seven"),
+    ])
+    def test_phone_numbers(self, text, expected):
+        assert read_phone_numbers(f"Call {text} now.", WORDS) == f"Call {expected} now."
+
+    @pytest.mark.parametrize("text", ["from 1990-1995", "pages 12-15", "on 2026-12-19", "at 12:30", "Python 3.11",
+                                      "25000 people"])
+    def test_not_phone_numbers(self, text):
+        assert read_phone_numbers(text, WORDS) == text
+
+
+class TestEnglish:
+    @pytest.fixture(scope="class")
+    def g2p(self):
+        from misaki import en, espeak
+        return en.G2P(trf=False, british=False, fallback=espeak.EspeakFallback(british=False))
+
+    @pytest.mark.parametrize("text", ["There were 25 000 people.", "There were 25\u202f000 people."])
+    def test_spaced_thousands_read_as_with_a_comma(self, g2p, text):
+        assert g2p(text)[0] == g2p("There were 25,000 people.")[0]
+
+    def test_phone_number_read_digit_by_digit(self, g2p):
+        assert g2p("Call 040 123456 now.")[0] == g2p("Call zero four zero one two three four five six now.")[0]
