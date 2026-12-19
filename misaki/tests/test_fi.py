@@ -98,6 +98,8 @@ class TestUnits:
         ("15 m/s", "viisitoista metriä sekunnissa"), ("100 km/h", "sata kilometriä tunnissa"),
         ("9,81 m/s²", "yhdeksän pilkku kahdeksankymmentäyksi metriä sekunnissa toiseen"),
         ("2 m/s2", "kaksi metriä sekunnissa toiseen"),
+        ("5 m³", "viisi kuutiometriä"), ("338 000 km²", "kolmesataakolmekymmentäkahdeksantuhatta neliökilometriä"),
+        ("50 cm3", "viisikymmentä kuutiosenttimetriä"),
     ])
     def test_unit(self, text, expected):
         check(f"Se on {text} nyt.", f"Se on {expected} nyt.")
