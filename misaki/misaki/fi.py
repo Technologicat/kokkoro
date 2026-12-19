@@ -55,6 +55,8 @@ In training, a speech recognizer's hearing picked among the readings a number al
 
 - Written ones read as their words (`esim.`: *esimerkiksi*, `jne.`: *ja niin edelleen*), from `WRITTEN`.
   - Those meaningful only before a number (`n. 50`: *noin*), from `BEFORE_NUMBER`.
+  - Those read only right after a number, being words of their own too (`200 eaa.`: *ennen ajanlaskun alkua*),
+    from `AFTER_NUMBER`.
 
 - Acronyms are two or more capitals, with or without a case ending and its colon (`EU`, `EUn`, `EU:n`):
   - From the table in `data/fi_abbreviations.tsv`, which gives each a reading, and the stem a case ending attaches
@@ -66,6 +68,9 @@ In training, a speech recognizer's hearing picked among the readings a number al
     - Spelled letter by letter otherwise (`SDP`: *äs-dee-pee*).
   - A few are read as the words they stand for, in the case their ending gives (`KD:n`: *kristillisdemokraattien*),
     from `EXPANDED`; but not as the first part of a compound (`KD-puu`: *koo-dee-puu*).
+
+- Company forms after a name, `Oy`, `Oyj`, `Ky`, `Ay` and `ry`, in either capitalization, read in lowercase and in
+  the case their ending gives (`Nokia Oyj:n`: *julkisen osakeyhtiön*), from `COMPANY_FORMS`.
 
 **Stress**: espeak-ng stresses every part of a hyphenated word as primary (*ee-uu*). Finnish gives a compound's
 later parts a secondary stress, so every primary stress after the first is demoted.
@@ -109,17 +114,21 @@ WRITTEN = {
     "vs.": "versus", "yht.": "yhteensä", "klo": "kello", "puh.": "puhelin", "pvm.": "päivämäärä",
     "pvm": "päivämäärä", "nro": "numero", "n:o": "numero", "ap.": "aamupäivällä", "ip.": "iltapäivällä",
     "eKr.": "ennen Kristusta", "jKr.": "jälkeen Kristuksen", "tri": "tohtori", "prof.": "professori",
-    "dos.": "dosentti", "hra": "herra", "rva": "rouva", "nti": "neiti", "Oy": "osakeyhtiö",
-    "Oyj": "julkinen osakeyhtiö", "ry": "rekisteröity yhdistys", "engl.": "englanniksi", "ruots.": "ruotsiksi",
+    "dos.": "dosentti", "hra": "herra", "rva": "rouva", "nti": "neiti",
+    "engl.": "englanniksi", "ruots.": "ruotsiksi",
     "suom.": "suomeksi", "lyh.": "lyhenne", "P.S.": "pee-äs",
 }
 
 # The written abbreviations that can end a sentence, whose period may also be the sentence's ("..., jne. Sitten").
 # Any other is taken to go on, even before a capital ("esim. EU:n").
-SENTENCE_FINAL = {"jne.", "ym.", "yms.", "tms.", "eKr.", "jKr."}
+SENTENCE_FINAL = {"jne.", "ym.", "yms.", "tms.", "eKr.", "jKr.", "eaa.", "jaa."}
 
 # Abbreviations that mean something else, or nothing, unless a number follows ("n. 50": *noin viisikymmentä*).
 BEFORE_NUMBER = {"n.": "noin", "ca.": "noin", "v.": "vuonna", "s.": "sivu", "ss.": "sivut"}
+
+# Abbreviations read only right after a number, since they are also words of their own (*jaa*, "share", and an
+# interjection).
+AFTER_NUMBER = {"eaa.": "ennen ajanlaskun alkua", "jaa.": "jälkeen ajanlaskun alun"}
 
 # Units, and the symbols read like them, after a number: their nominative, partitive, genitive, illative and
 # essive singular, and words that follow in every case ("km/h": *kilometriä tunnissa*). The other cases are built
@@ -284,6 +293,7 @@ _WRITTEN_KEYS = {k.lower(): v for k, v in WRITTEN.items()}
 _SENTENCE_FINAL_KEYS = {k.lower() for k in SENTENCE_FINAL}
 _BEFORE_NUMBER_KEYS = "|".join(_key_pattern(k) for k in sorted(BEFORE_NUMBER, key=len, reverse=True))
 _BEFORE_NUMBER_RE = re.compile(rf"(?<![\w.:])({_BEFORE_NUMBER_KEYS}) (?=\d)")
+_AFTER_NUMBER_RE = re.compile(r"(?<![\w,.:])(\d+) (" + "|".join(re.escape(k) for k in AFTER_NUMBER) + r")(?!\w)")
 # A unit after a number, which may have a decimal part, and a case ending after a colon ("5 km:n").
 # A range's first number comes along ("2 viiva 5 km", as `read_ranges` writes "2-5 km"), to agree with the second.
 _UNIT_SYMBOLS = "|".join(re.escape(u) for u in sorted(UNITS, key=len, reverse=True))
@@ -295,11 +305,18 @@ def _capitalized_like(source, words):
     return words[0].upper() + words[1:] if source[0].isupper() else words
 
 
-def _read_before_number(text):
+def _read_around_numbers(text):
+    """The abbreviations in `BEFORE_NUMBER` and `AFTER_NUMBER`, while the numbers are still digits."""
     def before_number(m):
         key = m.group(1)
         return _capitalized_like(key, BEFORE_NUMBER[key.lower()]) + " "
-    return _BEFORE_NUMBER_RE.sub(before_number, text)
+
+    def after_number(m):  # the year in the nominative, whatever the words after it would make of it
+        number, key = m.groups()
+        words = f"{_cardinal(number)} {AFTER_NUMBER[key]}"
+        return words + ("." if _keeps_period(m.string, m.end()) else "")
+
+    return _AFTER_NUMBER_RE.sub(after_number, _BEFORE_NUMBER_RE.sub(before_number, text))
 
 
 def _read_written(text):
@@ -548,6 +565,47 @@ def _abbreviation_ending_case(ending):
     return next((case for suffix, case in _ENDING_CASES if ending == suffix), None)
 
 
+_CASE_ORDER = ("nominative", "genitive", "partitive", "inessive", "elative", "illative", "adessive", "ablative",
+               "allative", "essive", "translative")
+
+
+def _forms(*words):
+    """The case forms of a phrase, word by word, each word given as its forms in `_CASE_ORDER`."""
+    return {case: " ".join(w[k] for w in words) for k, case in enumerate(_CASE_ORDER)}
+
+
+_YHTIO = ("yhtiö", "yhtiön", "yhtiötä", "yhtiössä", "yhtiöstä", "yhtiöön", "yhtiöllä", "yhtiöltä", "yhtiölle",
+          "yhtiönä", "yhtiöksi")
+_JULKINEN = ("julkinen", "julkisen", "julkista", "julkisessa", "julkisesta", "julkiseen", "julkisella", "julkiselta",
+             "julkiselle", "julkisena", "julkiseksi")
+_AVOIN = ("avoin", "avoimen", "avointa", "avoimessa", "avoimesta", "avoimeen", "avoimella", "avoimelta",
+          "avoimelle", "avoimena", "avoimeksi")
+_REKISTEROITY = ("rekisteröity", "rekisteröidyn", "rekisteröityä", "rekisteröidyssä", "rekisteröidystä",
+                 "rekisteröityyn", "rekisteröidyllä", "rekisteröidyltä", "rekisteröidylle", "rekisteröitynä",
+                 "rekisteröidyksi")
+_YHDISTYS = ("yhdistys", "yhdistyksen", "yhdistystä", "yhdistyksessä", "yhdistyksestä", "yhdistykseen",
+             "yhdistyksellä", "yhdistykseltä", "yhdistykselle", "yhdistyksenä", "yhdistykseksi")
+
+# The forms of a company or an association after its name ("Nokia Oyj:n": *julkisen osakeyhtiön*), as written in
+# either capitalization; read in lowercase, being part of a name rather than its start.
+COMPANY_FORMS = {
+    "oy": _forms(tuple("osake" + w for w in _YHTIO)),
+    "oyj": _forms(_JULKINEN, tuple("osake" + w for w in _YHTIO)),
+    "ky": _forms(tuple("kommandiitti" + w for w in _YHTIO)),
+    "ay": _forms(_AVOIN, _YHTIO),
+    "ry": _forms(_REKISTEROITY, _YHDISTYS),
+}
+# "Oy" and "OY"; "ry" also in lowercase, as it is usually written, but not "ay", which begins *ay-liike*.
+_COMPANY_RE = re.compile(r"(?<![\w:\-])(Oyj|OYJ|Oy|OY|Ky|KY|Ay|AY|ry|Ry|RY)(?::([a-zäö]+))?(?![\w:\-])")
+
+
+def _read_company_forms(text):
+    def company(m):
+        maybe_words = COMPANY_FORMS[m.group(1).lower()].get(_abbreviation_ending_case(m.group(2)))
+        return maybe_words if maybe_words is not None else m.group(0)
+    return _COMPANY_RE.sub(company, text)
+
+
 def _read_acronyms(text):
     def acronym(m):
         # The first part of a compound ("KD-puu") keeps its reading.
@@ -571,8 +629,9 @@ def normalize_text_fi(text):
     text = _read_times(text)
     text = read_ranges(text, "viiva")
     text = _read_times(text)  # the times a range had joined
-    text = _read_before_number(text)  # while the numbers are digits
+    text = _read_around_numbers(text)
     text = _read_units(text)
+    text = _read_company_forms(text)
     text = _read_written(text)  # after the units, so that "5 mm." is not taken for "mm." (muun muassa)
     text = _read_numbers(text)
     return _read_acronyms(text)

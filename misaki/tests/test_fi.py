@@ -145,8 +145,27 @@ class TestAbbreviations:
     def test_expanded(self, text, expected):
         check(f"Puhe {text} kannasta.", f"Puhe {expected} kannasta.")
 
+    def test_after_number_only(self):
+        check("Rooma perustettiin 753 eaa. Se kasvoi.",
+              "Rooma perustettiin seitsemänsataaviisikymmentäkolme ennen ajanlaskun alkua. Se kasvoi.")
+        check("Vuonna 79 jaa. purkautui Vesuvius.",
+              "Vuonna seitsemänkymmentäyhdeksän jälkeen ajanlaskun alun purkautui Vesuvius.")
+        check("Jaa. Jaa kakku.", "Jaa. Jaa kakku.")
+
     def test_not_expanded_in_a_compound(self):
         check("Haku KD-puusta.", "Haku koo-dee-puusta.")
+
+    @pytest.mark.parametrize("text, expected", [
+        ("Nokia Oy", "Nokia osakeyhtiö"), ("Firma OY", "Firma osakeyhtiö"),
+        ("Nokia Oyj:n", "Nokia julkisen osakeyhtiön"), ("Firma Ky:ssä", "Firma kommandiittiyhtiössä"),
+        ("Virtanen Ay", "Virtanen avoin yhtiö"), ("Kerho ry:lle", "Kerho rekisteröidylle yhdistykselle"),
+        ("Kerho RY", "Kerho rekisteröity yhdistys"),
+    ])
+    def test_company_forms(self, text, expected):
+        check(f"Se on {text} asia.", f"Se on {expected} asia.")
+
+    def test_ay_liike_is_not_a_company_form(self):
+        assert "avoin" not in normalize_text_fi("Se on ay-liikkeen asia.")
 
     def test_postscript(self):
         check("Terveisin Matti. P.S. Muista.", "Terveisin Matti. Pee-äs Muista.")
