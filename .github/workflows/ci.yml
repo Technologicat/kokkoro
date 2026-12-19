@@ -96,10 +96,12 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: true    # as in the test job
-      - name: Install torch, CPU build
+      # torchaudio too: PyPI's 2.11.1 is a CUDA build, which links CUDA's runtime and so fails to load beside the CPU
+      # build of torch. The CPU build, 2.11.1+cpu, satisfies the training group's pin.
+      - name: Install torch and torchaudio, CPU builds
         run: |
           python -m pip install --upgrade pip
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install torch torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cpu
       - name: Install Kokkoro and the training group
         run: pip install -e . --group train pytest
       - name: Check the monotonic alignment
