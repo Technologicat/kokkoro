@@ -30,7 +30,7 @@ KOKORO_VOCAB = frozenset(
 
 
 def _load_raw_overrides():
-    with importlib.resources.open_text(data, "de_overrides.json") as r:
+    with (importlib.resources.files(data) / "de_overrides.json").open(encoding="utf-8") as r:
         return json.load(r)
 
 

@@ -420,7 +420,7 @@ def _load_overrides():
     Returns (lookup, aliases) where lookup maps normalized keys to phonemes and
     aliases maps one normalized key to another.
     """
-    with importlib.resources.open_text(data, "de_overrides.json") as r:
+    with (importlib.resources.files(data) / "de_overrides.json").open(encoding="utf-8") as r:
         raw = json.load(r)
     lookup = {}
     for section in ("brand", "en", "de_foreign"):

@@ -230,7 +230,7 @@ Katakana_Phonetic_Extensions = ['ㇰク','ㇱシ','ㇲス','ㇳト','ㇴヌ','�
 assert all(chr(i) == kk[0] for i, kk in zip(range(12784, 12800), Katakana_Phonetic_Extensions))
 Katakana_Phonetic_Extensions = {kk[0]: kk[1] for kk in Katakana_Phonetic_Extensions}
 
-with importlib.resources.open_text(data, 'ja_words.txt') as r:
+with (importlib.resources.files(data) / 'ja_words.txt').open(encoding="utf-8") as r:
     JA_WORDS = frozenset({line.strip() for line in r})
 
 def add_dakuten(kk):
