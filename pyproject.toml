@@ -5,7 +5,7 @@ description = "Kokoro TTS speaking Finnish, as well as English and German: the i
 authors = [{ name = "Juha Jeronen", email = "juha.jeronen@jamk.fi" }]
 readme = "README.md"
 license = "Apache-2.0"
-license-files = ["LICENSE", "kokoro/LICENSE", "misaki/LICENSE"]
+license-files = ["LICENSE", "NOTICE", "kokoro/LICENSE", "misaki/LICENSE"]
 requires-python = ">=3.11"
 keywords = ["tts", "text-to-speech", "kokoro", "finnish", "speech-synthesis", "styletts2"]
 classifiers = [
@@ -78,7 +78,7 @@ dev-mode-exact = false
 "misaki/misaki" = "misaki"
 
 [tool.hatch.build.targets.sdist]
-only-include = ["kokoro/kokoro", "misaki/misaki", "kokoro/LICENSE", "misaki/LICENSE", "LICENSE", "README.md"]
+only-include = ["kokoro/kokoro", "misaki/misaki", "kokoro/LICENSE", "misaki/LICENSE", "LICENSE", "NOTICE", "README.md"]
 
 [dependency-groups]
 dev = [

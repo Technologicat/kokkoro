@@ -1,0 +1,37 @@
+Kokkoro
+Copyright 2026 Juha Jeronen
+
+Licensed under the Apache License, Version 2.0 (LICENSE). Kokkoro includes work from the following projects, each in
+its own folder with its own licence file. What Kokkoro changed in each is listed in README.md, under "What differs
+from upstream".
+
+────────────────────────────────────────────────────────────────────────────────
+
+kokoro/ — Kokoro, the inference package
+  Source:  https://github.com/hexgrad/kokoro, by hexgrad
+  Through: https://github.com/semidark/kokoro, by semidark (German)
+  License: Apache License 2.0 (kokoro/LICENSE)
+
+misaki/ — misaki, the G2P package
+  Source:  https://github.com/hexgrad/misaki, by hexgrad
+  Through: https://github.com/semidark/misaki, by semidark (German)
+  License: Apache License 2.0 (misaki/LICENSE)
+
+StyleTTS2/ — StyleTTS 2, the training code
+  Source:  https://github.com/yl4579/StyleTTS2
+           Copyright (c) 2023 Aaron (Yinghao) Li
+  Through: https://github.com/semidark/StyleTTS2, by semidark
+  License: MIT License (StyleTTS2/LICENSE)
+
+recipes/de_DE/, tools/extract_voicepack.py, tools/test_inference.py — kikiri-tts
+  Source:  https://github.com/semidark/kikiri-tts
+           Copyright 2026 semidark
+  License: Apache License 2.0 (recipes/de_DE/LICENSE); its own notice is recipes/de_DE/NOTICE
+
+────────────────────────────────────────────────────────────────────────────────
+
+Model weights, downloaded on first use rather than included:
+
+  Kokoro-82M, by hexgrad: Apache License 2.0
+  kikiri-tts's German models, by semidark: Apache License 2.0
+  Kokkoro's Finnish model: Apache License 2.0

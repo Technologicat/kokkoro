@@ -21,6 +21,7 @@ Hugging Face *(to come)*.
 - [Training your own](#training-your-own)
 - [What differs from upstream](#what-differs-from-upstream)
 - [Guidelines](#guidelines)
+- [Etymology](#etymology)
 - [Licence](#licence)
 - [Acknowledgements](#acknowledgements)
 
@@ -149,9 +150,19 @@ voices Kokoro published. Where training needs a voicepack made from one training
 voicepack**, it serves only to calibrate measurements, and is never shipped or published. The German voices are
 kikiri-tts's, published there.
 
+## Etymology
+
+*Kokkoro* is one edit away from *Kokoro*. The doubled consonant is Finnish's length contrast, the one that tells
+*tuli*, fire, from *tulli*, customs, and which the Finnish model's length test listens for. Inside the name is
+*kokko*, the bonfire of Finnish midsummer.
+
+Kokoro and its G2P, misaki, are named after anime characters, as their documentation says. *Kokkoro* is an anime
+character's name too, which keeps the family's convention.
+
 ## Licence
 
-Kokkoro is under the [Apache License 2.0](LICENSE). The vendored parts keep their own licences, in their folders:
+Kokkoro is under the [Apache License 2.0](LICENSE); [`NOTICE`](NOTICE) names every part's origin and licence. The
+vendored parts keep their own licences, in their folders:
 
 | Part | Licence |
 |---|---|
