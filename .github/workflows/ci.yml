@@ -1,0 +1,138 @@
+# Lint; test the package, and the vendored kokoro and misaki with it, across the supported Python versions; check that
+# the training stack installs on each; on a version tag, build the sdist and wheel and publish them to PyPI by trusted
+# publishing.
+#
+# Installed with pip, not PDM: Kokkoro commits no lock, so PDM would resolve the whole tree for every Python and
+# platform on every run, tens of minutes before a test; pip resolves the one Python a job runs on. torch comes from
+# PyTorch's CPU index, so no job downloads the CUDA build.
+
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: ["v*"]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install linters
+        run: pip install ruff pycodestyle
+      - name: Lint with ruff
+        run: ruff check . --ignore SIM103
+      - name: Lint advisories (non-blocking)
+        run: ruff check . --select SIM103 || true
+      # Continuation-line indentation, which ruff does not implement. The E12 codes the house keeps, listed
+      # one by one: given `--select`, pycodestyle disregards `--ignore`, so E126 and E127 cannot be dropped
+      # from a wider selection. The excludes are ruff's: the vendored parts keep their upstreams' style.
+      - name: Lint continuation lines with pycodestyle
+        run: python -m pycodestyle --select=E121,E122,E123,E124,E125,E128,E129,E131 --exclude=.git,__pycache__,build,dist,.venv,00_stuff,kokoro,misaki,StyleTTS2,de_DE,extract_voicepack.py,test_inference.py,lint_canary_fixture.py .
+      # The two steps above, run on a fixture of deliberate violations: fails if a rule CI relies on has
+      # stopped running, which a clean lint run cannot show.
+      - name: Check that the linters still catch what they should
+        run: python scripts/check_lint_canary.py
+
+  test:
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash        # the same commands on every OS
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every supported CPython on Linux; the newest stable also on macOS and Windows, where the
+        # platform-specific parts are espeak's native library and the install itself.
+        os: [ubuntu-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        include:
+          - os: macos-latest
+            python-version: "3.14"
+          - os: windows-latest
+            python-version: "3.14"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          # Lets a Python at alpha/beta/rc resolve: the setup-python manifest marks
+          # prereleases unstable, so without this a bare version such as "3.16" resolves
+          # to nothing. A no-op wherever a stable release exists, so it stays in for good
+          # rather than being added and removed around each new Python.
+          allow-prereleases: true
+      - name: Install torch, CPU build
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Install Kokkoro and its dev dependencies
+        run: pip install -e . --group dev
+      # Kokkoro's own tests and the vendored kokoro's and misaki's (`testpaths` in pyproject.toml).
+      - name: Run tests
+        run: python -m pytest -v
+
+  # The training stack installs on every supported Python, monotonic_align's Cython build included; then kikiri-tts's
+  # check of that alignment. Nothing trains: the base weights are large, and training is tested locally.
+  train:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          allow-prereleases: true    # as in the test job
+      - name: Install torch, CPU build
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Install Kokkoro and the training group
+        run: pip install -e . --group train pytest
+      - name: Check the monotonic alignment
+        run: python -m pytest -v recipes/de_DE/checks/test_monotonic_align.py
+
+  build-dist:
+    needs: [lint, test, train]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: pip install build
+      - run: python -m build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-dist
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write          # OpenID Connect token for PyPI trusted publishing (no API token)
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/

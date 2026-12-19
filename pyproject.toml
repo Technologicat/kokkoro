@@ -66,9 +66,12 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 only-include = ["kokoro/kokoro", "misaki/misaki"]
-# An editable install maps exactly these two packages, with an import hook. The default puts kokoro/ and misaki/ on the
-# path, which makes their tests/, examples/ and demo/ importable as top-level names too.
-dev-mode-exact = true
+# An editable install puts kokoro/ and misaki/ on the path, so in a development checkout their tests/, examples/ and
+# demo/ are importable as top-level names too (the wheel holds only the two packages). Not exact mode, which maps just
+# the two packages with an import hook: the hook is consulted after the path, so from the repository root, where the
+# current directory comes first (`python -m pytest`, coverage, a prompt), the subtree folders kokoro/ and misaki/
+# import as empty namespace packages instead.
+dev-mode-exact = false
 
 [tool.hatch.build.targets.wheel.sources]
 "kokoro/kokoro" = "kokoro"
@@ -143,7 +146,12 @@ recipes = [
     "speechbrain",              # ECAPA speaker embeddings
 ]
 
+[tool.pytest.ini_options]
+# Kokkoro's own tests, and the vendored packages' own, which run here too so that a new Python breaking them shows.
+testpaths = ["tests", "kokoro/tests", "misaki/tests"]
+
 [tool.coverage.run]
+source = ["kokoro", "misaki"]
 branch = true
 omit = ["*/tests/*"]
 
@@ -162,6 +170,9 @@ exclude = [
     "misaki",
     "StyleTTS2",
     "recipes/de_DE",
+    "tools/extract_voicepack.py",  # from kikiri-tts, which keeps its own style, as recipes/de_DE does
+    "tools/test_inference.py",
+    "scripts/lint_canary_fixture.py",  # violations on purpose, linted only by scripts/check_lint_canary.py
 ]
 
 [tool.ruff.lint]
