@@ -122,12 +122,16 @@ train = [
     "tensorboard",
     "tqdm",
     "monotonic_align @ git+https://github.com/resemble-ai/monotonic_align.git@c6e5e6cb19882164027eb6e35118e841eed9298e",
-    # StyleTTS2 still uses torchaudio for its mel spectrograms and resampling, until those are ported into it.
-    # torchaudio stopped at 2.11.1 while torch moves on; 2.11.1 runs beside torch 2.16, checked on Python 3.11-3.15.
+    # UTMOSv2, a predicted mean opinion score, for measuring what training produces.
+    "utmosv2 @ git+https://github.com/sarulab-speech/UTMOSv2@cc2700db57bb83ee13dc31ebe1b868c254e15d09",
+    # StyleTTS2 still uses torchaudio for its mel spectrograms and resampling, until those are ported into it, and
+    # UTMOSv2 for one resampling call, until a release without it (sarulab-speech/UTMOSv2#98). torchaudio stopped at
+    # 2.11.1 while torch moves on; 2.11.1 runs beside torch 2.16, checked on Python 3.11-3.15.
     "torchaudio==2.11.1",
 ]
-# The data pipeline, from dataset packages to training lists, run from a checkout.
+# Everything a recipe needs, from the dataset packages to a trained model: training, and the data pipeline before it.
 recipes = [
+    {include-group = "train"},
     "ctc-segmentation>=1.7.5",  # CTC alignment for long audio with imperfect text (Kürzinger et al. 2020)
     "librosa",
     "matplotlib",
@@ -137,13 +141,6 @@ recipes = [
     "soundfile",
     "soxr",                     # resampling to the aligner's 16 kHz
     "speechbrain",              # ECAPA speaker embeddings
-]
-# UTMOSv2, a predicted mean opinion score, for measuring training output.
-utmos = [
-    "utmosv2 @ git+https://github.com/sarulab-speech/UTMOSv2@cc2700db57bb83ee13dc31ebe1b868c254e15d09",
-    # UTMOSv2 imports torchaudio for one resampling call, so the frozen 2.11.1 is pinned here until a release
-    # without it (sarulab-speech/UTMOSv2#98: resample array input with librosa, as file input is).
-    "torchaudio==2.11.1",
 ]
 
 [tool.coverage.run]
