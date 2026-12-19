@@ -1,4 +1,5 @@
 from . import data
+from . import units
 from .digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, read_ranges
 import os
 from .token import MToken
@@ -71,6 +72,58 @@ def read_clock_times(text):
             return f"{num2words(hour)} oh {num2words(minute)}"
         return f"{num2words(hour)} {num2words(minute)}"
     return CLOCK_TIME_RE.sub(read, text)
+
+
+# The words for the units misaki.units recognizes, by its names: (singular, plural). American spellings, which the
+# British lexicon also has, and which sound the same.
+UNIT_WORDS = {
+    "meter": ("meter", "meters"), "gram": ("gram", "grams"), "liter": ("liter", "liters"),
+    "second": ("second", "seconds"), "watt": ("watt", "watts"), "watt-hour": ("watt hour", "watt hours"),
+    "hertz": ("hertz", "hertz"), "byte": ("byte", "bytes"), "volt": ("volt", "volts"),
+    "ampere": ("ampere", "amperes"), "joule": ("joule", "joules"), "newton": ("newton", "newtons"),
+    "pascal": ("pascal", "pascals"), "kelvin": ("kelvin", "kelvins"), "mole": ("mole", "moles"),
+    "ohm": ("ohm", "ohms"), "hour": ("hour", "hours"), "minute": ("minute", "minutes"),
+}
+# A length's square and cube, before the word (square meters); any other power after it (seconds squared).
+LENGTH_POWER_WORDS = {2: "square", 3: "cubic"}
+POWER_WORDS = {2: "squared", 3: "cubed"}
+
+# A number and a unit expression after it. Not after a currency sign, where "m" is millions ("$5m", "£2 m"), and not
+# "pm", a time of day in English ("5 pm").
+UNIT_MEASURE_RE = re.compile(rf"(?<![\w.,$£€¥])(\d+(?:[.,]\d+)*) ?(?!pm\b)({units.EXPRESSION}){units.EXPRESSION_END}")
+
+
+def _unit_words(factor, *, plural):
+    singular_word, plural_word = UNIT_WORDS[factor.base]
+    word = factor.prefix + (plural_word if plural else singular_word)
+    if factor.base in units.LENGTHS and factor.exponent in LENGTH_POWER_WORDS:
+        return f"{LENGTH_POWER_WORDS[factor.exponent]} {word}"
+    if factor.exponent > 1:
+        power = POWER_WORDS.get(factor.exponent) or f"to the {num2words(factor.exponent, to='ordinal')}"
+        return f"{word} {power}"
+    return word
+
+
+def read_units(text):
+    """Write out a unit after a number in words: "5 km" is "5 kilometers", "1 kg" "1 kilogram", "9.81 m/s²" "9.81
+    meters per second squared", "1000 kg/m³" "one thousand kilograms per cubic meter". The unit is plural unless the
+    number is exactly 1. The number is left in digits, except for one of four digits, which is written out, so that it
+    is not read as a year."""
+    def read(match):
+        number, expression = match.groups()
+        maybe_unit = units.parse(expression)
+        if maybe_unit is None:
+            return match.group(0)
+        plural = number != "1"
+        words = [_unit_words(f, plural=plural and k == len(maybe_unit.above) - 1)
+                 for k, f in enumerate(maybe_unit.above)]
+        if maybe_unit.below:
+            words.append("per " + " ".join(_unit_words(f, plural=False) for f in maybe_unit.below))
+        # The G2P reads any four-digit number as a year ("1013" as "ten thirteen"), which a measure never is.
+        if re.fullmatch(r"\d{4}", number):
+            number = num2words(int(number)).replace(",", "").replace(" and ", " ")
+        return f"{number} {' '.join(words)}"
+    return UNIT_MEASURE_RE.sub(read, text)
 
 def make_subtokenize_once():
     import regex
@@ -572,6 +625,7 @@ class G2P:
         text = read_phone_numbers(text, DIGIT_WORDS)
         text = read_ranges(text, 'to')
         text = read_clock_times(text)
+        text = read_units(text)
         for m in LINK_REGEX.finditer(text):
             result += text[last_end:m.start()]
             tokens.extend(text[last_end:m.start()].split())

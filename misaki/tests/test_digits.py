@@ -99,6 +99,34 @@ def g2p():
     return en.G2P(trf=False, british=False, fallback=espeak.EspeakFallback(british=False))
 
 
+class TestEnglishUnits:
+    @pytest.mark.parametrize("text, expected", [
+        ("5 km", "5 kilometers"), ("1 kg", "1 kilogram"), ("1.5 km", "1.5 kilometers"),
+        ("9.81 m/s²", "9.81 meters per second squared"),
+        ("1000 kg/m³", "one thousand kilograms per cubic meter"),
+        ("5 mm²", "5 square millimeters"), ("4 GHz", "4 gigahertz"), ("2 TB", "2 terabytes"),
+        ("100 km/h", "100 kilometers per hour"), ("1 m/s", "1 meter per second"),
+        ("30 N·m", "30 newton meters"), ("75 J/(mol K)", "75 joules per mole kelvin"),
+        ("50 s⁻¹", "50 per second"), ("1013 hPa", "one thousand thirteen hectopascals"),
+        ("1999 m", "one thousand nine hundred ninety-nine meters"),  # a measure, not a year
+    ])
+    def test_units(self, text, expected):
+        from misaki.en import read_units
+        assert read_units(f"It is {text} now.") == f"It is {expected} now."
+
+    @pytest.mark.parametrize("text", [
+        "It costs $5m.",       # millions, after a currency sign
+        "See you at 5 pm.",    # a time of day
+        "Apartment 5 A.",      # a staircase or a letter, not amperes
+    ])
+    def test_not_units(self, text):
+        from misaki.en import read_units
+        assert read_units(text) == text
+
+    def test_through_the_g2p(self, g2p):
+        assert g2p("It is 5 km away.")[0] == g2p("It is 5 kilometers away.")[0]
+
+
 class TestEnglish:
     @pytest.mark.parametrize("text", ["There were 25 000 people.", "There were 25\u202f000 people."])
     def test_spaced_thousands_read_as_with_a_comma(self, g2p, text):
