@@ -1,46 +1,73 @@
 """Finnish G2P: the text normalized, then phonemized by espeak-ng.
 
-The Finnish model was trained on text that went through three steps, and inference repeats them: numbers written
-out in words, abbreviations respelled, then espeak-ng's Finnish, with each hyphenated word given the stress of a
-compound. In training, a speech recognizer's hearing picked among the readings a number allows; here the rules
-below pick one.
+The Finnish model was trained on text that went through three steps, and inference repeats them:
+
+1. Numbers written out in words.
+2. Abbreviations respelled.
+3. espeak-ng's Finnish, with each hyphenated word given the stress of a compound.
+
+In training, a speech recognizer's hearing picked among the readings a number allows. Here the rules below pick one.
 
 **Numbers** (`normalize_text_fi`, in this order):
 
-- Thousands written with spaces are joined ("25 000"); phone numbers are read digit by digit ("040 123 4567");
-  a range's dash is read *viiva* ("12-15": *kaksitoista viiva viisitoista*, which sidesteps inflecting).
+- Digit groups:
+  - Thousands written with spaces are joined (`25 000`).
+  - Phone numbers are read digit by digit (`040 123 4567`).
+  - A range's dash is read *viiva* (`12-15`: *kaksitoista viiva viisitoista*), rather than as a span from one to the
+    other (*kahdestatoista viiteentoista*).
+
 - Dates, as `19.12.2026`, `19.12.` and `2026-12-19`, read as *yhdeksästoista joulukuuta
-  kaksituhattakaksikymmentäkuusi*: the day an ordinal, the month by name, both in the nominative. A date written
-  with the month's name (`19. joulukuuta 2026`) reads the same.
-- Clock times after *klo* or *kello* (`klo 12.15`, `klo 9`), and any written with a colon (`12:15`), read as
-  *kaksitoista viisitoista*; `12.00` as *kaksitoista*, `12.05` as *kaksitoista nolla viisi*.
-- A number with a unit after it (`km`, `kg`, `h`, ..., and `%`, `€`, `$`, `£`, `¥`) is read in the unit's case: the
-  one an ending written on the unit gives (`5 km:ssä`: *viidessä kilometrissä*); the genitive before the words in
-  `GENITIVE_AFTER` and `GENITIVE_AFTER_STEMS` (`50 km päässä`: *viidenkymmenen kilometrin päässä*); otherwise the
-  partitive (*kaksi euroa*), or the nominative after exactly 1 (*yksi euro*).
-- Every other number is written out by num2words, in a case found from spaCy's parse, by precedence: an
-  explicit ending (`33:een`, `33a`); agreement with the noun after it (`3 kaupassa`: *kolmessa kaupassa*), but
-  nominative before a partitive singular (*kolmekymmentä prosenttia*); otherwise nominative, which covers a
-  number after its noun (*vuonna kaksituhattaneljätoista*). The second of two numbers joined by *ja* or *tai*
-  takes the first one's case. A decimal is nominative, its fraction after *pilkku*. Four-digit years are read
-  whole, not by halves. A number, a period and a lowercase word is an ordinal (`5. kerroksessa`: *viidennessä*);
-  before a hyphenated word it joins the word in the nominative (`11-vuotiaana`: *yksitoistavuotiaana*). Below
-  10 000 a number is one word (*kaksituhattayksi*), as Finnish writes it. A range's first number takes the case of
-  its second (`2-5 viikon kuluttua`: *kahden viiva viiden viikon kuluttua*).
+  kaksituhattakaksikymmentäkuusi*:
+  - The day is an ordinal, the month by its name, both in the nominative.
+  - A date written with the month's name (`19. joulukuuta 2026`) reads the same.
+
+- Clock times, after *klo* or *kello* (`klo 12.15`, `klo 9`), or written with a colon (`12:15`):
+  - `12.15` reads *kaksitoista viisitoista*.
+  - `12.00` reads *kaksitoista*.
+  - `12.05` reads *kaksitoista nolla viisi*.
+
+- A number with a unit after it (`km`, `kg`, `h`, ..., and `%`, `€`, `$`, `£`, `¥`) is read in the unit's case,
+  by precedence:
+  - The case an ending written on the unit gives (`5 km:ssä`: *viidessä kilometrissä*).
+  - The genitive, before the words in `GENITIVE_AFTER` and `GENITIVE_AFTER_STEMS` (`50 km päässä`:
+    *viidenkymmenen kilometrin päässä*).
+  - Otherwise the partitive (*kaksi euroa*), or the nominative after exactly 1 (*yksi euro*).
+
+- Every other number is written out by num2words, in a case found from spaCy's parse, by precedence:
+  - An explicit ending (`33:een`, `33a`).
+  - Agreement with the noun after it (`3 kaupassa`: *kolmessa kaupassa*),
+    - but nominative before a partitive singular (*kolmekymmentä prosenttia*).
+  - Otherwise nominative, which covers a number after its noun (*vuonna kaksituhattaneljätoista*).
+
+- Numbers that agree with each other:
+  - The second of two numbers joined by *ja* or *tai* takes the first one's case.
+  - A range's first number takes the case of its second (`2-5 viikon kuluttua`: *kahden viiva viiden viikon
+    kuluttua*).
+
+- Shapes of numbers:
+  - Below 10 000, a number is one word (*kaksituhattayksi*), as Finnish writes it.
+  - Four-digit years are read whole, not by halves.
+  - A decimal is nominative, its fraction after *pilkku* (`3,07`: *kolme pilkku nolla seitsemän*).
+  - A number, a period and a lowercase word is an ordinal (`5. kerroksessa`: *viidennessä*).
+  - A number before a hyphenated word joins the word, in the nominative (`11-vuotiaana`: *yksitoistavuotiaana*).
 
 **Abbreviations**:
 
-- Written ones read as their words (`esim.`: *esimerkiksi*, `jne.`: *ja niin edelleen*), from `WRITTEN`;
-  those meaningful only before a number (`n. 50`: *noin*) from `BEFORE_NUMBER`.
-- Acronyms (two or more capitals, with or without a case ending and its colon: `EU`, `EUn`, `EU:n`) from the
-  table in `data/fi_abbreviations.tsv`, which gives each a reading and the stem a case ending attaches to. One
-  not in the table is read as a word when it is easy to say as one (a vowel, at most one consonant at the start,
-  no three consonants in a row, not ending in two; `NATO`), and spelled letter by letter otherwise (`SDP`:
-  *äs-dee-pee*). Two-letter acronyms are always spelled. A few are read as the words they stand for, in the case
-  their ending gives (`KD:n`: *kristillisdemokraattien*), from `EXPANDED`; not as the first part of a compound
-  (`KD-puu`: *koo-dee-puu*).
+- Written ones read as their words (`esim.`: *esimerkiksi*, `jne.`: *ja niin edelleen*), from `WRITTEN`.
+  - Those meaningful only before a number (`n. 50`: *noin*), from `BEFORE_NUMBER`.
 
-**Stress**: espeak-ng stresses every part of a hyphenated word as primary (*ee-uu*); Finnish gives a compound's
+- Acronyms are two or more capitals, with or without a case ending and its colon (`EU`, `EUn`, `EU:n`):
+  - From the table in `data/fi_abbreviations.tsv`, which gives each a reading, and the stem a case ending attaches
+    to.
+  - Not in the table, two letters: spelled letter by letter.
+  - Not in the table, three or more:
+    - Read as a word when it is easy to say as one (`NATO`): a vowel, at most one consonant at the start, no three
+      consonants in a row, not ending in two.
+    - Spelled letter by letter otherwise (`SDP`: *äs-dee-pee*).
+  - A few are read as the words they stand for, in the case their ending gives (`KD:n`: *kristillisdemokraattien*),
+    from `EXPANDED`; but not as the first part of a compound (`KD-puu`: *koo-dee-puu*).
+
+**Stress**: espeak-ng stresses every part of a hyphenated word as primary (*ee-uu*). Finnish gives a compound's
 later parts a secondary stress, so every primary stress after the first is demoted.
 """
 
@@ -52,7 +79,7 @@ from typing import Tuple
 from num2words import num2words
 
 from . import data
-from .digits import join_grouped_thousands, read_phone_numbers, read_ranges
+from .digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, read_ranges
 
 __all__ = ["normalize_text_fi", "FIG2P"]
 
@@ -535,14 +562,9 @@ def _read_acronyms(text):
 
 # --------------------------------------------------------------------------------
 
-# The hyphen (U+2010) and the non-breaking hyphen (U+2011), which typesetting uses for a hyphen that must not
-# break a line ("11\u2011vuotias"): hyphens in meaning, so read as the ASCII one.
-_HYPHENS_RE = re.compile("[\u2010\u2011]")
-
-
 def normalize_text_fi(text):
     """`text` with its numbers, dates, times, units and abbreviations written out as Finnish words."""
-    text = _HYPHENS_RE.sub("-", text)
+    text = plain_hyphens(text)
     text = join_grouped_thousands(text)
     text = read_phone_numbers(text, DIGIT_WORDS)
     text = _read_dates(text)
