@@ -32,9 +32,9 @@ In training, a speech recognizer's hearing picked among the readings a number al
   - The genitive, before the words in `GENITIVE_AFTER` and `GENITIVE_AFTER_STEMS` (`50 km päässä`:
     *viidenkymmenen kilometrin päässä*).
   - Otherwise the partitive (*kaksi euroa*), or the nominative after exactly 1 (*yksi euro*).
-  - The SI units come with their prefixes (`SI_BASES`, `SI_PREFIXES`; `4 GHz`: *neljä gigahertsiä*), lengths with
-    their squares and cubes (`5 mm²`: *viisi neliömillimetriä*). `A`, `B` and `K` only with a prefix, being too
-    ambiguous alone (`Kotikatu 5 A`).
+  - The SI units come with their prefixes (`misaki.units`, read with `BASE_FORMS` and `PREFIX_WORDS`; `4 GHz`:
+    *neljä gigahertsiä*), lengths with their squares and cubes (`5 mm²`: *viisi neliömillimetriä*). `A`, `B` and
+    `K` only with a prefix, being too ambiguous alone (`Kotikatu 5 A`).
   - A composite unit, of units joined by `·`, `*`, a space or `/`, with exponents (`²`, `^2`, `⁻¹`), in the formal
     names (`5 kg m/s²`: *viisi kilogrammametriä per sekunti toiseen*):
     - The numerator is one compound, its last part in the measure's case.
@@ -95,6 +95,7 @@ from typing import Tuple
 from num2words import num2words
 
 from . import data
+from . import units
 from .digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, read_ranges
 
 __all__ = ["normalize_text_fi", "FIG2P"]
@@ -146,8 +147,9 @@ AFTER_NUMBER = {"eaa.": "ennen ajanlaskun alkua", "e.a.a.": "ennen ajanlaskun al
 # essive singular, and words that follow in every case ("km/h": *kilometriä tunnissa*). The other cases are built
 # on the genitive's stem, in the partitive's vowel harmony.
 #
-# The SI units with their prefixes are generated (`SI_BASES`, `SI_PREFIXES`); this table holds the rest, and
-# overrides a generated entry where everyday speech reads a unit otherwise (`kg`: *kilo*, not *kilogramma*).
+# The SI units with their prefixes, and composite units, are recognized by `misaki.units` and read with
+# `BASE_FORMS` and `PREFIX_WORDS`; this table holds the rest, and overrides those where everyday speech reads a unit
+# otherwise (`kg`: *kilo*, not *kilogramma*; `m/s`: *metriä sekunnissa*, not *per sekunti*).
 UNITS = {
     "%": ("prosentti", "prosenttia", "prosentin", "prosenttiin", "prosenttina", ""),
     "€": ("euro", "euroa", "euron", "euroon", "eurona", ""),
@@ -171,65 +173,33 @@ UNITS = {
     "mrd.": ("miljardi", "miljardia", "miljardin", "miljardiin", "miljardina", ""),
 }
 
-# The SI base units read with prefixes (and some derived ones): their forms as in `UNITS`, without the words after.
-SI_BASES = {
-    "m": ("metri", "metriä", "metrin", "metriin", "metrinä"),
-    "g": ("gramma", "grammaa", "gramman", "grammaan", "grammana"),
-    "l": ("litra", "litraa", "litran", "litraan", "litrana"),
-    "s": ("sekunti", "sekuntia", "sekunnin", "sekuntiin", "sekuntina"),
-    "W": ("watti", "wattia", "watin", "wattiin", "wattina"),
-    "Wh": ("wattitunti", "wattituntia", "wattitunnin", "wattituntiin", "wattituntina"),
-    "Hz": ("hertsi", "hertsiä", "hertsin", "hertsiin", "hertsinä"),
-    "B": ("tavu", "tavua", "tavun", "tavuun", "tavuna"),
-    "V": ("voltti", "volttia", "voltin", "volttiin", "volttina"),
-    "A": ("ampeeri", "ampeeria", "ampeerin", "ampeeriin", "ampeerina"),
-    "J": ("joule", "joulea", "joulen", "jouleen", "joulena"),
-    "N": ("newton", "newtonia", "newtonin", "newtoniin", "newtonina"),
-    "Pa": ("pascal", "pascalia", "pascalin", "pascaliin", "pascalina"),
-    "K": ("kelvin", "kelviniä", "kelvinin", "kelviniin", "kelvininä"),
-    "mol": ("mooli", "moolia", "moolin", "mooliin", "moolina"),
-    "Ω": ("ohmi", "ohmia", "ohmin", "ohmiin", "ohmina"),
+# The words for the units `misaki.units` recognizes, by its names: their forms as in `UNITS`, without the words
+# after.
+BASE_FORMS = {
+    "meter": ("metri", "metriä", "metrin", "metriin", "metrinä"),
+    "gram": ("gramma", "grammaa", "gramman", "grammaan", "grammana"),
+    "liter": ("litra", "litraa", "litran", "litraan", "litrana"),
+    "second": ("sekunti", "sekuntia", "sekunnin", "sekuntiin", "sekuntina"),
+    "watt": ("watti", "wattia", "watin", "wattiin", "wattina"),
+    "watt-hour": ("wattitunti", "wattituntia", "wattitunnin", "wattituntiin", "wattituntina"),
+    "hertz": ("hertsi", "hertsiä", "hertsin", "hertsiin", "hertsinä"),
+    "byte": ("tavu", "tavua", "tavun", "tavuun", "tavuna"),
+    "volt": ("voltti", "volttia", "voltin", "volttiin", "volttina"),
+    "ampere": ("ampeeri", "ampeeria", "ampeerin", "ampeeriin", "ampeerina"),
+    "joule": ("joule", "joulea", "joulen", "jouleen", "joulena"),
+    "newton": ("newton", "newtonia", "newtonin", "newtoniin", "newtonina"),
+    "pascal": ("pascal", "pascalia", "pascalin", "pascaliin", "pascalina"),
+    "kelvin": ("kelvin", "kelviniä", "kelvinin", "kelviniin", "kelvininä"),
+    "mole": ("mooli", "moolia", "moolin", "mooliin", "moolina"),
+    "ohm": ("ohmi", "ohmia", "ohmin", "ohmiin", "ohmina"),
+    "hour": ("tunti", "tuntia", "tunnin", "tuntiin", "tuntina"),
+    "minute": ("minuutti", "minuuttia", "minuutin", "minuuttiin", "minuuttina"),
 }
-SI_PREFIXES = {"k": "kilo", "M": "mega", "G": "giga", "T": "tera", "m": "milli", "\u00b5": "mikro", "\u03bc": "mikro",
-               "n": "nano", "p": "piko"}  # \u00b5 is the micro sign, \u03bc the Greek mu; both are written
-# Prefixes used with some bases only: centi and deci with lengths and volumes, hecto with pressure (*hehtopascal*).
-SI_PREFIXES_FOR = {"m": {"c": "sentti", "d": "desi"}, "l": {"c": "sentti", "d": "desi"}, "Pa": {"h": "hehto"}}
-# Bases not read unprefixed, being too ambiguous alone: "5 A" and "5 B" are more likely a staircase in an address
-# ("Kotikatu 5 A 12") or a school class than amperes or bytes, and "5 K" is as often five thousand as five kelvins.
-# All three are read in a composite unit (`J/(mol K)`).
-SI_PREFIXED_ONLY = {"A", "B", "K"}
-# A length's square and cube, in either spelling.
-SI_POWERS = {"²": "neliö", "2": "neliö", "³": "kuutio", "3": "kuutio"}
+PREFIX_WORDS = {"kilo": "kilo", "mega": "mega", "giga": "giga", "tera": "tera", "milli": "milli", "micro": "mikro",
+                "nano": "nano", "pico": "piko", "centi": "sentti", "deci": "desi", "hecto": "hehto"}
+# A length's square and cube, as the first part of its compound (*neliömetri*).
+POWER_WORDS = {2: "neliö", 3: "kuutio"}
 
-
-def _si_units():
-    """The prefixed SI units, and the squares and cubes of the lengths, as `UNITS` entries."""
-    out = {}
-    for base, forms in SI_BASES.items():
-        prefixes = {"": "", **SI_PREFIXES, **SI_PREFIXES_FOR.get(base, {})}
-        for symbol, word in prefixes.items():
-            if not symbol and base in SI_PREFIXED_ONLY:
-                continue
-            out[symbol + base] = tuple(word + f for f in forms) + ("",)
-            if base == "m":
-                for power, power_word in SI_POWERS.items():
-                    out[symbol + base + power] = tuple(power_word + word + f for f in forms) + ("",)
-    return out
-
-
-UNITS = {**_si_units(), **UNITS}
-
-
-def _si_atoms():
-    """Every prefixed SI unit, bare `SI_PREFIXED_ONLY` bases included, as symbol -> (forms, whether a length)."""
-    out = {}
-    for base, forms in SI_BASES.items():
-        for symbol, word in {"": "", **SI_PREFIXES, **SI_PREFIXES_FOR.get(base, {})}.items():
-            out[symbol + base] = (tuple(word + f for f in forms), base == "m")
-    return out
-
-
-_SI_ATOMS = _si_atoms()
 
 # Words after a measure that take it in the genitive ("50 km päässä": *viidenkymmenen kilometrin päässä*): whole
 # postpositions, and the stems of adjectives in any of their forms (*mittainen*, *mittaisen*). Only whole words for
@@ -399,22 +369,9 @@ def _unit_form(forms, case):
     return built[case] + tail if case in built else None
 
 
-_SUPERSCRIPTS = {"\u207b": "-", "\u00b9": "1", "\u00b2": "2", "\u00b3": "3", "\u2074": "4", "\u2075": "5",
-                 "\u2076": "6", "\u2077": "7", "\u2078": "8", "\u2079": "9"}  # superscript minus, one to nine
-_ATOM_SYMBOLS = "|".join(re.escape(a) for a in sorted(_SI_ATOMS, key=len, reverse=True))
-_EXPONENT = "(?:\\^-?[1-9]|\u207b?[\u00b9\u00b2\u00b3\u2074-\u2079]|[2-9])"
-_ATOM = rf"(?:{_ATOM_SYMBOLS}){_EXPONENT}?"
-_PRODUCT = rf"{_ATOM}(?:[ ·*\u22c5]{_ATOM})*"  # a space, a middle dot, an asterisk or a dot operator
-_COMPOSITE_RE = re.compile(rf"(?<![\w,])(?:(\d+) viiva )?(\d+)(?:,(\d+))? ?({_PRODUCT}(?:/(?:\({_PRODUCT}\)|{_PRODUCT}))?)"
-                           r"(?::([a-zäö]+))?(?![\w²³\u207b\u00b9\u2074-\u2079/·*])")
-_ATOM_RE = re.compile(rf"({_ATOM_SYMBOLS})({_EXPONENT})?")
-
-
-def _exponent(written):
-    """The integer a written exponent stands for ("²", "^2", "2", "⁻¹"); 1 for none."""
-    if not written:
-        return 1
-    return int("".join(_SUPERSCRIPTS.get(c, c) for c in written.lstrip("^")))
+# A number and a unit expression after it, with a case ending after a colon ("5 km:n", "5 N·m:n").
+_MEASURE_RE = re.compile(rf"(?<![\w,])(?:(\d+) viiva )?(\d+)(?:,(\d+))? ?({units.EXPRESSION})(?::([a-zäö]+))?"
+                         + units.EXPRESSION_END)
 
 
 def _measure_case(m, ending, whole, decimals):
@@ -443,31 +400,25 @@ def _measure_number(maybe_range_start, whole, decimals, case):
     return words
 
 
-def _read_composite_units(text):
-    """A number and a composite unit after it (`kg m/s²`, `J/(mol K)`, `s⁻¹`) as words: the numerator one compound,
-    its last part in the measure's case (*kilogrammametriä*); the denominator after *per*, in the nominative; a
-    length's square and cube as *neliö-* and *kuutio-*, any other exponent as an ordinal after the word (*toiseen*);
-    a negative exponent puts its factor under *per*. A single unit, or one the `UNITS` table reads, is left to
-    `_read_units`, and so is a product written with spaces alone, which may be words that only look like units."""
-    def composite(m):
+def _read_measures(text):
+    """A number and a unit expression after it (`km`, `mm²`, `kg m/s²`, `J/(mol K)`, `s⁻¹`) as words, in the formal
+    names: the numerator one compound, its last part in the measure's case (*kilogrammametriä*); the denominator
+    after *per*, in the nominative; a length's square and cube as *neliö-* and *kuutio-*, any other exponent as an
+    ordinal after the word (*toiseen*). One the `UNITS` table reads is left to `_read_units`, and so is what
+    `misaki.units.parse` declines."""
+    def measure(m):
         maybe_range_start, whole, decimals, expression, ending = m.groups()
-        has_operator = any(c in expression for c in "/·*\u22c5")
-        has_exponent = any(_ATOM_RE.fullmatch(a).group(2) for a in re.split(r"[ ·*\u22c5/()]+", expression) if a)
-        if expression in UNITS or not (has_operator or has_exponent):
+        maybe_unit = None if expression in UNITS else units.parse(expression)
+        if maybe_unit is None:
             return m.group(0)
-        numerator, _, denominator = expression.partition("/")
-        factors = []  # (forms, exponent, whether in the denominator)
-        for part, below in ((numerator, False), (denominator.strip("()"), True)):
-            for atom in re.split(r"[ ·*\u22c5]+", part):
-                if atom:
-                    symbol, written = _ATOM_RE.fullmatch(atom).groups()
-                    forms, is_length = _SI_ATOMS[symbol]
-                    exponent = _exponent(written)
-                    below_now = below != (exponent < 0)
-                    exponent = abs(exponent)
-                    if is_length and exponent in (2, 3):
-                        forms, exponent = tuple(SI_POWERS[str(exponent)] + f for f in forms), 1
-                    factors.append((forms, exponent, below_now))
+
+        def factor(f, below):
+            forms = tuple(PREFIX_WORDS.get(f.prefix, "") + word for word in BASE_FORMS[f.base])
+            if f.base in units.LENGTHS and f.exponent in POWER_WORDS:
+                return tuple(POWER_WORDS[f.exponent] + word for word in forms), 1, below
+            return forms, f.exponent, below
+
+        factors = [factor(f, False) for f in maybe_unit.above] + [factor(f, True) for f in maybe_unit.below]
 
         def compound(fs, case):
             # An exponent ends a compound, and is read after it: `A² s` is *ampeeri toiseen sekuntia*. The last
@@ -500,7 +451,7 @@ def _read_composite_units(text):
         if below:
             parts.append("per " + compound(below, "nominative"))
         return " ".join(parts)
-    return _COMPOSITE_RE.sub(composite, text)
+    return _MEASURE_RE.sub(measure, text)
 
 
 def _read_units(text):
@@ -773,7 +724,7 @@ def normalize_text_fi(text):
     text = read_ranges(text, "viiva")
     text = _read_times(text)  # the times a range had joined
     text = _read_around_numbers(text)
-    text = _read_composite_units(text)
+    text = _read_measures(text)
     text = _read_units(text)
     text = _read_company_forms(text)
     text = _read_written(text)  # after the units, so that "5 mm." is not taken for "mm." (muun muassa)
