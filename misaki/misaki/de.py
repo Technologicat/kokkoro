@@ -14,7 +14,7 @@ import unicodedata
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from . import data
-from .digits import join_grouped_thousands, read_ranges
+from .digits import join_grouped_thousands, read_phone_numbers, read_ranges
 
 # ── cardinal numbers ─────────────────────────────────────────────────────────
 
@@ -59,7 +59,6 @@ _LARGE_SCALES = [
     (1_000_000_000, "eine Milliarde", "Milliarden"),
     (1_000_000, "eine Million", "Millionen"),
 ]
-_PHONE_NUMBER_RE = re.compile(r"(?<![\d.:])\d{2,4}(?:[ -]\d{2,6}){1,}(?![\d.:])")
 
 
 def _int_to_de(n, standalone=True):
@@ -175,15 +174,6 @@ def _render_full_date(day, month, year, suffix):
     return _ordinal_with_suffix_de(day, suffix) + " " + _MONTHS[month] + " " + _year_de(year)
 
 
-def _digits_to_de(digits):
-    return " ".join(_int_to_de(int(d)) for d in digits)
-
-
-def _phone_repl(match):
-    groups = re.findall(r"\d+", match.group(0))
-    return " ".join(_digits_to_de(group) for group in groups)
-
-
 # ── text normalization ───────────────────────────────────────────────────────
 
 
@@ -248,9 +238,14 @@ def normalize_text_de(text):
     text = re.sub(r"§§\s*(?=\d)", "Paragrafen ", text)
     text = re.sub(r"§\s*(?=\d)", "Paragraf ", text)
 
+    # 3a. Phone numbers, digit by digit, before the ranges (which do not know a phone number), and before the years
+    # and plain numbers would read a group of digits as a number of its own
+    text = read_phone_numbers(text, [_int_to_de(d) for d in range(10)])
+
     # 3b. Numeric ranges ("1990-1995", "Seiten 12-15"), before the years and the phone numbers, which would
     # each take their half
     text = read_ranges(text, "bis")
+
 
     # 4. Currency (symbol before or after amount)
     csym = r"[€$£¥]"
@@ -338,8 +333,6 @@ def normalize_text_de(text):
 
     text = re.sub(r"\b(\d+),(\d+)\b", _decimal_repl, text)
 
-    # Phone-like digit groups should be read digit-by-digit instead of as one integer.
-    text = _PHONE_NUMBER_RE.sub(_phone_repl, text)
     text = re.sub(r"\s*%", " Prozent", text)
 
     # Plain integers. Keep any invalid HH:MM text that survived the time pass unchanged.

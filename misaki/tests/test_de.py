@@ -130,6 +130,14 @@ class TestGroupedThousands:
     def test_phone_number_is_not_grouped(self):
         assert normalize_text_de("Ruf 040 123456 an.") == "Ruf null vier null eins zwei drei vier fünf sechs an."
 
+    @pytest.mark.parametrize("text, expected", [
+        ("Ruf 040 123 4567 an.", "Ruf null vier null eins zwei drei vier fünf sechs sieben an."),
+        ("Ruf 040 123 4567.", "Ruf null vier null eins zwei drei vier fünf sechs sieben."),
+        ("Ruf 040 123456.", "Ruf null vier null eins zwei drei vier fünf sechs."),
+    ])
+    def test_phone_number_with_four_digit_group_or_at_sentence_end(self, text, expected):
+        assert normalize_text_de(text) == expected
+
 
 class TestRanges:
     def test_years(self):
