@@ -87,7 +87,6 @@ def main() -> None:
         "--output_file",
         type=Path,
         help="Path to output WAV file",
-        required=True,
     )
     parser.add_argument(
         "-i",
@@ -109,6 +108,12 @@ def main() -> None:
         help="Speech speed",
     )
     parser.add_argument(
+        "--download",
+        nargs="+",
+        metavar="LANGUAGE",
+        help="Download every model and voice the given languages can need (e.g. fi de en-us), and exit",
+    )
+    parser.add_argument(
         "--debug",
         action="store_true",
         help="Print DEBUG messages to console",
@@ -117,6 +122,14 @@ def main() -> None:
     if args.debug:
         logger.level("DEBUG")
     logger.debug(args)
+
+    if args.download:
+        from .catalogue import download
+        for path in download(args.download):
+            print(path)
+        return
+    if args.output_file is None:
+        parser.error("the following arguments are required: -o/--output-file")
 
     lang = args.language or args.voice[0]
 

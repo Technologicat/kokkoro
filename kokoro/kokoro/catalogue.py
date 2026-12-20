@@ -7,10 +7,13 @@ pipeline's `repo_id`.
 """
 
 __all__ = ["Entry", "KOKORO_REPO", "KOKKORO_REPO", "KOKORO_VOICES", "ALIASES", "DEFAULT_VOICES",
-           "canonical", "lookup"]
+           "canonical", "lookup",
+           "files_for", "download"]
 
 from dataclasses import dataclass
-from typing import Optional
+from typing import Iterable, List, Optional, Tuple
+
+from huggingface_hub import hf_hub_download
 
 KOKORO_REPO = "hexgrad/Kokoro-82M"
 KOKKORO_REPO = "Technologicat/Kokkoro-82M"
@@ -77,3 +80,39 @@ def lookup(lang_code: str, voice: str) -> Optional[Entry]:
     if lang_code == "d":
         return _GERMAN.get(voice)
     return None
+
+
+def files_for(lang_code: str) -> List[Tuple[str, str]]:
+    """Every file that speaking the language `lang_code` can need, as `(repository, filename)`: the config, and the
+    models and voicepacks of all its voices.
+
+    `lang_code` is a KPipeline language code or an alias of one (`'F'`, `'fi'`, `'en-us'`). For a language the
+    catalogue covers, its voices are the ones the catalogue lists; for Kokoro's other languages, Kokoro-82M's model and
+    the voices whose names begin with the language's code.
+    """
+    from .pipeline import ALIASES as LANG_ALIASES, LANG_CODES  # here, as the pipeline imports this module
+    from .model import KModel
+    code = LANG_ALIASES.get(lang_code.lower(), lang_code)
+    if code not in LANG_CODES:
+        code = code.lower()
+    if code not in LANG_CODES:
+        raise ValueError(f"unknown language code {lang_code!r}")
+    voices = [voice for voice in (*KOKORO_VOICES, *ALIASES.values()) if lookup(code, voice) is not None]
+    if voices:
+        entries = [lookup(code, voice) for voice in voices]
+        files = {(e.config_repo_id, e.config) for e in entries}
+        files |= {(e.repo_id, e.model) for e in entries} | {(e.repo_id, e.voice) for e in entries}
+    else:
+        files = {(KOKORO_REPO, "config.json"), (KOKORO_REPO, KModel.MODEL_NAMES[KOKORO_REPO])}
+        files |= {(KOKORO_REPO, f"voices/{voice}.pt") for voice in KOKORO_VOICES if voice.startswith(code)}
+    return sorted(files)
+
+
+def download(lang_codes: Iterable[str]) -> List[str]:
+    """Download every file the languages `lang_codes` can need (see `files_for`) into Hugging Face's cache, so that no
+    voice has to wait for a download when it is first used. Files already in the cache are not downloaded again.
+
+    Return the local paths.
+    """
+    files = sorted({file for lang_code in lang_codes for file in files_for(lang_code)})
+    return [hf_hub_download(repo_id=repo_id, filename=filename) for repo_id, filename in files]

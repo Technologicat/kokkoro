@@ -72,7 +72,17 @@ for result in pipeline("Hello there, how are you?", voice="af_heart"):
     audio = result.audio  # 24 kHz
 ```
 
-For Finnish, `lang_code="fi"`, with any of Kokoro's voices *(being built)*.
+For Finnish, `lang_code="fi"`, with any of Kokoro's voices *(being built)*. For German, `lang_code="de"`, with
+`df_victoria` or `dm_martin`.
+
+Models and voices download when they are first used. To fetch everything some languages can need in one go, say at
+install time, rather than when a voice is first heard:
+
+```bash
+kokoro --download fi de en-us
+```
+
+or from Python, `kokoro.catalogue.download(["fi", "de", "en-us"])`.
 
 ## What is in the repository
 

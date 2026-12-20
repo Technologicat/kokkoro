@@ -142,3 +142,39 @@ def test_no_language_mismatch_warning_for_a_catalogue_voice(hub, monkeypatch):
     warnings.clear()
     pipeline.load_voice("af_heart")
     assert not [w for w in warnings if "mismatch" in str(w)], warnings
+
+
+def test_files_for_a_language():
+    finnish = catalogue.files_for("fi")
+    assert finnish == catalogue.files_for("F")
+    assert (catalogue.KOKKORO_REPO, "fi/kokkoro-fi-v1_0.safetensors") in finnish
+    assert (catalogue.KOKKORO_REPO, "fi/kokkoro-fi-v1_0-ep8.safetensors") in finnish
+    assert len([f for f in finnish if f[1].startswith("voices/")]) == len(catalogue.KOKORO_VOICES)
+    german = catalogue.files_for("de")
+    assert {repo for repo, _ in german} == {
+        catalogue.KOKORO_REPO, "kikiri-tts/kikiri-german-victoria", "kikiri-tts/kikiri-german-martin"}
+    # A language the catalogue does not cover: Kokoro-82M's model, and the voices named for the language.
+    japanese = catalogue.files_for("ja")
+    assert (catalogue.KOKORO_REPO, "kokoro-v1_0.pth") in japanese
+    assert {f for _, f in japanese if f.startswith("voices/")} == {
+        f"voices/{v}.pt" for v in ("jf_alpha", "jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo")}
+    with pytest.raises(ValueError):
+        catalogue.files_for("xx")
+
+
+def test_download_fetches_each_file_once(monkeypatch):
+    fetched = []
+    monkeypatch.setattr("kokoro.catalogue.hf_hub_download",
+                        lambda *, repo_id, filename: fetched.append((repo_id, filename)) or f"/cache/{filename}")
+    paths = catalogue.download(["de", "d"])  # the same language twice, under two names
+    assert sorted(fetched) == catalogue.files_for("de")
+    assert len(paths) == len(fetched)
+
+
+def test_cli_download(monkeypatch, capsys):
+    import sys
+    from kokoro.__main__ import main
+    monkeypatch.setattr("kokoro.catalogue.hf_hub_download", lambda *, repo_id, filename: f"/cache/{filename}")
+    monkeypatch.setattr(sys, "argv", ["kokoro", "--download", "de"])
+    main()
+    assert "/cache/voices/martin.pt" in capsys.readouterr().out.split("\n")
