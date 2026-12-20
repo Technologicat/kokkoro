@@ -181,24 +181,23 @@ Pythons).
   *miinus kahteentoista pilkku kolmeen asteeseen*); a measure before a noun as its attribute (`5 A sulake`: *viiden
   ampeerin sulake*); a clock time after *kello on* (`Kello on 9.30`); and a company form spelled, as said (`Nokia
   Oyj:n`: *oo-yy-jiin*).
-- **Japanese reads its punctuation**: misaki's tokenizer dropped 、。？！, so they now reach the phonemes, and a comma
-  pauses. 私 and 良い read as everyday Japanese says them, *watashi* and *ii*, not *watakushi* and *yoi*. Wave dashes
-  after a kana, however many ("うわあ〜〜〜"), are one long vowel, where they were read as pauses.
+- **Japanese reads its punctuation**: 、。？！ reach the phonemes, and a comma pauses. 私 and 良い read as everyday
+  Japanese says them, *watashi* and *ii*, not *watakushi* and *yoi*. Wave dashes after a kana, however many
+  ("うわあ〜〜〜"), are one long vowel.
 
 And in how misaki reads numbers:
 
 - **Thousands written with spaces** ("25 000", the SI style), including the narrow no-break space typography uses,
-  are read as one number, in English and German, where they were read digit by digit.
+  are read as one number, in English and German.
 - **Phone numbers are read digit by digit** ("040 123456", "+44 20 7946 0958", "555-123-4567"), by one reader that
   English, German and Finnish share. Ranges and dates ("1990-1995", "2026-12-19") are left alone.
 - **Ranges are read with the language's word**: "12-15" is *twelve to fifteen* and *zwölf bis fünfzehn*. Time spans
   too: "12:30-13:00" is *twelve thirty to thirteen hundred*, and *zwölf Uhr dreißig bis dreizehn Uhr*.
 - **English reads clock times as they are spoken**: "12:15" *twelve fifteen*, "9:05" *nine oh five*, "9:00" *nine
-  o'clock*, "13:00" *thirteen hundred*, where it read "9:05" as *nine, zero five*.
+  o'clock*, "13:00" *thirteen hundred*.
 - **Units are read in words** in English and Finnish, through a parser the languages share: SI units with their
-  prefixes, and composite units ("9.81 m/s²", *nine point eight one meters per second squared*), where English spelled
-  the symbols letter by letter (*kay em*). A four-digit number before a unit is no longer read as a year in English
-  ("1013 hPa" was *ten thirteen*). Angles in any notation (degrees, minutes and seconds), temperatures (°C, °F,
+  prefixes, and composite units ("9.81 m/s²", *nine point eight one meters per second squared*). A four-digit number
+  before a unit is a quantity, not a year ("1013 hPa": *one thousand thirteen hectopascals*). Angles in any notation (degrees, minutes and seconds), temperatures (°C, °F,
   kelvins), imperial units, *mph* and *kph*, and feet and inches written with primes ("6'3\"": *six feet three
   inches*) too.
 - **Compass directions after an angle**, and a comma between a latitude and its longitude: "60°10′N 24°56′E" is
@@ -208,9 +207,8 @@ And in how misaki reads numbers:
   is *aitch two oh*, "C₈H₁₀N₄O₂" *see eight aitch ten en four oh two*; one without a count is recognized by its
   symbols ("NaCl": *än-aa see-äl*).
 - **Japanese reads a number with its counter**, through pyopenjtalk: "12時15分" is *jūni-ji jūgo-fun*, "12月1日"
-  *jūni-gatsu tsuitachi*, where misaki's default tokenizer read *jūni toki*, *go bun* and *tsuki*. Thousands commas,
-  decimal points, units, ISO dates, clock times and phone numbers too, and a range between numbers as から ("3〜5人":
-  *san kara go nin*), where its wave dash was read as a long vowel.
+  *jūni-gatsu tsuitachi*. Thousands commas, decimal points, units, ISO dates, clock times and phone numbers too, and
+  a range between numbers as から ("3〜5人": *san kara go nin*).
 - **German large numbers**: one of each is treated as singular ("eine Million", "eine Billion"), and the scale is
   German's long scale (Billiarde 10^15, Trillion 10^18).
 
