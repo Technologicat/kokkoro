@@ -897,8 +897,15 @@ def converge_spectral_norms(model, tolerance=1e-6, max_iterations=10000):
 
 
 def load_checkpoint(model, optimizer, path, load_only_params=True, ignore_modules=[]):
-    state = torch.load(path, map_location="cpu")
-    params = state["net"]
+    if str(path).endswith(".safetensors"):  # the network alone (netfile.py), as Kokkoro publishes it
+        from netfile import read_net
+        if not load_only_params:
+            raise ValueError(f"{path} holds the network only, without the optimizer's state, so it cannot resume a "
+                             f"run exactly; load it with load_only_params=True, to fine-tune from it")
+        params, _ = read_net(path)
+    else:
+        state = torch.load(path, map_location="cpu")
+        params = state["net"]
     for key in model:
         if key in params and key not in ignore_modules:
             weights = params[key]

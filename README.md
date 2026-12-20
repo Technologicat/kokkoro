@@ -143,6 +143,7 @@ Every change to a vendored part, with the pull request offered upstream where th
   in its place (offered in a comment on [#3](https://github.com/semidark/StyleTTS2/pull/3)).
 - A decoder pass that nothing learns from runs without a graph: 26% less GPU memory at batch 12.
 - Every checkpoint loads with `weights_only=True`.
+- A checkpoint's network loads from safetensors too (`netfile.py`, which also writes one), for fine-tuning from it.
 - A batch of one clip keeps its batch dimension (offered in a comment on [#4](https://github.com/semidark/StyleTTS2/pull/4)).
 - Named parts of the decoder can be kept fixed.
 - A step the SLM adversary skips still counts ([#11](https://github.com/semidark/StyleTTS2/pull/11)).
