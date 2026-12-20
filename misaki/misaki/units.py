@@ -161,11 +161,12 @@ def normalize(text):
     return _PRIMES_RE.sub(primes, expand_aliases(text))
 
 
-def parse(expression, *, spaced=False):
+def parse(expression, *, spaced=False, before_noun=False):
     """The `Unit` an expression matched by `EXPRESSION` stands for, or None when it should not be read as one.
 
-    `spaced` says whether a space came between the number and the expression. None for a bare base in
-    `PREFIXED_ONLY` standing alone, unless it is in `SPACED_ALONE` and spaced; and for symbols joined by spaces alone that repeat one
+    `spaced` says whether a space came between the number and the expression, `before_noun` whether a noun the
+    measure is the attribute of comes after it ("5 A sulake"). None for a bare base in `PREFIXED_ONLY` standing alone,
+    unless it is before a noun, or in `SPACED_ALONE` and spaced; and for symbols joined by spaces alone that repeat one
     ("5 ha ha ha"), or include one in `WORDLIKE` or an angle, which may be a unit and a word that only looks like
     one. Otherwise a space is a product, as in "30 N m".
     """
@@ -190,12 +191,13 @@ def parse(expression, *, spaced=False):
         if (len(set(symbols)) < len(symbols) or WORDLIKE.intersection(symbols)
                 or any(f.base in ANGLES for f in numerator + denominator)):
             return None
-    if unit.is_single and expression in PREFIXED_ONLY and not (spaced and expression in SPACED_ALONE):
+    if (unit.is_single and expression in PREFIXED_ONLY and not before_noun
+            and not (spaced and expression in SPACED_ALONE)):
         return None
     return unit
 
 
-def parse_longest(expression, *, spaced=False):
+def parse_longest(expression, *, spaced=False, before_noun=False):
     """The `Unit` of the longest front part of `expression` that `parse` accepts, dropping symbols joined by a space
     from the end, and the length of that part; (None, 0) if none. A repeated symbol declines it whole: "ha ha ha" is
     laughter, not hectares followed by laughter."""
@@ -204,7 +206,7 @@ def parse_longest(expression, *, spaced=False):
         return None, 0
     for n in range(len(symbols), 0, -1):
         part = " ".join(symbols[:n])
-        maybe_unit = parse(part, spaced=spaced)
+        maybe_unit = parse(part, spaced=spaced, before_noun=before_noun)
         if maybe_unit is not None:
             return maybe_unit, len(part)
     return None, 0

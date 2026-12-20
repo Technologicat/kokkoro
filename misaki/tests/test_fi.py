@@ -172,6 +172,23 @@ class TestUnits:
         check("Sain 5 ha ha ha!", "Sain viisi ha ha ha!")
         check("Pelto on 5 ha, ha ha!", "Pelto on viisi hehtaaria, ha ha!")
 
+    @pytest.mark.parametrize("text, expected", [
+        ("Tarvitsen 5 A sulakkeen.", "Tarvitsen viiden ampeerin sulakkeen."),  # a bare A, licensed by the noun
+        ("Se on 5 A sulake.", "Se on viiden ampeerin sulake."),
+        ("Ostin 10 m köyden.", "Ostin kymmenen metrin köyden."),               # a ready-made rope
+        ("Ostin 10 m köyttä.", "Ostin kymmenen metriä köyttä."),               # rope by the meter: a quantity
+        ("Ostin 100 W lampun.", "Ostin sadan watin lampun."),
+        ("Se on 2 l pullo.", "Se on kahden litran pullo."),
+        ("Ostin 5 kg sokeria.", "Ostin viisi kiloa sokeria."),
+        ("Ajoin 100 km tunnissa.", "Ajoin sata kilometriä tunnissa."),   # a locative: a rate
+        ("Se on 5 km keskustasta.", "Se on viisi kilometriä keskustasta."),  # a distance from
+        ("Se on 5 km keskustaan.", "Se on viisi kilometriä keskustaan."),    # a distance to
+        ("Se on 5 m pitkä.", "Se on viisi metriä pitkä."),               # an adjective
+        ("Kotikatu 5 A on punainen.", "Kotikatu viisi A on punainen."),  # a verb: the staircase stays
+    ])
+    def test_genitive_before_a_noun(self, text, expected):
+        check(text, expected)
+
     def test_a_space_is_a_product(self):
         check("Momentti on 30 N m.", "Momentti on kolmekymmentä njuutonmetriä.")
         check("Momentti on 30 Nm.", "Momentti on kolmekymmentä njuutonmetriä.")

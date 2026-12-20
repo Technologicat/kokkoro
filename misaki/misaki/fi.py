@@ -88,6 +88,7 @@ later parts a secondary stress, so every primary stress after the first is demot
 """
 
 import csv
+import functools
 import importlib.resources
 import re
 from typing import Tuple
@@ -415,14 +416,38 @@ _MEASURE_RE = re.compile(rf"(?<![\w,])(?:(\d+) viiva )?(\d+)(?:,(\d+))? ?({units
                          + units.EXPRESSION_END)
 
 
+# The locative endings after a measure, which make it a distance or a rate rather than an attribute ("5 km
+# pääkaupungista": *viisi kilometriä pääkaupungista*), judged from the word's ending, which is surer than spaCy's tag.
+# The illative too ("5 km keskustaan"), but not by -een, which is as often the genitive of an e-stem (*sulakkeen*):
+# so "5 km järveen" takes the genitive, and "16 A sulakkeeseen" the partitive, both wrongly.
+_LOCATIVE_RE = re.compile("(?:ss|st|ll|lt)[aä]$|lle$|(?:aa|ää|ii|oo|uu|yy|öö)n$|h[aeiouyäö]n$")
+
+
+def _before_noun(m):
+    """Whether the word right after the measure matched by `m` is a noun the measure is the attribute of, by spaCy's
+    parse (*viiden ampeerin sulakkeen*, *kymmenen metrin köyden*): not a partitive (*kymmenen metriä köyttä*, a
+    quantity), nor one with a locative ending (*viisi kilometriä pääkaupungista*, a distance; *sata kilometriä
+    tunnissa*, a rate)."""
+    next_word = _NEXT_WORD_RE.match(m.string, m.end())
+    if not next_word or _LOCATIVE_RE.search(next_word.group(1).lower()):
+        return False
+    token = next((t for t in _parse(m.string) if t.idx == next_word.start(1)), None)
+    # The noun's own case is not asked beyond the partitive: spaCy tags "sulakkeen" as a comitative or an illative.
+    return (token is not None and token.pos_ in ("NOUN", "PROPN") and not token.text.isupper()  # not "N", north
+            and _token_case(token) != "partitive")
+
+
 def _measure_case(m, ending, whole, decimals):
-    """The case a measure takes: from an ending written on its unit, else the genitive before the words in
-    `GENITIVE_AFTER` and `GENITIVE_AFTER_STEMS`, else the partitive, or the nominative after exactly 1."""
+    """The case a measure takes: from an ending written on its unit; else the genitive before the words in
+    `GENITIVE_AFTER` and `GENITIVE_AFTER_STEMS`, or before a noun it is the attribute of (`_before_noun`); else the
+    partitive, or the nominative after exactly 1."""
     next_word = _NEXT_WORD_RE.match(m.string, m.end())
     if ending:
         case = _abbreviation_ending_case(ending) or "partitive"
     elif next_word and (next_word.group(1).lower() in GENITIVE_AFTER
                         or next_word.group(1).lower().startswith(GENITIVE_AFTER_STEMS)):
+        case = "genitive"
+    elif _before_noun(m):
         case = "genitive"
     else:
         case = "partitive"
@@ -450,7 +475,8 @@ def _read_measures(text):
     def measure(m):
         maybe_range_start, whole, decimals, expression, ending = m.groups()
         spaced = m.string[m.start(4) - 1] == " "
-        maybe_unit, used = (None, 0) if expression in UNITS else units.parse_longest(expression, spaced=spaced)
+        maybe_unit, used = (None, 0) if expression in UNITS else units.parse_longest(
+            expression, spaced=spaced, before_noun=_before_noun(m))
         if maybe_unit is None:
             return m.group(0)
         if used < len(expression):  # "5 m as well": the unit is "m", and the rest is text
@@ -521,6 +547,7 @@ _ELIDED_RE = re.compile(r"- (?:ja|tai) ")  # "12- ja 13-vuotiaita"
 _nlp = None
 
 
+@functools.lru_cache(maxsize=4)  # the measures of one text ask for its parse once each
 def _parse(text):
     """spaCy's Finnish parse of `text`; the model is loaded on first use, and downloaded if it is not installed."""
     global _nlp
