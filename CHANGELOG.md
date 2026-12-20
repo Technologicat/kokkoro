@@ -1,0 +1,17 @@
+# Changelog
+
+## 1.0.0 — *[Mieleni minun tekevi](https://en.wikipedia.org/wiki/Kalevala)* — 2026-12-21
+
+First release. What it changes against Kokoro 0.9.4 and misaki 0.9.4, part by part, is in the README, under [What differs from upstream](https://github.com/Technologicat/kokkoro#what-differs-from-upstream).
+
+- **Kokoro speaks Finnish**: a Finnish model fine-tuned from Kokoro-82M, with all 54 of Kokoro's voices, as `lang_code='fi'`.
+- **And German**, with kikiri-tts's two voices, `df_victoria` and `dm_martin`.
+- **One package, `kokkoro`, installs `kokoro` and `misaki` under their own names**, so that code written for Kokoro runs unchanged.
+  - Python 3.11 to 3.15.
+  - Replaces PyPI's `kokoro` and `misaki`; uninstall those first.
+- **A voice keeps its name in every language**, and the pipeline loads the model that the language needs.
+  - Every model and voicepack downloads from [Kokkoro-82M](https://huggingface.co/Technologicat/Kokkoro-82M) on Hugging Face, as safetensors.
+  - `kokoro --download fi de en-us` fetches what languages need ahead of time.
+- **Numbers, units and abbreviations are read aloud** in English, German and Finnish, and Japanese numbers with their counters.
+  - In Finnish, in the case the sentence needs.
+- **The training stack ships too**: StyleTTS 2 with fixes offered upstream, and kikiri-tts's German recipe.

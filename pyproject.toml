@@ -1,6 +1,6 @@
 [project]
 name = "kokkoro"
-version = "1.0.0.dev0"
+version = "1.0.0"
 description = "Kokoro TTS speaking Finnish, as well as English and German: the inference stack, the training stack and the training recipe."
 authors = [{ name = "Juha Jeronen", email = "juha.jeronen@jamk.fi" }]
 readme = "README.md"
@@ -12,7 +12,7 @@ license-files = ["LICENSE", "NOTICE", "kokoro/LICENSE", "misaki/LICENSE"]
 requires-python = ">=3.11,<3.16"
 keywords = ["tts", "text-to-speech", "kokoro", "finnish", "speech-synthesis", "styletts2"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",

@@ -1,5 +1,20 @@
 # Kokkoro
 
+![100% Python](https://img.shields.io/github/languages/top/Technologicat/kokkoro)
+![supported language versions](https://img.shields.io/pypi/pyversions/kokkoro)
+![supported implementations](https://img.shields.io/pypi/implementation/kokkoro)
+![CI status](https://img.shields.io/github/actions/workflow/status/Technologicat/kokkoro/ci.yml?branch=main)
+[![codecov](https://codecov.io/gh/Technologicat/kokkoro/branch/main/graph/badge.svg)](https://codecov.io/gh/Technologicat/kokkoro)
+![version on PyPI](https://img.shields.io/pypi/v/kokkoro)
+![PyPI package format](https://img.shields.io/pypi/format/kokkoro)
+![license](https://img.shields.io/pypi/l/kokkoro)
+![open issues](https://img.shields.io/github/issues/Technologicat/kokkoro)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](http://makeapullrequest.com/)
+
+For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
+
+We use [semantic versioning](https://semver.org/).
+
 **Kokoro TTS speaking Finnish**, as well as English and German. [Kokoro](https://github.com/hexgrad/kokoro) is a
 small, fast text-to-speech model (82M parameters); Kokkoro adds a Finnish model that speaks with all 54 of Kokoro's
 voices, and German from [kikiri-tts](https://github.com/semidark/kikiri-tts).
