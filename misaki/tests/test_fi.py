@@ -129,6 +129,7 @@ class TestUnits:
         ("5 ha", "viisi hehtaaria"), ("3 GeV", "kolme gigaelektronivolttia"), ("5 s⁰", "viisi sekuntia nollanteen"),
         ("5 ft", "viisi jalkaa"), ("60 mph", "kuusikymmentä mailia tunnissa"), ("100 kph", "sata kilometriä tunnissa"),
         ("45° 30′ 15″", "neljäkymmentäviisi astetta kolmekymmentä kaariminuuttia viisitoista kaarisekuntia"),
+        ("300 K", "kolmesataa kelviniä"), ("5 S", "viisi siimensiä"),
         ("5 Gy", "viisi greitä"), ("2 mH", "kaksi millihenriä"), ("5 MBq", "viisi megabekkereliä"),
         ("70 °F", "seitsemänkymmentä faarenhaitastetta"),
     ])
@@ -162,7 +163,7 @@ class TestUnits:
         ("Kotikatu 5 A 12", "Kotikatu viisi A kaksitoista"),  # a staircase, not amperes
         ("Kotikatu 5 C 12", "Kotikatu viisi C kaksitoista"),  # a staircase, not coulombs
         ("Kotikatu 5 B 12", "Kotikatu viisi B kaksitoista"),  # a staircase, not bytes
-        ("Tulos oli 5 K", "Tulos oli viisi K"),                 # perhaps thousands, perhaps kelvins
+        ("Tulos oli 5K", "Tulos oli 5K"),                       # written solid: thousands, not kelvins
     ])
     def test_not_a_unit(self, text, expected):
         check(text, expected)
@@ -218,6 +219,7 @@ class TestAbbreviations:
     @pytest.mark.parametrize("text, expected", [
         ("KD", "kristillisdemokraatit"), ("KD:n", "kristillisdemokraattien"), ("KD:hen", "kristillisdemokraatteihin"),
         ("PS:ssä", "perussuomalaisissa"), ("PS:ää", "perussuomalaisia"), ("PS:lle", "perussuomalaisille"),
+        ("PS:ttä", "perussuomalaisitta"),
     ])
     def test_expanded(self, text, expected):
         check(f"Puhe {text} kannasta.", f"Puhe {expected} kannasta.")

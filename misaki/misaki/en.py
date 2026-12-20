@@ -126,7 +126,7 @@ def read_units(text):
     is not read as a year."""
     def read(match):
         number, expression = match.groups()
-        maybe_unit, used = units.parse_longest(expression)
+        maybe_unit, used = units.parse_longest(expression, spaced=match.string[match.start(2) - 1] == " ")
         if maybe_unit is None:
             return match.group(0)
         rest = expression[used:]  # "5 m as well": the unit is "m", and the rest is text

@@ -9,7 +9,8 @@ denominator may be in parentheses: `km`, `mm²`, `kg m/s²`, `J/(mol K)`, `s⁻�
 import re
 from dataclasses import dataclass
 
-__all__ = ["BASES", "ALIASES", "WORDLIKE", "ANGLES", "PREFIXES", "BINARY_PREFIXES", "BINARY", "UNPREFIXED", "LENGTHS", "PREFIXED_ONLY",
+__all__ = ["BASES", "ALIASES", "WORDLIKE", "ANGLES", "PREFIXES", "BINARY_PREFIXES", "BINARY", "UNPREFIXED", "LENGTHS",
+           "PREFIXED_ONLY", "SPACED_ALONE",
            "Factor", "Unit",
            "EXPRESSION", "EXPRESSION_END", "expand_aliases", "normalize", "parse", "parse_longest"]
 
@@ -61,6 +62,9 @@ LENGTHS = {"meter"}
 # in an address ("Kotikatu 5 C 12", commonly A to D, rarely up to P) or a school class as a unit, and "5 K" is as often
 # five thousand as five kelvins. Read with a prefix, or in a composite unit ("J/(mol K)").
 PREFIXED_ONLY = {"A", "B", "C", "F", "H", "J", "K", "N"}
+# Of those, the ones read alone after all when written apart from the number, as SI writes a unit ("300 K", kelvins),
+# and not solid with it ("5K", thousands).
+SPACED_ALONE = {"K"}
 
 
 @dataclass(frozen=True)
@@ -157,10 +161,11 @@ def normalize(text):
     return _PRIMES_RE.sub(primes, expand_aliases(text))
 
 
-def parse(expression):
+def parse(expression, *, spaced=False):
     """The `Unit` an expression matched by `EXPRESSION` stands for, or None when it should not be read as one.
 
-    None for a bare base in `PREFIXED_ONLY` standing alone; and for symbols joined by spaces alone that repeat one
+    `spaced` says whether a space came between the number and the expression. None for a bare base in
+    `PREFIXED_ONLY` standing alone, unless it is in `SPACED_ALONE` and spaced; and for symbols joined by spaces alone that repeat one
     ("5 ha ha ha"), or include one in `WORDLIKE` or an angle, which may be a unit and a word that only looks like
     one. Otherwise a space is a product, as in "30 N m".
     """
@@ -185,12 +190,12 @@ def parse(expression):
         if (len(set(symbols)) < len(symbols) or WORDLIKE.intersection(symbols)
                 or any(f.base in ANGLES for f in numerator + denominator)):
             return None
-    if unit.is_single and expression in PREFIXED_ONLY:
+    if unit.is_single and expression in PREFIXED_ONLY and not (spaced and expression in SPACED_ALONE):
         return None
     return unit
 
 
-def parse_longest(expression):
+def parse_longest(expression, *, spaced=False):
     """The `Unit` of the longest front part of `expression` that `parse` accepts, dropping symbols joined by a space
     from the end, and the length of that part; (None, 0) if none. A repeated symbol declines it whole: "ha ha ha" is
     laughter, not hectares followed by laughter."""
@@ -199,7 +204,7 @@ def parse_longest(expression):
         return None, 0
     for n in range(len(symbols), 0, -1):
         part = " ".join(symbols[:n])
-        maybe_unit = parse(part)
+        maybe_unit = parse(part, spaced=spaced)
         if maybe_unit is not None:
             return maybe_unit, len(part)
     return None, 0

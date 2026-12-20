@@ -78,7 +78,7 @@ In training, a speech recognizer's hearing picked among the readings a number al
       consonants in a row, not ending in two.
     - Spelled letter by letter otherwise (`SDP`: *äs-dee-pee*).
   - A few are read as the words they stand for, in the case their ending gives (`KD:n`: *kristillisdemokraattien*),
-    from `EXPANDED`; but not as the first part of a compound (`KD-puu`: *koo-dee-puu*).
+    from `data/fi_expansions.tsv`; but not as the first part of a compound (`KD-puu`: *koo-dee-puu*).
 
 - Company forms after a name, `Oy`, `Oyj`, `Ky`, `Ay` and `ry`, in either capitalization, spelled as acronyms, as
   they are said (`Nokia Oyj:n`: *oo-yy-jiin*).
@@ -177,8 +177,8 @@ UNITS = {
 
 # The words for the units `misaki.units` recognizes, by its names: their forms as in `UNITS`, without the words
 # after.
-# Spelled as they are said, which is what espeak reads: *njuuton*, *paskal*, *oomi*, *kulombi*, *veeber*, *henri*,
-# *bekkerel*, *grei*, *siivert*, *faarenhait*.
+# Spelled as they are said, which is what espeak reads: *njuuton*, *paskal*, *oomi*, *kulombi*, *siimens*, *veeber*,
+# *henri*, *bekkerel*, *grei*, *siivert*, *faarenhait*.
 BASE_FORMS = {
     "meter": ("metri", "metriä", "metrin", "metriin", "metrinä"),
     "gram": ("gramma", "grammaa", "gramman", "grammaan", "grammana"),
@@ -196,7 +196,7 @@ BASE_FORMS = {
     "volt": ("voltti", "volttia", "voltin", "volttiin", "volttina"),
     "farad": ("faradi", "faradia", "faradin", "faradiin", "faradina"),
     "ohm": ("oomi", "oomia", "oomin", "oomiin", "oomina"),
-    "siemens": ("siemens", "siemensiä", "siemensin", "siemensiin", "siemensinä"),
+    "siemens": ("siimens", "siimensiä", "siimensin", "siimensiin", "siimensinä"),
     "weber": ("veeber", "veeberiä", "veeberin", "veeberiin", "veeberinä"),
     "tesla": ("tesla", "teslaa", "teslan", "teslaan", "teslana"),
     "henry": ("henri", "henriä", "henrin", "henriin", "henrinä"),
@@ -449,7 +449,8 @@ def _read_measures(text):
     `misaki.units.parse` declines."""
     def measure(m):
         maybe_range_start, whole, decimals, expression, ending = m.groups()
-        maybe_unit, used = (None, 0) if expression in UNITS else units.parse_longest(expression)
+        spaced = m.string[m.start(4) - 1] == " "
+        maybe_unit, used = (None, 0) if expression in UNITS else units.parse_longest(expression, spaced=spaced)
         if maybe_unit is None:
             return m.group(0)
         if used < len(expression):  # "5 m as well": the unit is "m", and the rest is text
@@ -670,20 +671,15 @@ def _inflected(reading, stem, ending):
     return stem + ending
 
 
-# Acronyms read as the words they stand for, in each case an ending after them can give. Plural nouns, which a stem
-# and an ending cannot build.
-EXPANDED = {
-    "KD": {"nominative": "kristillisdemokraatit", "genitive": "kristillisdemokraattien",
-           "partitive": "kristillisdemokraatteja", "inessive": "kristillisdemokraateissa",
-           "elative": "kristillisdemokraateista", "illative": "kristillisdemokraatteihin",
-           "adessive": "kristillisdemokraateilla", "ablative": "kristillisdemokraateilta",
-           "allative": "kristillisdemokraateille", "essive": "kristillisdemokraatteina",
-           "translative": "kristillisdemokraateiksi"},
-    "PS": {"nominative": "perussuomalaiset", "genitive": "perussuomalaisten", "partitive": "perussuomalaisia",
-           "inessive": "perussuomalaisissa", "elative": "perussuomalaisista", "illative": "perussuomalaisiin",
-           "adessive": "perussuomalaisilla", "ablative": "perussuomalaisilta", "allative": "perussuomalaisille",
-           "essive": "perussuomalaisina", "translative": "perussuomalaisiksi"},
-}
+def _load_expansions():
+    """Acronyms read as the words they stand for, from `data/fi_expansions.tsv`: abbreviation -> {case: form}, in
+    each case an ending written after one can give. Plural nouns, which a stem and an ending cannot build; a row
+    names each case's form, so that one can be added without touching the code."""
+    with (importlib.resources.files(data) / "fi_expansions.tsv").open(encoding="utf-8") as f:
+        return {r.pop("abbreviation"): r for r in csv.DictReader(f, delimiter="\t")}
+
+
+EXPANDED = _load_expansions()
 
 
 def _abbreviation_ending_case(ending):
@@ -718,7 +714,7 @@ def _read_acronyms(text):
         # The first part of a compound ("KD-puu") keeps its reading.
         if m.group(1) in EXPANDED and m.string[m.end():m.end() + 1] != "-":
             maybe_words = EXPANDED[m.group(1)].get(_abbreviation_ending_case(m.group(3)))
-            if maybe_words is not None:
+            if maybe_words:  # a case the row leaves empty, or none, is spelled instead
                 return maybe_words
         reading, stem = _acronym_reading(m.group(1))
         return _inflected(reading, stem, m.group(3))

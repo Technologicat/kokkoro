@@ -52,7 +52,7 @@ def test_parse(text, expected):
     "Kotikatu 5 B",
     "Kotikatu 5 C 12",
     "Kotikatu 5 N",
-    "Tulos 5 K",
+    "Tulos 5K",
     "Sain 5 ha ha ha",  # a repeated symbol joined by spaces: laughter
     "Kasvoi 5 m as",    # a symbol that is also a word
     "Suunta 45° N",     # an angle, which no unit is multiplied with
@@ -118,3 +118,10 @@ def test_normalize_angles(text):
 def test_normalize_primes(text, expected):
     from misaki.units import normalize
     assert normalize(text) == expected
+
+
+def test_a_spaced_k_is_kelvins():
+    from misaki.units import parse
+    assert parse("K", spaced=True) == Unit((Factor("", "kelvin"),))
+    assert parse("K", spaced=False) is None   # "5K", thousands
+    assert parse("A", spaced=True) is None    # a staircase, spaced or not
