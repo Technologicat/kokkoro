@@ -380,3 +380,16 @@ def test_each_part_of_a_numeral_has_a_stress_and_a_years_thousand_a_secondary(g2
 
 def test_a_zero_width_space_in_the_text_is_not_a_part_mark():
     assert normalize_text_fi("puna\u200bviini") == "punaviini"
+
+
+@pytest.mark.parametrize("name", ["fi_abbreviations.tsv", "fi_expansions.tsv"])
+def test_tables_are_sorted_without_duplicates(name):
+    # Alphabetical, case-insensitively, so that a contributor can see at a glance whether an abbreviation is there.
+    import importlib.resources
+    from misaki import data
+    rows = (importlib.resources.files(data) / name).read_text(encoding="utf-8").splitlines()[1:]
+    keys = [row.split("\t")[0] for row in rows]
+    assert len(keys) == len(set(keys)), f"{name}: a duplicate abbreviation"
+    for before, after in zip(keys, keys[1:]):
+        assert (before.casefold(), before) < (after.casefold(), after), \
+            f"{name}: {after!r} is out of alphabetical order; it belongs before {before!r}"
