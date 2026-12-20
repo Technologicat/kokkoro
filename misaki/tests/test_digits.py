@@ -139,7 +139,8 @@ class TestEnglishUnits:
 class TestEnglishFormulas:
     def test_formula_through_the_g2p(self, g2p):
         assert g2p("Caffeine is C₈H₁₀N₄O₂.")[0] == g2p("Caffeine is C eight H ten N four O two.")[0]
-        assert g2p("Silver oxide is Ag2O.")[0] == g2p("Silver oxide is A-G two O.")[0]
+        # The space keeps the sentence's period, which a letter and a period would lose as an initial's.
+        assert g2p("Silver oxide is Ag2O.")[0] == g2p("Silver oxide is A-G two O .")[0]
 
 
 class TestEnglish:

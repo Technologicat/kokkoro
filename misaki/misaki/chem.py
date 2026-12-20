@@ -27,9 +27,13 @@ _FORMULA_RE = re.compile(rf"(?<![\w\u2080-\u2089])(?:(?:{_SYMBOL})(?:{_COUNT})?)
 _PART_RE = re.compile(rf"({_SYMBOL})({_COUNT})?")
 
 
-def read_formulas(text, letter_word, number_words):
+def read_formulas(text, letter_word, number_words, *, before_period=""):
     """Write out chemical formulas: each element's letters by `letter_word` (a letter -> its name), a two-letter
-    symbol's names joined by a hyphen, and each count by `number_words` (an int -> words), all separated by spaces."""
+    symbol's names joined by a hyphen, and each count by `number_words` (an int -> words), all separated by spaces.
+
+    `before_period` goes between a formula ending in a letter and a period right after it: a space, for a G2P that
+    would take the letter and the period for an initial and swallow the period ("H two O." in English).
+    """
     def read(m):
         formula = m.group(0)
         symbols = re.findall(_SYMBOL, formula)
@@ -41,5 +45,7 @@ def read_formulas(text, letter_word, number_words):
             words.append("-".join(letter_word(c) for c in symbol))
             if maybe_count:
                 words.append(number_words(int(maybe_count.translate(_SUBSCRIPTS))))
-        return " ".join(words)
+        spoken = " ".join(words)
+        ends_in_a_letter = not maybe_count  # the last symbol's: a letter's name and a period look like an initial
+        return spoken + before_period if ends_in_a_letter and m.string[m.end():m.end() + 1] == "." else spoken
     return _FORMULA_RE.sub(read, text)

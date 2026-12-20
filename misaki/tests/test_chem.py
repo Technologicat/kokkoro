@@ -35,3 +35,20 @@ def test_formula(text, expected):
 ])
 def test_not_a_formula(text):
     assert read(f"is {text} now") == f"is {text} now"
+
+
+def test_a_period_after_a_formula_can_be_set_apart():
+    def read_spaced(text):
+        return read_formulas(text, str.upper, str, before_period=" ")
+    assert read_spaced("Water is H2O.") == "Water is H 2 O ."
+    assert read_spaced("Is it H2O?") == "Is it H 2 O?"         # only a period
+    assert read_spaced("It is O2.") == "It is O 2."            # only after a letter
+    assert read_formulas("Water is H2O.", str.upper, str) == "Water is H 2 O."  # not by default
+
+
+def test_english_keeps_the_period_after_a_formula():
+    # English's G2P takes a single letter and a period for an initial, and swallows the period; the sentence would end
+    # without its fall.
+    en = pytest.importorskip("misaki.en")
+    phonemes = en.G2P(trf=False)("Water is H2O.")[0]
+    assert phonemes.endswith("."), phonemes
