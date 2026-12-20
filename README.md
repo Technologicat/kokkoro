@@ -143,8 +143,12 @@ move); the voicepack extractor loads safely and converges the spectral norms ([k
 
 **kokoro and misaki**: packaged together as Kokkoro, for Python 3.11 to 3.15; their `__version__` is Kokkoro's;
 misaki's transformer-based English G2P and its Hebrew are dropped (their dependencies do not install on the newer
-Pythons). *(The voice catalogue to come.)*
+Pythons).
 
+- **A voice catalogue** (`kokoro/catalogue.py`): a voice keeps its Kokoro name in every language, and the pipeline
+  loads the model the catalogue gives it for the language: Finnish with Kokkoro's Finnish model, the German
+  `df_victoria` and `dm_martin` (kikiri-tts's voices, also under kikiri's names) each with its own. A model is
+  downloaded when a voice first needs it, and the "Language mismatch" warning is quiet for a voice the catalogue lists.
 - **Weights in safetensors as well as PyTorch's pickles**, model files and voicepacks alike (`kokoro/weights.py`,
   which also converts a `.pth` or `.pt` to safetensors). A model file now loads strictly, and kikiri-tts's files load
   too: Kokoro's loader fell back to skipping whatever tensor did not match, which would have left those layers

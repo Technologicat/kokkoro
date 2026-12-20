@@ -1,3 +1,4 @@
+from . import catalogue
 from .model import KModel
 from .weights import read_voice
 from dataclasses import dataclass
@@ -97,6 +98,12 @@ class KPipeline:
         assert lang_code in LANG_CODES, (lang_code, LANG_CODES)
         self.lang_code = lang_code
         self.model = None
+        # With `model=True`, each voice speaks with the model the catalogue gives it (`self.model` being the default
+        # voice's), loaded on first use and kept here, by (repository, file); with a KModel given, every voice speaks
+        # with that one.
+        self._models = {}
+        self._per_voice = model is True
+        self.device = None
         if isinstance(model, KModel):
             self.model = model
         elif model:
@@ -113,8 +120,13 @@ class KPipeline:
                     device = 'mps'
                 else:
                     device = 'cpu'
+            self.device = device
             try:
-                self.model = KModel(repo_id=repo_id).to(device).eval()
+                maybe_default = catalogue.DEFAULT_VOICES.get(lang_code)
+                if maybe_default is not None:
+                    self.model = self._load_model(catalogue.lookup(lang_code, maybe_default))
+                else:
+                    self.model = KModel(repo_id=repo_id).to(device).eval()
             except RuntimeError as e:
                 if device == 'cuda':
                     raise RuntimeError(f"""Failed to initialize model on CUDA: {e}. 
@@ -161,11 +173,35 @@ class KPipeline:
             logger.warning(f"Using EspeakG2P(language='{language}'). Chunking logic not yet implemented, so long texts may be truncated unless you split them with '\\n'.")
             self.g2p = espeak.EspeakG2P(language=language)
 
+    def _load_model(self, entry: catalogue.Entry) -> KModel:
+        """The model of the catalogue entry `entry`, downloaded and loaded on first use."""
+        key = (entry.repo_id, entry.model)
+        if key not in self._models:
+            config = hf_hub_download(repo_id=entry.config_repo_id, filename=entry.config)
+            path = hf_hub_download(repo_id=entry.repo_id, filename=entry.model)
+            self._models[key] = KModel(repo_id=entry.repo_id, config=config, model=path).to(self.device).eval()
+        return self._models[key]
+
+    def model_for(self, voice: Union[str, torch.FloatTensor, None]) -> Optional[KModel]:
+        """The model `voice` speaks with in this pipeline: the one the catalogue lists for it, if the pipeline chooses
+        models per voice; else the pipeline's own. A blend of voices (`'af_heart,af_bella'`) speaks with its voices'
+        model if they share one, else with the pipeline's."""
+        if not self._per_voice or not isinstance(voice, str):
+            return self.model
+        entries = {catalogue.lookup(self.lang_code, v) for v in voice.split(',')}
+        if len(entries) != 1 or None in entries:
+            return self.model
+        return self._load_model(entries.pop())
+
     def load_single_voice(self, voice: str):
+        voice = catalogue.canonical(voice)
         if voice in self.voices:
             return self.voices[voice]
+        maybe_entry = catalogue.lookup(self.lang_code, voice)
         if voice.endswith(('.pt', '.safetensors')):
             f = voice
+        elif maybe_entry is not None:
+            f = hf_hub_download(repo_id=maybe_entry.repo_id, filename=maybe_entry.voice)
         else:
             f = hf_hub_download(repo_id=self.repo_id, filename=f'voices/{voice}.pt')
             if not voice.startswith(self.lang_code):
@@ -280,7 +316,7 @@ class KPipeline:
         Raises:
             ValueError: If no voice is provided or token sequence exceeds model limits
         """
-        model = model or self.model
+        model = model or self.model_for(voice)
         if model and voice is None:
             raise ValueError('Specify a voice: pipeline.generate_from_tokens(..., voice="af_heart")')
         
@@ -384,7 +420,7 @@ class KPipeline:
         split_pattern: Optional[str] = r'\n+',
         model: Optional[KModel] = None
     ) -> Generator['KPipeline.Result', None, None]:
-        model = model or self.model
+        model = model or self.model_for(voice)
         if model and voice is None:
             raise ValueError('Specify a voice: en_us_pipeline(text="Hello world!", voice="af_heart")')
         pack = self.load_voice(voice).to(model.device) if model else None
