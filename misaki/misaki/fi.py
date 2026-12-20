@@ -61,6 +61,8 @@ In training, a speech recognizer's hearing picked among the readings a number al
   - Below 10 000, a number is one word (*kaksituhattayksi*), as Finnish writes it.
   - Four-digit years are read whole, not by halves.
   - A decimal is nominative, its fraction after *pilkku* (`3,07`: *kolme pilkku nolla seitsemän*).
+  - A sign is a word before the number (`-5 °C`: *miinus viisi astetta*; `+3`: *plus kolme*), the minus written
+    as a hyphen or as U+2212.
   - A number, a period and a lowercase word is an ordinal (`5. kerroksessa`: *viidennessä*).
   - A number before a hyphenated word joins the word, in the nominative (`11-vuotiaana`: *yksitoistavuotiaana*).
 
@@ -500,6 +502,16 @@ def _measure_number(maybe_range_start, whole, decimals, case):
     return words
 
 
+# A number's sign: a minus (the hyphen-minus or U+2212) or a plus, with no word, digit or closing bracket before it and
+# a digit after ("-5 °C", "+3,5"). A range's hyphen and a phone number's are read before this runs.
+_SIGN_RE = re.compile(r"(?<![\w)\]])([-\u2212+])(?=\d)")
+
+
+def _read_signs(text):
+    """A number's sign as a word: *miinus*, *plus*."""
+    return _SIGN_RE.sub(lambda m: "plus " if m.group(1) == "+" else "miinus ", text)
+
+
 def _read_measures(text):
     """A number and a unit expression after it (`km`, `mm²`, `kg m/s²`, `J/(mol K)`, `s⁻¹`) as words, in the formal
     names: the numerator one compound, its last part in the measure's case (*kilogrammametriä*); the denominator
@@ -802,6 +814,7 @@ def _normalize(text):
     text = _read_times(text)
     text = read_ranges(text, VIIVA)
     text = _read_times(text)  # the times a range had joined
+    text = _read_signs(text)
     text = _read_around_numbers(text)
     text = units.normalize(text)  # "kph" as "km/h", which the table reads; angles; feet and inches
     text = units.read_directions(text, DIRECTIONS)

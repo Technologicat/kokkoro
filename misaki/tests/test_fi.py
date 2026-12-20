@@ -318,6 +318,19 @@ def test_spoken_operator_has_a_secondary_stress(g2p):
     assert "pˈilkːu" in phonemes, phonemes      # the word itself keeps its stress
 
 
+@pytest.mark.parametrize("text, expected", [
+    ("Ulkona on -5 °C.", "Ulkona on miinus viisi astetta."),
+    ("Ulkona on \u22125 °C.", "Ulkona on miinus viisi astetta."),  # the minus sign
+    ("Huomenna +3 °C.", "Huomenna plus kolme astetta."),
+    ("Lämpötila laski -12 asteeseen.", "Lämpötila laski miinus kahteentoista asteeseen."),  # the case as without
+    ("Väli (-1, 1).", "Väli (miinus yksi, yksi)."),
+    ("Se kestää 2-3 tuntia.", "Se kestää kaksi viiva kolme tuntia."),  # a range's hyphen is no sign
+    ("Koodi A-5.", "Koodi A-viisi."),  # nor one after a letter
+])
+def test_sign(text, expected):
+    assert normalize_text_fi(text) == expected
+
+
 def test_unit_after_a_number_has_a_secondary_stress(g2p):
     phonemes = g2p("Mökille on 12 km:n matka, jonka ajaa 40 min:ssa.")[0]
     assert "kˌilomˌetrɪn" in phonemes, phonemes   # from the SI units
