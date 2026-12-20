@@ -74,17 +74,39 @@ hf download Technologicat/Kokkoro-82M --exclude "train/*"
 
 ## The Finnish voices
 
-The voices are Kokoro's own, which are synthetic. How each speaks Finnish, by ear:
+Heart and Echo, reading *Kello on 9.30. Mökille on 12 km:n matka, jonka pyörällä ajaa 40 min:ssa, ja perillä odottaa
+3 l kuumaa teetä.* ("It is 9:30. It is 12 km to the cottage, a 40-minute ride by bike, and 3 l of hot tea awaits at the
+other end."):
 
-- **Clean** (35): `af_alloy`, `af_aoede`, `af_heart`, `af_kore`, `af_nicole`, `af_nova`, `af_sarah`, `af_sky`,
-  `am_echo`, `am_michael`, `am_onyx`, `am_santa`, `bf_isabella`, `bm_daniel`, `bm_fable`, `bm_george`, `bm_lewis`,
-  `em_alex`, `hf_alpha`, `hf_beta`, `if_sara`, `im_nicola`, `jf_alpha`, `jf_gongitsune`, `jf_nezumi`, `jf_tebukuro`,
-  `jm_kumo`, `pf_dora`, `zf_xiaoni`, `zf_xiaoxiao`, `zf_xiaoyi`, `zm_yunjian`, `zm_yunxi`, `zm_yunxia`,
-  `zm_yunyang`. Some of them sound band-limited, like an old phone line.
-- **Nearly clean** (3): `ef_dora`, `ff_siwis`, `hm_omega`.
-- **With slight artifacts** (16), heard most on a long *s*: `af_bella`, `af_jessica`, `af_river`, `am_adam`, `am_eric`,
-  `am_fenrir`, `am_liam`, `am_puck`, `bf_alice`, `bf_emma`, `bf_lily`, `em_santa`, `hm_psi`, `pm_alex`, `pm_santa`,
-  `zf_xiaobei`.
+`af_heart` <audio controls src="https://huggingface.co/Technologicat/Kokkoro-82M/resolve/main/samples/af_heart.flac"></audio>
+
+`am_echo` <audio controls src="https://huggingface.co/Technologicat/Kokkoro-82M/resolve/main/samples/am_echo.flac"></audio>
+
+The voices are Kokoro's own, which are synthetic. How each speaks Finnish, by ear, with each voice linked to its
+reading of the same text:
+
+- **Clean** (35): [`af_alloy`](samples/af_alloy.flac), [`af_aoede`](samples/af_aoede.flac),
+  [`af_heart`](samples/af_heart.flac), [`af_kore`](samples/af_kore.flac), [`af_nicole`](samples/af_nicole.flac),
+  [`af_nova`](samples/af_nova.flac), [`af_sarah`](samples/af_sarah.flac), [`af_sky`](samples/af_sky.flac),
+  [`am_echo`](samples/am_echo.flac), [`am_michael`](samples/am_michael.flac), [`am_onyx`](samples/am_onyx.flac),
+  [`am_santa`](samples/am_santa.flac), [`bf_isabella`](samples/bf_isabella.flac),
+  [`bm_daniel`](samples/bm_daniel.flac), [`bm_fable`](samples/bm_fable.flac), [`bm_george`](samples/bm_george.flac),
+  [`bm_lewis`](samples/bm_lewis.flac), [`em_alex`](samples/em_alex.flac), [`hf_alpha`](samples/hf_alpha.flac),
+  [`hf_beta`](samples/hf_beta.flac), [`if_sara`](samples/if_sara.flac), [`im_nicola`](samples/im_nicola.flac),
+  [`jf_alpha`](samples/jf_alpha.flac), [`jf_gongitsune`](samples/jf_gongitsune.flac),
+  [`jf_nezumi`](samples/jf_nezumi.flac), [`jf_tebukuro`](samples/jf_tebukuro.flac), [`jm_kumo`](samples/jm_kumo.flac),
+  [`pf_dora`](samples/pf_dora.flac), [`zf_xiaoni`](samples/zf_xiaoni.flac), [`zf_xiaoxiao`](samples/zf_xiaoxiao.flac),
+  [`zf_xiaoyi`](samples/zf_xiaoyi.flac), [`zm_yunjian`](samples/zm_yunjian.flac), [`zm_yunxi`](samples/zm_yunxi.flac),
+  [`zm_yunxia`](samples/zm_yunxia.flac), [`zm_yunyang`](samples/zm_yunyang.flac). Some of them sound band-limited,
+  like an old phone line.
+- **Nearly clean** (3): [`ef_dora`](samples/ef_dora.flac), [`ff_siwis`](samples/ff_siwis.flac),
+  [`hm_omega`](samples/hm_omega.flac).
+- **With slight artifacts** (16), heard most on a long *s*: [`af_bella`](samples/af_bella.flac),
+  [`af_jessica`](samples/af_jessica.flac), [`af_river`](samples/af_river.flac), [`am_adam`](samples/am_adam.flac),
+  [`am_eric`](samples/am_eric.flac), [`am_fenrir`](samples/am_fenrir.flac), [`am_liam`](samples/am_liam.flac),
+  [`am_puck`](samples/am_puck.flac), [`bf_alice`](samples/bf_alice.flac), [`bf_emma`](samples/bf_emma.flac),
+  [`bf_lily`](samples/bf_lily.flac), [`em_santa`](samples/em_santa.flac), [`hm_psi`](samples/hm_psi.flac),
+  [`pm_alex`](samples/pm_alex.flac), [`pm_santa`](samples/pm_santa.flac), [`zf_xiaobei`](samples/zf_xiaobei.flac).
 
 ## Training checkpoints
 
