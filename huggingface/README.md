@@ -69,7 +69,7 @@ kokoro --download fi de en-us
 Kokkoro fetches single files, so it never downloads `train/`. To download the repository whole without it:
 
 ```bash
-huggingface-cli download Technologicat/Kokkoro-82M --exclude "train/*"
+hf download Technologicat/Kokkoro-82M --exclude "train/*"
 ```
 
 ## The Finnish voices
