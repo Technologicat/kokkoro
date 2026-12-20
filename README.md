@@ -179,8 +179,8 @@ Pythons).
     - A decimal, in both of its parts (`-12,3 asteeseen`: *miinus kahteentoista pilkku kolmeen asteeseen*).
     - A measure before a noun, as its attribute (`5 A sulake`: *viiden ampeerin sulake*).
     - A clock time after *kello on* (`Kello on 9.30`: *yhdeksän kolmekymmentä*).
-    - An arXiv identifier, the year as a year is said (*viisitoista*, *kaksikymmentä*, *kaksi kuusi*) and the month
-      as a number (`2612.19433`: *kaksi kuusi kaksitoista piste yksi yhdeksän neljä kolme kolme*).
+    - An arXiv identifier, its year and month each as a year is said (`2612.19433`: *kaksi kuusi kaksitoista piste
+      yksi yhdeksän neljä kolme kolme*; `1503.…`: *viisitoista nolla kolme piste…*).
   - **Stressed as a native speaker stresses it**, where espeak gives every word a primary stress:
     - A hyphenated word as a compound (*ˈee-ˌuu*).
     - A unit after a number at a secondary stress (*kaksitoista kˌilometrin matka*).

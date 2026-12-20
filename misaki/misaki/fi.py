@@ -68,9 +68,9 @@ In training, a speech recognizer's hearing picked among the readings a number al
     pilkku kolmeen asteeseen*); its leading zeros stay nominative, each a *nolla* (`3,008 asteeseen`: *kolmeen pilkku
     nolla nolla kahdeksaan asteeseen*).
   - A half too: `1,5` is *yksi pilkku viisi*, not *puolitoista*, the formal reading, as for every number.
-  - An arXiv identifier as it is said: the year as a year is said (from 10 to 20 and a round decade as a number, any
-    other digit by digit), and the month as a number (`2612.19433`: *kaksi kuusi kaksitoista piste yksi yhdeksän neljä kolme kolme*; `2012.…`: *kaksikymmentä
-    kaksitoista piste…*).
+  - An arXiv identifier as it is said: its year and month each as a year is said, from 10 to 20 and a round decade
+    as a number, any other digit by digit (`2612.19433`: *kaksi kuusi kaksitoista piste yksi yhdeksän neljä kolme
+    kolme*; `1503.…`: *viisitoista nolla kolme piste…*).
   - A sign is a word before the number (`-5 °C`: *miinus viisi astetta*; `+3`: *plus kolme*), the minus written
     as a hyphen or as U+2212.
   - A number, a period and a lowercase word is an ordinal (`5. kerroksessa`: *viidennessä*).
@@ -561,20 +561,23 @@ _ARXIV_RE = re.compile(r"(?<![\w.:])(arXiv:)?(\d{2})(0[1-9]|1[0-2])\.(\d{4,5})(?
 
 
 def _read_arxiv_ids(text):
-    """An arXiv identifier as it is said: the year as a year is said, from 10 to 20 and a round decade as a number,
-    any other digit by digit; the month as a number, below ten digit by digit; *piste*; the rest digit by digit
+    """An arXiv identifier as it is said: the year and the month as a year is said, from 10 to 20 and a round decade
+    as a number, any other digit by digit; *piste*; the rest digit by digit
     (`2612.19433`: *kaksi kuusi kaksitoista piste yksi yhdeksän neljä kolme kolme*; `2012`: *kaksikymmentä
     kaksitoista*; `1503`: *viisitoista nolla kolme*; `0905`: *nolla yhdeksän nolla viisi*); a version as written
     (`v2`: *vee kaksi*)."""
     def digits(s):
         return " ".join(DIGIT_WORDS[int(d)] for d in s)
 
+    def two_digits(s):
+        # As a year is said ("vuonna -15": *viisitoista*; "-20": *kaksikymmentä*; "-26": *kaksi kuusi*; "-07": *nolla
+        # seitsemän*): from 10 to 20 and a round decade as a number, any other digit by digit.
+        n = int(s)
+        return _cardinal(n) if 10 <= n <= 20 or (n % 10 == 0 and n) else digits(s)
+
     def read(m):
         prefix, year, month, number, maybe_version = m.groups()
-        month_words = _cardinal(month) if month >= "10" else digits(month)
-        # As a year is said ("vuonna -15": *viisitoista*; "-20": *kaksikymmentä*; "-26": *kaksi kuusi*)
-        year_words = _cardinal(year) if 10 <= int(year) <= 20 or (year[1] == "0" and year != "00") else digits(year)
-        words = f"{year_words} {month_words} piste {digits(number)}"
+        words = f"{two_digits(year)} {two_digits(month)} piste {digits(number)}"
         if maybe_version:
             words += f" vee {_cardinal(maybe_version)}"
         return (prefix or "") + words
