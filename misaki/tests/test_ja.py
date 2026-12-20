@@ -53,3 +53,8 @@ def test_unidic_is_downloaded_once_when_missing(tmp_path, monkeypatch):
     (tmp_path / "mecabrc").write_text("")  # the control: a dictionary in place is not fetched again
     cutlet._ensure_unidic()
     assert calls == ["download"]
+
+
+def test_particle_before_a_number_stays_wa(g2p):
+    phonemes = g2p("送料は3.5%です。")[0]
+    assert "βa" in phonemes and "hasa" not in phonemes, phonemes

@@ -296,11 +296,16 @@ def read_numbers_ja(text):
         # written; in hiragana cutlet would read a へ in it as the particle.
         return jaconv.kata2hira(kana) if _JA_KANJI_OR_DIGIT_RE.search(w["string"]) else kana
 
+    def apart(m, reading):
+        # A space before the reading, unless one is there: cutlet joins a particle to hiragana right after it, and
+        # reads は in "送料はさん" as ha, part of a word, where it is wa.
+        return reading if m.start() == 0 or m.string[m.start() - 1].isspace() else " " + reading
+
     def read(m):
-        return " ".join(word(w) for w in pyopenjtalk.run_frontend(m.group(0).replace(" ", "")))
+        return apart(m, " ".join(word(w) for w in pyopenjtalk.run_frontend(m.group(0).replace(" ", ""))))
 
     def phone(m):
-        return " ".join(_JA_DIGIT_WORDS[int(d)] for d in m.group(0) if d.isdigit())
+        return apart(m, " ".join(_JA_DIGIT_WORDS[int(d)] for d in m.group(0) if d.isdigit()))
 
     text = _JA_PHONE_NUMBER_RE.sub(phone, text)
     return _JA_NUMBER_SPAN_RE.sub(read, text)
