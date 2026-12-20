@@ -111,6 +111,8 @@ class TestEnglishUnits:
         ("1999 m", "one thousand nine hundred ninety-nine meters"),  # a measure, not a year
         ("5 µF", "5 microfarads"), ("2 mH", "2 millihenries"), ("20 dB", "20 decibels"), ("5 GiB", "5 gibibytes"),
         ("5 s⁰", "5 seconds to the zeroth"),
+        ("5 ft", "5 feet"), ("1 lb", "1 pound"), ("60 mph", "60 miles per hour"), ("70 °F", "70 degrees Fahrenheit"),
+        ("45° 30′ 15″", "45 degrees 30 arcminutes 15 arcseconds"),
     ])
     def test_units(self, text, expected):
         from misaki.en import read_units

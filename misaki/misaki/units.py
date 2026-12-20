@@ -9,9 +9,9 @@ denominator may be in parentheses: `km`, `mm²`, `kg m/s²`, `J/(mol K)`, `s⁻�
 import re
 from dataclasses import dataclass
 
-__all__ = ["BASES", "PREFIXES", "BINARY_PREFIXES", "BINARY", "UNPREFIXED", "LENGTHS", "PREFIXED_ONLY",
+__all__ = ["BASES", "ALIASES", "PREFIXES", "BINARY_PREFIXES", "BINARY", "UNPREFIXED", "LENGTHS", "PREFIXED_ONLY",
            "Factor", "Unit",
-           "EXPRESSION", "EXPRESSION_END", "parse"]
+           "EXPRESSION", "EXPRESSION_END", "expand_aliases", "parse"]
 
 # The bases, symbol -> name. The names are identifiers for the languages' vocabularies, not words to read.
 BASES = {
@@ -23,7 +23,19 @@ BASES = {
     # outside the SI, in use with it
     "l": "liter", "Wh": "watt-hour", "eV": "electronvolt", "B": "byte", "bit": "bit", "cal": "calorie", "bar": "bar",
     "h": "hour", "min": "minute", "ha": "hectare", "dB": "decibel",
+    # angles
+    "\u00b0": "degree", "\u2032": "arcminute", "\u2033": "arcsecond",  # °, ′ (prime), ″ (double prime)
+    # temperatures
+    "\u00b0C": "degree-celsius", "\u00b0F": "degree-fahrenheit",
+    # imperial and US customary
+    "ft": "foot", "yd": "yard", "mi": "mile", "oz": "ounce", "lb": "pound", "lbs": "pound", "gal": "gallon",
 }
+# TODO: the are (a, 100 m²) is left out: its symbol is also annum, and the English article ("5 a day"), and with a
+# prefix it would spell da (deca) and ma (maanantai). Hectare (ha) is read.
+# Not read either, being words after a number: in (inch: "5 in the box"), pt (pint, or a typographic point), st (stone,
+# street, saint). The prime and double prime are read as arcminute and arcsecond, not as foot and inch.
+# Symbols written for a whole expression: miles and kilometers per hour.
+ALIASES = {"mph": "mi/h", "kph": "km/h"}
 # The SI prefixes, symbol -> name, quecto to quetta. \u00b5 is the micro sign and \u03bc the Greek mu; both are written.
 PREFIXES = {"Q": "quetta", "R": "ronna", "Y": "yotta", "Z": "zetta", "E": "exa", "P": "peta", "T": "tera",
             "G": "giga", "M": "mega", "k": "kilo", "h": "hecto", "da": "deca", "d": "deci", "c": "centi",
@@ -34,8 +46,10 @@ BINARY_PREFIXES = {"Ki": "kibi", "Mi": "mebi", "Gi": "gibi", "Ti": "tebi", "Pi":
                    "Yi": "yobi", "Ri": "robi", "Qi": "quebi"}
 BINARY = {"B", "bit"}
 # Bases that take no prefix: the hour and the minute, which are divided by ("km/h"); the hectare, itself a hecto-are;
-# and the decibel, itself a deci-bel, whose symbol would otherwise be read as a decibyte.
-UNPREFIXED = {"h", "min", "ha", "dB"}
+# the decibel, itself a deci-bel, whose symbol would otherwise be read as a decibyte; angles, temperatures, and the
+# imperial units.
+UNPREFIXED = {"h", "min", "ha", "dB", "\u00b0", "\u2032", "\u2033", "\u00b0C", "\u00b0F",
+              "ft", "yd", "mi", "oz", "lb", "lbs", "gal"}
 # The bases, by name, whose square and cube have names of their own in the languages (square meter, neliömetri).
 LENGTHS = {"meter"}
 # Bases not read alone, without a prefix, being too ambiguous: a single capital from A to P is as likely a staircase
@@ -78,7 +92,7 @@ def _atoms():
 
 
 _ATOMS = _atoms()
-_ATOM_SYMBOLS = "|".join(re.escape(a) for a in sorted(_ATOMS, key=len, reverse=True))
+_ATOM_SYMBOLS = "|".join(re.escape(a) for a in sorted([*_ATOMS, *ALIASES], key=len, reverse=True))
 # superscript minus, zero, one, two, three, four to nine
 _SUPERSCRIPTS = {"\u207b": "-", "\u2070": "0", "\u00b9": "1", "\u00b2": "2", "\u00b3": "3", "\u2074": "4",
                  "\u2075": "5", "\u2076": "6", "\u2077": "7", "\u2078": "8", "\u2079": "9"}
@@ -103,12 +117,24 @@ def _exponent(written):
     return int("".join(_SUPERSCRIPTS.get(c, c) for c in written.lstrip("^")))
 
 
+_ALIAS_RE = re.compile(rf"(?<=\d)( ?)({'|'.join(ALIASES)})(?![\w/])")
+
+
+def expand_aliases(text):
+    """Write a symbol that stands for a whole unit expression as that expression, after a number: "60 mph" becomes
+    "60 mi/h", so that a language reads it as it reads the expression."""
+    return _ALIAS_RE.sub(lambda m: m.group(1) + ALIASES[m.group(2)], text)
+
+
 def parse(expression):
     """The `Unit` an expression matched by `EXPRESSION` stands for, or None when it should not be read as one.
 
     None for a bare base in `PREFIXED_ONLY` standing alone, and for unit symbols joined by spaces alone with no
     exponent ("5 m s"), which may be a unit and a word that only looks like one.
     """
+    expression = ALIASES.get(expression, expression)
+    if any(alias in re.split(rf"{_TIMES}|[/()]", expression) for alias in ALIASES):
+        return None  # an alias inside a composite unit ("mph/s"): not one of the symbols it stands for
     has_operator = any(c in expression for c in "/\u00b7*\u22c5")
     written_numerator, _, written_denominator = expression.partition("/")
     numerator, denominator, any_exponent = [], [], False

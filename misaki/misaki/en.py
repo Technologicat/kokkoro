@@ -89,6 +89,11 @@ UNIT_WORDS = {
     "electronvolt": ("electronvolt", "electronvolts"), "byte": ("byte", "bytes"), "bit": ("bit", "bits"),
     "calorie": ("calorie", "calories"), "bar": ("bar", "bars"), "hour": ("hour", "hours"),
     "minute": ("minute", "minutes"), "hectare": ("hectare", "hectares"), "decibel": ("decibel", "decibels"),
+    "degree": ("degree", "degrees"), "arcminute": ("arcminute", "arcminutes"), "arcsecond": ("arcsecond", "arcseconds"),
+    "degree-celsius": ("degree Celsius", "degrees Celsius"),
+    "degree-fahrenheit": ("degree Fahrenheit", "degrees Fahrenheit"),
+    "foot": ("foot", "feet"), "yard": ("yard", "yards"), "mile": ("mile", "miles"), "ounce": ("ounce", "ounces"),
+    "pound": ("pound", "pounds"), "gallon": ("gallon", "gallons"),
 }
 # A length's square and cube, before the word (square meters); any other power after it (seconds squared).
 LENGTH_POWER_WORDS = {2: "square", 3: "cubic"}
@@ -132,7 +137,7 @@ def read_units(text):
         if re.fullmatch(r"\d{4}", number):
             number = num2words(int(number)).replace(",", "").replace(" and ", " ")
         return f"{number} {' '.join(words)}"
-    return UNIT_MEASURE_RE.sub(read, text)
+    return UNIT_MEASURE_RE.sub(read, units.expand_aliases(text))
 
 def make_subtokenize_once():
     import regex

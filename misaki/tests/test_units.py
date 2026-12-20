@@ -39,6 +39,9 @@ def parsed(text):
     ("5 ha", Unit((Factor("", "hectare"),))),
     ("5 s⁰", Unit((Factor("", "second", 0),))),          # a superscript zero
     ("5 m^10", Unit((Factor("", "meter", 10),))),        # an exponent of more than one digit
+    ("5 ft", Unit((Factor("", "foot"),))),
+    ("60 mph", Unit((Factor("", "mile"),), (Factor("", "hour"),))),  # a symbol for a whole expression
+    ("15″", Unit((Factor("", "arcsecond"),))),           # the double prime: arcseconds, not inches
 ])
 def test_parse(text, expected):
     assert parsed(text) == expected
@@ -78,3 +81,9 @@ def test_binary_prefixes_only_on_bytes_and_bits():
 def test_a_capital_reads_with_a_prefix():
     assert parsed("5 mA") == Unit((Factor("milli", "ampere"),))
     assert parsed("230 V") == Unit((Factor("", "volt"),))  # outside A to P, read alone
+
+
+def test_expand_aliases():
+    from misaki.units import expand_aliases
+    assert expand_aliases("at 60 mph and 100 kph") == "at 60 mi/h and 100 km/h"
+    assert expand_aliases("the kph unit") == "the kph unit"  # only after a number

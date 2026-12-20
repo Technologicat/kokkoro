@@ -158,6 +158,7 @@ UNITS = {
     "¥": ("jeni", "jeniä", "jenin", "jeniin", "jeninä", ""),
     "snt": ("sentti", "senttiä", "sentin", "senttiin", "senttinä", ""),
     "km/h": ("kilometri", "kilometriä", "kilometrin", "kilometriin", "kilometrinä", " tunnissa"),
+    "mi/h": ("maili", "mailia", "mailin", "mailiin", "mailina", " tunnissa"),
     "m/s": ("metri", "metriä", "metrin", "metriin", "metrinä", " sekunnissa"),
     "m/s²": ("metri", "metriä", "metrin", "metriin", "metrinä", " sekunnissa toiseen"),
     "m/s2": ("metri", "metriä", "metrin", "metriin", "metrinä", " sekunnissa toiseen"),
@@ -188,18 +189,18 @@ BASE_FORMS = {
     "pascal": ("pascal", "pascalia", "pascalin", "pascaliin", "pascalina"),
     "joule": ("joule", "joulea", "joulen", "jouleen", "joulena"),
     "watt": ("watti", "wattia", "watin", "wattiin", "wattina"),
-    "coulomb": ("coulombi", "coulombia", "coulombin", "coulombiin", "coulombina"),
+    "coulomb": ("kulombi", "kulombia", "kulombin", "kulombiin", "kulombina"),
     "volt": ("voltti", "volttia", "voltin", "volttiin", "volttina"),
     "farad": ("faradi", "faradia", "faradin", "faradiin", "faradina"),
     "ohm": ("ohmi", "ohmia", "ohmin", "ohmiin", "ohmina"),
     "siemens": ("siemens", "siemensiä", "siemensin", "siemensiin", "siemensinä"),
     "weber": ("weber", "weberiä", "weberin", "weberiin", "weberinä"),
     "tesla": ("tesla", "teslaa", "teslan", "teslaan", "teslana"),
-    "henry": ("henry", "henryä", "henryn", "henryyn", "henrynä"),
+    "henry": ("henri", "henriä", "henrin", "henriin", "henrinä"),
     "lumen": ("lumen", "lumenia", "lumenin", "lumeniin", "lumenina"),
     "lux": ("luksi", "luksia", "luksin", "luksiin", "luksina"),
     "becquerel": ("becquerel", "becquereliä", "becquerelin", "becquereliin", "becquerelinä"),
-    "gray": ("gray", "graytä", "grayn", "grayhin", "graynä"),
+    "gray": ("grei", "greitä", "grein", "greihin", "greinä"),
     "sievert": ("sievert", "sievertiä", "sievertin", "sievertiin", "sievertinä"),
     "liter": ("litra", "litraa", "litran", "litraan", "litrana"),
     "watt-hour": ("wattitunti", "wattituntia", "wattitunnin", "wattituntiin", "wattituntina"),
@@ -213,6 +214,18 @@ BASE_FORMS = {
     "minute": ("minuutti", "minuuttia", "minuutin", "minuuttiin", "minuuttina"),
     "hectare": ("hehtaari", "hehtaaria", "hehtaarin", "hehtaariin", "hehtaarina"),
     "decibel": ("desibeli", "desibeliä", "desibelin", "desibeliin", "desibelinä"),
+    "degree": ("aste", "astetta", "asteen", "asteeseen", "asteena"),
+    "arcminute": ("kaariminuutti", "kaariminuuttia", "kaariminuutin", "kaariminuuttiin", "kaariminuuttina"),
+    "arcsecond": ("kaarisekunti", "kaarisekuntia", "kaarisekunnin", "kaarisekuntiin", "kaarisekuntina"),
+    "degree-celsius": ("aste", "astetta", "asteen", "asteeseen", "asteena"),
+    "degree-fahrenheit": ("fahrenheitaste", "fahrenheitastetta", "fahrenheitasteen", "fahrenheitasteeseen",
+                          "fahrenheitasteena"),
+    "foot": ("jalka", "jalkaa", "jalan", "jalkaan", "jalkana"),
+    "yard": ("jaardi", "jaardia", "jaardin", "jaardiin", "jaardina"),
+    "mile": ("maili", "mailia", "mailin", "mailiin", "mailina"),
+    "ounce": ("unssi", "unssia", "unssin", "unssiin", "unssina"),
+    "pound": ("pauna", "paunaa", "paunan", "paunaan", "paunana"),
+    "gallon": ("gallona", "gallonaa", "gallonan", "gallonaan", "gallonana"),
 }
 PREFIX_WORDS = {"quetta": "kvetta", "ronna": "ronna", "yotta": "jotta", "zetta": "tsetta", "exa": "eksa",
                 "peta": "peta", "tera": "tera", "giga": "giga", "mega": "mega", "kilo": "kilo", "hecto": "hehto",
@@ -746,6 +759,7 @@ def normalize_text_fi(text):
     text = read_ranges(text, "viiva")
     text = _read_times(text)  # the times a range had joined
     text = _read_around_numbers(text)
+    text = units.expand_aliases(text)  # "kph" as "km/h", which the table reads
     text = _read_measures(text)
     text = _read_units(text)
     text = _read_company_forms(text)

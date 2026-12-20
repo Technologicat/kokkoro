@@ -127,6 +127,9 @@ class TestUnits:
         ("5 pm", "viisi pikometriä"),
         ("500 lx", "viisisataa luksia"), ("5 µF", "viisi mikrofaradia"), ("20 dB", "kaksikymmentä desibeliä"),
         ("5 ha", "viisi hehtaaria"), ("3 GeV", "kolme gigaelektronivolttia"), ("5 s⁰", "viisi sekuntia nollanteen"),
+        ("5 ft", "viisi jalkaa"), ("60 mph", "kuusikymmentä mailia tunnissa"), ("100 kph", "sata kilometriä tunnissa"),
+        ("45° 30′ 15″", "neljäkymmentäviisi astetta kolmekymmentä kaariminuuttia viisitoista kaarisekuntia"),
+        ("5 Gy", "viisi greitä"), ("2 mH", "kaksi millihenriä"),
     ])
     def test_si_unit(self, text, expected):
         check(f"Se on {text} nyt.", f"Se on {expected} nyt.")
@@ -166,6 +169,9 @@ class TestUnits:
     def test_laughter_after_a_number_is_not_hectares(self):
         check("Sain 5 ha ha ha!", "Sain viisi ha ha ha!")
         check("Pelto on 5 ha, ha ha!", "Pelto on viisi hehtaaria, ha ha!")
+
+    def test_an_alias_takes_its_case_too(self):
+        check("Se on 5 kph päässä.", "Se on viiden kilometrin tunnissa päässä.")
 
     def test_unit_ending_a_sentence(self):
         check("Arvo oli 5 milj. Se riitti.", "Arvo oli viisi miljoonaa. Se riitti.")
