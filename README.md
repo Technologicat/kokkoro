@@ -17,6 +17,7 @@ Hugging Face *(to come)*.
 - [Languages and voices](#languages-and-voices)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Reporting a misreading](#reporting-a-misreading)
 - [What is in the repository](#what-is-in-the-repository)
 - [Training your own](#training-your-own)
 - [What differs from upstream](#what-differs-from-upstream)
@@ -83,6 +84,19 @@ kokoro --download fi de en-us
 ```
 
 or from Python, `kokoro.catalogue.download(["fi", "de", "en-us"])`.
+
+## Reporting a misreading
+
+Kokkoro writes out numbers, units, dates, times, abbreviations and the like before it speaks them, by hand-written
+rules, and a rule meets only the cases someone thought of. If it reads something wrong, please
+[open an issue](https://github.com/Technologicat/kokkoro/issues), with:
+
+- **the text as written**;
+- **what Kokkoro said**: a recording, or the phonemes, from `pipeline.g2p(text)[0]`;
+- **what a native speaker says**.
+
+A missing or wrongly read abbreviation can also go straight into the tables in `misaki/misaki/data/`
+(`fi_abbreviations.tsv`, `fi_expansions.tsv`), as a pull request.
 
 ## What is in the repository
 

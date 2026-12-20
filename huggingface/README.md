@@ -49,6 +49,7 @@ for result in pipeline("Hyvää huomenta! Kello on 9.30.", voice="af_heart"):
 ```
 
 Kokkoro reads Finnish numbers, dates, times, units and common abbreviations aloud, in the case the sentence needs.
+If it reads something wrong, please [report it](https://github.com/Technologicat/kokkoro#reporting-a-misreading).
 The models and voices download when first used; to fetch everything some languages need in one go, say at install
 time:
 
