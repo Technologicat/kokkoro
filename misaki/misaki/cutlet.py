@@ -287,7 +287,9 @@ class Cutlet:
         words = [Word(
             w.surface,
             jaconv.kata2hira(w.feature.pron or w.feature.kana or w.surface),
-            6 if w.char_type == 7 or not w.is_unk else w.char_type
+            # A known word reads as kana (6), except punctuation (3), which the symbol table maps (、 to ","): as
+            # kana it was dropped, and with it every 、。？！ in the text.
+            6 if w.char_type == 7 or (not w.is_unk and w.char_type != 3) else w.char_type
         ) for w in self.tagger(text)]
         tokens = self._romaji_tokens(words)
         out = ''.join([str(tok) for tok in tokens])
