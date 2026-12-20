@@ -109,6 +109,8 @@ class TestEnglishUnits:
         ("30 N·m", "30 newton meters"), ("75 J/(mol K)", "75 joules per mole kelvin"),
         ("50 s⁻¹", "50 per second"), ("1013 hPa", "one thousand thirteen hectopascals"),
         ("1999 m", "one thousand nine hundred ninety-nine meters"),  # a measure, not a year
+        ("5 µF", "5 microfarads"), ("2 mH", "2 millihenries"), ("20 dB", "20 decibels"), ("5 GiB", "5 gibibytes"),
+        ("5 s⁰", "5 seconds to the zeroth"),
     ])
     def test_units(self, text, expected):
         from misaki.en import read_units
@@ -117,6 +119,8 @@ class TestEnglishUnits:
     @pytest.mark.parametrize("text", [
         "It costs $5m.",       # millions, after a currency sign
         "See you at 5 pm.",    # a time of day
+        "Up at 5 am.",
+        "Add 5 as well.",      # the word, not attoseconds
         "Apartment 5 A.",      # a staircase or a letter, not amperes
     ])
     def test_not_units(self, text):

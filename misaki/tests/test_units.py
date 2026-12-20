@@ -30,14 +30,25 @@ def parsed(text):
     ("5 m^-2", Unit((), (Factor("", "meter", 2),))),
     ("30 N·m", Unit((Factor("", "newton"), Factor("", "meter")))),
     ("100 km/h", Unit((Factor("kilo", "meter"),), (Factor("", "hour"),))),
+    ("3 Qm", Unit((Factor("quetta", "meter"),))),        # the full range of prefixes
+    ("2 qg", Unit((Factor("quecto", "gram"),))),
+    ("5 dam", Unit((Factor("deca", "meter"),))),         # centi, deci, deca and hecto on any base
+    ("3 hs", Unit((Factor("hecto", "second"),))),
+    ("5 GiB", Unit((Factor("gibi", "byte"),))),          # the binary prefixes, on bytes and bits
+    ("20 dB", Unit((Factor("", "decibel"),))),           # decibel, not decibyte
+    ("5 ha", Unit((Factor("", "hectare"),))),
+    ("5 s⁰", Unit((Factor("", "second", 0),))),          # a superscript zero
+    ("5 m^10", Unit((Factor("", "meter", 10),))),        # an exponent of more than one digit
 ])
 def test_parse(text, expected):
     assert parsed(text) == expected
 
 
 @pytest.mark.parametrize("text", [
-    "Kotikatu 5 A 12",  # a bare A, B or K alone: a staircase, or thousands
+    "Kotikatu 5 A 12",  # a capital from A to P alone: a staircase, or thousands for K
     "Kotikatu 5 B",
+    "Kotikatu 5 C 12",
+    "Kotikatu 5 N",
     "Tulos 5 K",
     "Arvot 5 m s ja",   # units joined by a space alone, with no operator or exponent, may be words
 ])
@@ -58,3 +69,12 @@ def test_single():
 def test_no_prefix_on_hour_and_minute():
     assert parsed("5 kh") is False
     assert parsed("5 kmin") is False
+
+
+def test_binary_prefixes_only_on_bytes_and_bits():
+    assert parsed("5 Kim") is False
+
+
+def test_a_capital_reads_with_a_prefix():
+    assert parsed("5 mA") == Unit((Factor("milli", "ampere"),))
+    assert parsed("230 V") == Unit((Factor("", "volt"),))  # outside A to P, read alone

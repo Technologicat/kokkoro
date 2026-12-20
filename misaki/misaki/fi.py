@@ -178,25 +178,49 @@ UNITS = {
 BASE_FORMS = {
     "meter": ("metri", "metriä", "metrin", "metriin", "metrinä"),
     "gram": ("gramma", "grammaa", "gramman", "grammaan", "grammana"),
-    "liter": ("litra", "litraa", "litran", "litraan", "litrana"),
     "second": ("sekunti", "sekuntia", "sekunnin", "sekuntiin", "sekuntina"),
-    "watt": ("watti", "wattia", "watin", "wattiin", "wattina"),
-    "watt-hour": ("wattitunti", "wattituntia", "wattitunnin", "wattituntiin", "wattituntina"),
-    "hertz": ("hertsi", "hertsiä", "hertsin", "hertsiin", "hertsinä"),
-    "byte": ("tavu", "tavua", "tavun", "tavuun", "tavuna"),
-    "volt": ("voltti", "volttia", "voltin", "volttiin", "volttina"),
     "ampere": ("ampeeri", "ampeeria", "ampeerin", "ampeeriin", "ampeerina"),
-    "joule": ("joule", "joulea", "joulen", "jouleen", "joulena"),
-    "newton": ("newton", "newtonia", "newtonin", "newtoniin", "newtonina"),
-    "pascal": ("pascal", "pascalia", "pascalin", "pascaliin", "pascalina"),
     "kelvin": ("kelvin", "kelviniä", "kelvinin", "kelviniin", "kelvininä"),
     "mole": ("mooli", "moolia", "moolin", "mooliin", "moolina"),
+    "candela": ("kandela", "kandelaa", "kandelan", "kandelaan", "kandelana"),
+    "hertz": ("hertsi", "hertsiä", "hertsin", "hertsiin", "hertsinä"),
+    "newton": ("newton", "newtonia", "newtonin", "newtoniin", "newtonina"),
+    "pascal": ("pascal", "pascalia", "pascalin", "pascaliin", "pascalina"),
+    "joule": ("joule", "joulea", "joulen", "jouleen", "joulena"),
+    "watt": ("watti", "wattia", "watin", "wattiin", "wattina"),
+    "coulomb": ("coulombi", "coulombia", "coulombin", "coulombiin", "coulombina"),
+    "volt": ("voltti", "volttia", "voltin", "volttiin", "volttina"),
+    "farad": ("faradi", "faradia", "faradin", "faradiin", "faradina"),
     "ohm": ("ohmi", "ohmia", "ohmin", "ohmiin", "ohmina"),
+    "siemens": ("siemens", "siemensiä", "siemensin", "siemensiin", "siemensinä"),
+    "weber": ("weber", "weberiä", "weberin", "weberiin", "weberinä"),
+    "tesla": ("tesla", "teslaa", "teslan", "teslaan", "teslana"),
+    "henry": ("henry", "henryä", "henryn", "henryyn", "henrynä"),
+    "lumen": ("lumen", "lumenia", "lumenin", "lumeniin", "lumenina"),
+    "lux": ("luksi", "luksia", "luksin", "luksiin", "luksina"),
+    "becquerel": ("becquerel", "becquereliä", "becquerelin", "becquereliin", "becquerelinä"),
+    "gray": ("gray", "graytä", "grayn", "grayhin", "graynä"),
+    "sievert": ("sievert", "sievertiä", "sievertin", "sievertiin", "sievertinä"),
+    "liter": ("litra", "litraa", "litran", "litraan", "litrana"),
+    "watt-hour": ("wattitunti", "wattituntia", "wattitunnin", "wattituntiin", "wattituntina"),
+    "electronvolt": ("elektronivoltti", "elektronivolttia", "elektronivoltin", "elektronivolttiin",
+                     "elektronivolttina"),
+    "byte": ("tavu", "tavua", "tavun", "tavuun", "tavuna"),
+    "bit": ("bitti", "bittiä", "bitin", "bittiin", "bittinä"),
+    "calorie": ("kalori", "kaloria", "kalorin", "kaloriin", "kalorina"),
+    "bar": ("baari", "baaria", "baarin", "baariin", "baarina"),
     "hour": ("tunti", "tuntia", "tunnin", "tuntiin", "tuntina"),
     "minute": ("minuutti", "minuuttia", "minuutin", "minuuttiin", "minuuttina"),
+    "hectare": ("hehtaari", "hehtaaria", "hehtaarin", "hehtaariin", "hehtaarina"),
+    "decibel": ("desibeli", "desibeliä", "desibelin", "desibeliin", "desibelinä"),
 }
-PREFIX_WORDS = {"kilo": "kilo", "mega": "mega", "giga": "giga", "tera": "tera", "milli": "milli", "micro": "mikro",
-                "nano": "nano", "pico": "piko", "centi": "sentti", "deci": "desi", "hecto": "hehto"}
+PREFIX_WORDS = {"quetta": "kvetta", "ronna": "ronna", "yotta": "jotta", "zetta": "tsetta", "exa": "eksa",
+                "peta": "peta", "tera": "tera", "giga": "giga", "mega": "mega", "kilo": "kilo", "hecto": "hehto",
+                "deca": "deka", "deci": "desi", "centi": "sentti", "milli": "milli", "micro": "mikro", "nano": "nano",
+                "pico": "piko", "femto": "femto", "atto": "atto", "zepto": "tsepto", "yocto": "jokto",
+                "ronto": "ronto", "quecto": "kvekto",
+                "kibi": "kibi", "mebi": "mebi", "gibi": "gibi", "tebi": "tebi", "pebi": "pebi", "exbi": "eksbi",
+                "zebi": "tsebi", "yobi": "jobi", "robi": "robi", "quebi": "kvebi"}
 # A length's square and cube, as the first part of its compound (*neliömetri*).
 POWER_WORDS = {2: "neliö", 3: "kuutio"}
 
@@ -412,44 +436,42 @@ def _read_measures(text):
         if maybe_unit is None:
             return m.group(0)
 
-        def factor(f, below):
+        def factor(f):
             forms = tuple(PREFIX_WORDS.get(f.prefix, "") + word for word in BASE_FORMS[f.base])
             if f.base in units.LENGTHS and f.exponent in POWER_WORDS:
-                return tuple(POWER_WORDS[f.exponent] + word for word in forms), 1, below
-            return forms, f.exponent, below
+                return tuple(POWER_WORDS[f.exponent] + word for word in forms), 1
+            return forms, f.exponent
 
-        factors = [factor(f, False) for f in maybe_unit.above] + [factor(f, True) for f in maybe_unit.below]
-
-        def compound(fs, case):
+        def compound(factors, case):
             # An exponent ends a compound, and is read after it: `A² s` is *ampeeri toiseen sekuntia*. The last
             # compound takes the case, the others stay in the nominative, as the last part of a single compound does.
             segments, current = [], []
-            for f in fs:
+            for f in factors:
                 current.append(f)
-                if f[1] > 1:
+                if f[1] != 1:
                     segments.append(current)
                     current = []
             if current:
                 segments.append(current)
             words = []
             for k, segment in enumerate(segments):
-                last_forms, exponent, _ = segment[-1]
-                word = "".join(f[0] for f, _, _ in segment[:-1])
+                last_forms, exponent = segment[-1]
+                word = "".join(forms[0] for forms, _ in segment[:-1])
                 words.append(word + _unit_form(last_forms + ("",), case if k == len(segments) - 1 else "nominative"))
-                if exponent > 1:
+                if exponent != 1:
                     words.append(num2words(exponent, lang="fi", to="ordinal", case="illative"))
             return " ".join(words)
 
-        above = [f for f in factors if not f[2]]
-        below = [f for f in factors if f[2]]
-        case = _measure_case(m, ending, whole, decimals) if above else "nominative"
-        if above and _unit_form(above[-1][0] + ("",), case) is None:
+        numerator = [factor(f) for f in maybe_unit.numerator]
+        denominator = [factor(f) for f in maybe_unit.denominator]
+        case = _measure_case(m, ending, whole, decimals) if numerator else "nominative"
+        if numerator and _unit_form(numerator[-1][0] + ("",), case) is None:
             case = "partitive"
         parts = [_measure_number(maybe_range_start, whole, decimals, case)]
-        if above:
-            parts.append(compound(above, case))
-        if below:
-            parts.append("per " + compound(below, "nominative"))
+        if numerator:
+            parts.append(compound(numerator, case))
+        if denominator:
+            parts.append("per " + compound(denominator, "nominative"))
         return " ".join(parts)
     return _MEASURE_RE.sub(measure, text)
 

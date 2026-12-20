@@ -125,6 +125,8 @@ class TestUnits:
         ("5 kN", "viisi kilonewtonia"), ("2 TB", "kaksi teratavua"), ("4 GHz", "neljä gigahertsiä"),
         ("2 cl", "kaksi senttilitraa"), ("1 mA", "yksi milliampeeri"),
         ("5 pm", "viisi pikometriä"),
+        ("500 lx", "viisisataa luksia"), ("5 µF", "viisi mikrofaradia"), ("20 dB", "kaksikymmentä desibeliä"),
+        ("5 ha", "viisi hehtaaria"), ("3 GeV", "kolme gigaelektronivolttia"), ("5 s⁰", "viisi sekuntia nollanteen"),
     ])
     def test_si_unit(self, text, expected):
         check(f"Se on {text} nyt.", f"Se on {expected} nyt.")
@@ -154,11 +156,16 @@ class TestUnits:
 
     @pytest.mark.parametrize("text, expected", [
         ("Kotikatu 5 A 12", "Kotikatu viisi A kaksitoista"),  # a staircase, not amperes
+        ("Kotikatu 5 C 12", "Kotikatu viisi C kaksitoista"),  # a staircase, not coulombs
         ("Kotikatu 5 B 12", "Kotikatu viisi B kaksitoista"),  # a staircase, not bytes
         ("Tulos oli 5 K", "Tulos oli viisi K"),                 # perhaps thousands, perhaps kelvins
     ])
     def test_not_a_unit(self, text, expected):
         check(text, expected)
+
+    def test_laughter_after_a_number_is_not_hectares(self):
+        check("Sain 5 ha ha ha!", "Sain viisi ha ha ha!")
+        check("Pelto on 5 ha, ha ha!", "Pelto on viisi hehtaaria, ha ha!")
 
     def test_unit_ending_a_sentence(self):
         check("Arvo oli 5 milj. Se riitti.", "Arvo oli viisi miljoonaa. Se riitti.")
