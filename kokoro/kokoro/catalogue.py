@@ -8,7 +8,7 @@ pipeline's `repo_id`.
 
 __all__ = ["Entry", "KOKORO_REPO", "KOKKORO_REPO", "KOKORO_VOICES", "ALIASES", "DEFAULT_VOICES",
            "canonical", "lookup",
-           "files_for", "download"]
+           "voices_for", "files_for", "download"]
 
 from dataclasses import dataclass
 from typing import Iterable, List, Optional, Tuple
@@ -82,6 +82,25 @@ def lookup(lang_code: str, voice: str) -> Optional[Entry]:
     return None
 
 
+def _code(lang_code: str) -> str:
+    """`lang_code`, or the KPipeline language code it is an alias of, as KPipeline resolves one."""
+    from .pipeline import ALIASES as LANG_ALIASES, LANG_CODES  # here, as the pipeline imports this module
+    code = LANG_ALIASES.get(lang_code.lower(), lang_code)
+    if code not in LANG_CODES:
+        code = code.lower()
+    if code not in LANG_CODES:
+        raise ValueError(f"unknown language code {lang_code!r}")
+    return code
+
+
+def voices_for(lang_code: str) -> List[str]:
+    """The voices of the language `lang_code` (a KPipeline language code or an alias of one): the ones the catalogue
+    lists, for a language it covers; for Kokoro's other languages, the voices whose names begin with its code."""
+    code = _code(lang_code)
+    listed = [voice for voice in (*KOKORO_VOICES, *dict.fromkeys(ALIASES.values())) if lookup(code, voice) is not None]
+    return listed or [voice for voice in KOKORO_VOICES if voice.startswith(code)]
+
+
 def files_for(lang_code: str) -> List[Tuple[str, str]]:
     """Every file that speaking the language `lang_code` can need, as `(repository, filename)`: the config, and the
     models and voicepacks of all its voices.
@@ -90,21 +109,15 @@ def files_for(lang_code: str) -> List[Tuple[str, str]]:
     catalogue covers, its voices are the ones the catalogue lists; for Kokoro's other languages, Kokoro-82M's model and
     the voices whose names begin with the language's code.
     """
-    from .pipeline import ALIASES as LANG_ALIASES, LANG_CODES  # here, as the pipeline imports this module
     from .model import KModel
-    code = LANG_ALIASES.get(lang_code.lower(), lang_code)
-    if code not in LANG_CODES:
-        code = code.lower()
-    if code not in LANG_CODES:
-        raise ValueError(f"unknown language code {lang_code!r}")
-    voices = [voice for voice in (*KOKORO_VOICES, *ALIASES.values()) if lookup(code, voice) is not None]
-    if voices:
-        entries = [lookup(code, voice) for voice in voices]
+    code = _code(lang_code)
+    entries = [lookup(code, voice) for voice in voices_for(code)]
+    if all(entries):
         files = {(e.config_repo_id, e.config) for e in entries}
         files |= {(e.repo_id, e.model) for e in entries} | {(e.repo_id, e.voice) for e in entries}
     else:
         files = {(KOKORO_REPO, "config.json"), (KOKORO_REPO, KModel.MODEL_NAMES[KOKORO_REPO])}
-        files |= {(KOKORO_REPO, f"voices/{voice}.pt") for voice in KOKORO_VOICES if voice.startswith(code)}
+        files |= {(KOKORO_REPO, f"voices/{voice}.pt") for voice in voices_for(code)}
     return sorted(files)
 
 

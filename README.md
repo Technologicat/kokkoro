@@ -93,7 +93,7 @@ or from Python, `kokoro.catalogue.download(["fi", "de", "en-us"])`.
 | `StyleTTS2/` | the training code | [semidark/StyleTTS2](https://github.com/semidark/StyleTTS2), a fork of [yl4579/StyleTTS2](https://github.com/yl4579/StyleTTS2) |
 | `recipes/de_DE/` | the German recipe | [kikiri-tts](https://github.com/semidark/kikiri-tts) |
 | `recipes/fi_FI/` | the Finnish recipe *(to come)* | Kokkoro |
-| `tools/` | tools for fine-tuning: voicepack extraction, inference tests | kikiri-tts, Kokkoro |
+| `tools/` | tools for fine-tuning: voicepack extraction, inference tests, voice samples | kikiri-tts, Kokkoro |
 
 Each vendored part was brought in with its history (`git subtree`), and carries its own licence file.
 

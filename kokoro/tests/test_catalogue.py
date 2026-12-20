@@ -178,3 +178,9 @@ def test_cli_download(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["kokoro", "--download", "de"])
     main()
     assert "/cache/voices/martin.pt" in capsys.readouterr().out.split("\n")
+
+
+def test_voices_for_a_language():
+    assert catalogue.voices_for("fi") == list(catalogue.KOKORO_VOICES)
+    assert catalogue.voices_for("de") == ["df_victoria", "dm_martin"]  # under their own names, not kikiri's
+    assert catalogue.voices_for("ja") == ["jf_alpha", "jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo"]
