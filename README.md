@@ -51,11 +51,8 @@ Python 3.11 to 3.15. English, German and Finnish need nothing more. For Kokoro's
 pip install "kokkoro[ja]"   # Japanese; also zh (Mandarin Chinese), ko (Korean), vi (Vietnamese)
 ```
 
-Japanese also needs unidic's dictionary, about 770 MB, downloaded once:
-
-```bash
-python -m unidic download
-```
+Japanese also needs unidic's dictionary, about 770 MB, which downloads on first use (or ahead of time with
+`python -m unidic download`).
 
 **Kokkoro replaces the `kokoro` and `misaki` packages.** It installs both, under their original names, so code written
 for Kokoro runs unchanged; uninstall PyPI's `kokoro` and `misaki` first, if present. Their `__version__` is

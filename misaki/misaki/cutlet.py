@@ -8,7 +8,9 @@ from typing import Tuple
 import importlib.resources
 import jaconv
 import mojimoji
+import os
 import re
+import sys
 import unicodedata
 
 HEPBURN = {
@@ -259,8 +261,19 @@ class Token:
         sp = " " if self.space else ""
         return f"{self.surface}{sp}"
 
+def _ensure_unidic():
+    """Download unidic's dictionary, about 770 MB, if it is not there yet: the `unidic` package installs without it,
+    and the tagger cannot start without it. Done once, as `python -m unidic download` does."""
+    import unidic
+    if not os.path.exists(os.path.join(unidic.DICDIR, "mecabrc")):
+        from unidic.download import download_version
+        print("misaki: Japanese needs unidic's dictionary (about 770 MB); downloading it once.", file=sys.stderr)
+        download_version()
+
+
 class Cutlet:
     def __init__(self):
+        _ensure_unidic()
         self.tagger = Tagger()
         self.table = dict(HEPBURN) # make a copy so we can modify it
         self.exceptions = {}

@@ -1,5 +1,5 @@
 """Japanese numbers with their counters and units (misaki.ja.read_numbers_ja), read through pyopenjtalk for the
-cutlet tokenizer. Skipped without the `ja` extra, or without unidic's dictionary (`python -m unidic download`)."""
+cutlet tokenizer; and unidic's dictionary, downloaded on first use. Skipped without the `ja` extra."""
 
 import pytest
 
@@ -8,10 +8,7 @@ ja = pytest.importorskip("misaki.ja")
 
 @pytest.fixture(scope="module")
 def g2p():
-    try:
-        return ja.JAG2P()
-    except RuntimeError as e:  # MeCab cannot find unidic's dictionary
-        pytest.skip(f"unidic's dictionary is not installed: {e}")
+    return ja.JAG2P()
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -42,3 +39,17 @@ def test_text_without_numbers_is_untouched():
 ])
 def test_g2p_reads_as_written_out(g2p, text, written):
     assert g2p(text)[0].replace(" ", "") == g2p(written)[0].replace(" ", "")
+
+
+def test_unidic_is_downloaded_once_when_missing(tmp_path, monkeypatch):
+    unidic = pytest.importorskip("unidic")
+    import unidic.download
+    from misaki import cutlet
+    calls = []
+    monkeypatch.setattr(unidic.download, "download_version", lambda *a, **k: calls.append("download"))
+    monkeypatch.setattr(unidic, "DICDIR", str(tmp_path))  # an empty directory: no dictionary
+    cutlet._ensure_unidic()
+    assert calls == ["download"]
+    (tmp_path / "mecabrc").write_text("")  # the control: a dictionary in place is not fetched again
+    cutlet._ensure_unidic()
+    assert calls == ["download"]
