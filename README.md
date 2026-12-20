@@ -88,8 +88,7 @@ or from Python, `kokoro.catalogue.download(["fi", "de", "en-us"])`.
 The downloads go through `huggingface_hub`, which by default sends usage telemetry: the torch version in its request
 headers, and `hf_xet`'s own telemetry for files stored with Xet. To switch it off, set
 `HF_HUB_DISABLE_TELEMETRY=1` in the environment before `kokoro` is imported, since `huggingface_hub` reads it once,
-at import. Kokkoro leaves that to the application
-using it.
+at import. Kokkoro leaves that to the application using it.
 
 ## What is in the repository
 
