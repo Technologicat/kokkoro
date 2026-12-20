@@ -88,11 +88,15 @@ In training, a speech recognizer's hearing picked among the readings a number al
 **Stress**: espeak-ng stresses every part of a hyphenated word as primary (*ee-uu*). Finnish gives a compound's
 later parts a secondary stress, so every primary stress after the first is demoted.
 
-**An invisible character inside the module**: while the text is normalized, the words spoken for a range's dash and a
-decimal point (*viiva*, *pilkku*) carry an invisible separator, U+2063 (`_OPERATOR_MARK`), so that `FIG2P` can give
-them a secondary stress ("kaksi viiva kolme", not "kaksi VIIVA kolme") and tell them from the same words written in
-the text. It never leaves the module: `normalize_text_fi` strips it from what it returns, and `FIG2P` before espeak
-sees the text. Code that adds a rule writing either word between numbers must use `VIIVA` and `PILKKU`, or the regexes
+**An invisible character inside the module**: while the text is normalized, a word that belongs to a number and is
+said without a stress of its own carries an invisible separator, U+2063 (`_SECONDARY_MARK`), so that `FIG2P` can give
+it a secondary stress and tell it from the same word written in the text:
+- The words spoken for a range's dash and a decimal point (*viiva*, *pilkku*): "kaksi viiva kolme", not "kaksi VIIVA
+  kolme".
+- The first word of a unit after a number: "kaksitoista kilometrin matka", not "kaksitoista KILOMETRIN matka".
+
+It never leaves the module: `normalize_text_fi` strips it from what it returns, and `FIG2P` before espeak sees the
+text. Code that adds a rule writing either operator word between numbers must use `VIIVA` and `PILKKU`, or the regexes
 that look for a range's first number will not match.
 """
 
@@ -111,12 +115,19 @@ from .digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, r
 
 __all__ = ["normalize_text_fi", "FIG2P"]
 
-# The words spoken for a range's dash and a decimal point, marked with an invisible separator (U+2063) while the text
-# is normalized, so that `FIG2P` can tell them from the same words written in the text ("pilkku puuttuu") and give
-# them a secondary stress: said inside a number, they are not stressed ("kaksi viiva kolme").
-_OPERATOR_MARK = "\u2063"
-VIIVA = "viiva" + _OPERATOR_MARK
-PILKKU = "pilkku" + _OPERATOR_MARK
+# A word that belongs to a number and has no stress of its own, marked with an invisible separator (U+2063) while the
+# text is normalized, so that `FIG2P` can tell it from the same word written in the text ("pilkku puuttuu") and give it
+# a secondary stress: the words spoken for a range's dash and a decimal point ("kaksi viiva kolme"), and the first
+# word of a unit after a number ("kaksitoista kilometrin matka").
+_SECONDARY_MARK = "\u2063"
+VIIVA = "viiva" + _SECONDARY_MARK
+PILKKU = "pilkku" + _SECONDARY_MARK
+
+
+def _secondary(words):
+    """`words` with its first word marked for a secondary stress (`_SECONDARY_MARK`)."""
+    first, sep, rest = words.partition(" ")
+    return first + _SECONDARY_MARK + sep + rest
 
 DIGIT_WORDS = ("nolla", "yksi", "kaksi", "kolme", "neljä", "viisi", "kuusi", "seitsemän", "kahdeksan", "yhdeksän")
 
@@ -538,7 +549,7 @@ def _read_measures(text):
             case = "partitive"
         parts = [_measure_number(maybe_range_start, whole, decimals, case)]
         if numerator:
-            parts.append(compound(numerator, case))
+            parts.append(_secondary(compound(numerator, case)))
         if denominator:
             parts.append("per " + compound(denominator, "nominative"))
         return " ".join(parts)
@@ -553,7 +564,7 @@ def _read_units(text):
         maybe_form = _unit_form(UNITS[symbol], case)
         if maybe_form is None:
             case, maybe_form = "partitive", _unit_form(UNITS[symbol], "partitive")
-        words = f"{_measure_number(maybe_range_start, whole, decimals, case)} {maybe_form}"
+        words = f"{_measure_number(maybe_range_start, whole, decimals, case)} {_secondary(maybe_form)}"
         return words + ("." if symbol.endswith(".") and not ending and _keeps_period(m.string, m.end()) else "")
     return _UNIT_RE.sub(unit, text)
 
@@ -580,7 +591,9 @@ def _parse(text):
         if not spacy.util.is_package(name):
             spacy.cli.download(name)
         _nlp = spacy.load(name)
-    return _nlp(text)
+    # spaCy keeps the secondary-stress mark inside the token of the word it is on, which then parses as another word
+    # ("astetta" as a proper noun in the nominative); a space in its place keeps every offset where it was.
+    return _nlp(text.replace(_SECONDARY_MARK, " "))
 
 
 def _ending_case(ending):
@@ -775,12 +788,12 @@ def _read_acronyms(text):
 
 def normalize_text_fi(text):
     """`text` with its numbers, dates, times, units and abbreviations written out as Finnish words. Without the
-    invisible operator mark (U+2063) the module uses inside; `_normalize` keeps it."""
-    return _normalize(text).replace(_OPERATOR_MARK, "")
+    invisible mark for a secondary stress (U+2063) the module uses inside; `_normalize` keeps it."""
+    return _normalize(text).replace(_SECONDARY_MARK, "")
 
 
 def _normalize(text):
-    """`normalize_text_fi`, the spoken operators marked (`VIIVA`, `PILKKU`)."""
+    """`normalize_text_fi`, the words to stress secondarily marked (`_SECONDARY_MARK`)."""
     text = plain_hyphens(text)
     text = read_formulas(text, lambda c: LETTER_NAMES[c.upper()], _cardinal)  # before the numbers and acronyms
     text = join_grouped_thousands(text)
@@ -812,7 +825,8 @@ def _demoted(phonemes):
 
 class FIG2P:
     """Finnish G2P: normalize the text, phonemize it with espeak-ng, stress hyphenated words as compounds, and give a
-    range's dash and a decimal point, said inside a number (*viiva*, *pilkku*), a secondary stress."""
+    secondary stress to the words that belong to a number: a range's dash and a decimal point (*viiva*, *pilkku*), and
+    the first word of a unit after it."""
 
     def __init__(self):
         from .espeak import EspeakG2P
@@ -825,21 +839,21 @@ class FIG2P:
     def __call__(self, text) -> Tuple[str, None]:
         text = _normalize(text)
         words = text.split()
-        operators = {k for k, w in enumerate(words) if w.endswith(_OPERATOR_MARK)}
-        text = text.replace(_OPERATOR_MARK, "")
+        secondary = {k for k, w in enumerate(words) if _SECONDARY_MARK in w}  # before any punctuation after it
+        text = text.replace(_SECONDARY_MARK, "")
         words = text.split()
         compounds = {k for k, w in enumerate(words) if _COMPOUND_RE.search(w)}
-        if not (operators or compounds):
+        if not (secondary or compounds):
             return self._phonemize(text), None
         # The whole text goes to espeak at once, which keeps what happens between words (*ärrän kanta*: -ŋ k-),
-        # and its words are paired with the text's to find the hyphenated ones and the spoken operators.
+        # and its words are paired with the text's to find the hyphenated ones and the ones marked secondary.
         phonemes = self._phonemize(text).split(" ")
         if len(words) == len(phonemes):
-            return " ".join(p.replace("ˈ", "ˌ") if k in operators else _demoted(p) if k in compounds else p
+            return " ".join(p.replace("ˈ", "ˌ") if k in secondary else _demoted(p) if k in compounds else p
                             for k, p in enumerate(phonemes)), None
         # espeak wrote a different number of words than the text has (a dash between two words, say), so they
         # cannot be paired: each hyphenated word is phonemized alone instead, losing only what happens at its edges,
-        # and the operators keep their stress.
+        # and the marked words keep their stress.
         out, last = "", 0
         for m in _COMPOUND_RE.finditer(text):
             if text[last:m.start()].strip():

@@ -318,5 +318,16 @@ def test_spoken_operator_has_a_secondary_stress(g2p):
     assert "pˈilkːu" in phonemes, phonemes      # the word itself keeps its stress
 
 
-def test_operator_mark_is_not_in_the_normalized_text():
-    assert "\u2063" not in normalize_text_fi("Se kestää 2–3 tuntia, 9,81 metriä.")
+def test_unit_after_a_number_has_a_secondary_stress(g2p):
+    phonemes = g2p("Mökille on 12 km:n matka, jonka ajaa 40 min:ssa.")[0]
+    assert "kˌilomˌetrɪn" in phonemes, phonemes   # from the SI units
+    assert "mˌinuːtˌissa" in phonemes, phonemes   # before a period
+    phonemes = g2p("Alennus on 20 %, hinta 5 €.")[0]
+    assert "prˌosentːˌia," in phonemes, phonemes  # from the unit table, before a comma
+    assert "ˌeuroa" in phonemes, phonemes
+    phonemes = g2p("Ulkona on viisi astetta.")[0]
+    assert "ˈastetːa" in phonemes, phonemes       # written in the text, it keeps its stress
+
+
+def test_secondary_mark_is_not_in_the_normalized_text():
+    assert "\u2063" not in normalize_text_fi("Se kestää 2–3 tuntia, 9,81 metriä, 12 km.")
