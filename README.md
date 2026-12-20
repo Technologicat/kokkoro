@@ -177,6 +177,10 @@ Pythons).
   each word gets the stress a native speaker gives it, where espeak gave every word a primary one: a unit after the
   number is at a secondary stress (*kaksitoista kilometrin matka*), each part of a numeral has its own (*ˈyhdeksänsataa
   ˈyhdeksänkymmentä ˈseitsemän*), and a year's thousands part a secondary one (*vuonna tˌuhat ˈyhdeksänsataa…*).
+  Also read in context: a sign (`-5 °C`: *miinus viisi astetta*); a decimal, in both of its parts (`-12,3 asteeseen`:
+  *miinus kahteentoista pilkku kolmeen asteeseen*); a measure before a noun as its attribute (`5 A sulake`: *viiden
+  ampeerin sulake*); a clock time after *kello on* (`Kello on 9.30`); and a company form spelled, as said (`Nokia
+  Oyj:n`: *oo-yy-jiin*).
 - **Japanese reads its punctuation**: misaki's tokenizer dropped 、。？！, so they now reach the phonemes, and a comma
   pauses. 私 and 良い read as everyday Japanese says them, *watashi* and *ii*, not *watakushi* and *yoi*. Wave dashes
   after a kana, however many ("うわあ〜〜〜"), are one long vowel, where they were read as pauses.
@@ -196,7 +200,15 @@ And in how misaki reads numbers:
 - **Units are read in words** in English and Finnish, through a parser the languages share: SI units with their
   prefixes, and composite units ("9.81 m/s²", *nine point eight one meters per second squared*), where English spelled
   the symbols letter by letter (*kay em*). A four-digit number before a unit is no longer read as a year in English
-  ("1013 hPa" was *ten thirteen*).
+  ("1013 hPa" was *ten thirteen*). Angles in any notation (degrees, minutes and seconds), temperatures (°C, °F,
+  kelvins), imperial units, *mph* and *kph*, and feet and inches written with primes ("6'3\"": *six feet three
+  inches*) too.
+- **Compass directions after an angle**, and a comma between a latitude and its longitude: "60°10′N 24°56′E" is
+  *sixty degrees ten arcminutes north, twenty-four degrees fifty-six arcminutes east*, and in Finnish *…pohjoista
+  leveyttä, …itäistä pituutta*.
+- **Chemical formulas**, in English and Finnish, with their counts written as subscripts or as plain digits: "H₂O"
+  is *aitch two oh*, "C₈H₁₀N₄O₂" *see eight aitch ten en four oh two*; one without a count is recognized by its
+  symbols ("NaCl": *än-aa see-äl*).
 - **Japanese reads a number with its counter**, through pyopenjtalk: "12時15分" is *jūni-ji jūgo-fun*, "12月1日"
   *jūni-gatsu tsuitachi*, where misaki's default tokenizer read *jūni toki*, *go bun* and *tsuki*. Thousands commas,
   decimal points, units, ISO dates, clock times and phone numbers too, and a range between numbers as から ("3〜5人":
