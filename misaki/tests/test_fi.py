@@ -129,7 +129,8 @@ class TestUnits:
         ("5 ha", "viisi hehtaaria"), ("3 GeV", "kolme gigaelektronivolttia"), ("5 s⁰", "viisi sekuntia nollanteen"),
         ("5 ft", "viisi jalkaa"), ("60 mph", "kuusikymmentä mailia tunnissa"), ("100 kph", "sata kilometriä tunnissa"),
         ("45° 30′ 15″", "neljäkymmentäviisi astetta kolmekymmentä kaariminuuttia viisitoista kaarisekuntia"),
-        ("5 Gy", "viisi greitä"), ("2 mH", "kaksi millihenriä"),
+        ("5 Gy", "viisi greitä"), ("2 mH", "kaksi millihenriä"), ("5 MBq", "viisi megabekkereliä"),
+        ("70 °F", "seitsemänkymmentä faarenhaitastetta"),
     ])
     def test_si_unit(self, text, expected):
         check(f"Se on {text} nyt.", f"Se on {expected} nyt.")
@@ -169,6 +170,14 @@ class TestUnits:
     def test_laughter_after_a_number_is_not_hectares(self):
         check("Sain 5 ha ha ha!", "Sain viisi ha ha ha!")
         check("Pelto on 5 ha, ha ha!", "Pelto on viisi hehtaaria, ha ha!")
+
+    def test_a_space_is_a_product(self):
+        check("Momentti on 30 N m.", "Momentti on kolmekymmentä newtonmetriä.")
+        check("Momentti on 30 Nm.", "Momentti on kolmekymmentä newtonmetriä.")
+
+    def test_a_word_after_a_unit_stays_a_word(self):
+        check("Kasvoi 5 m as well.", "Kasvoi viisi metriä as well.")
+        check("Suunta on 45° N.", "Suunta on neljäkymmentäviisi astetta N.")
 
     def test_an_alias_takes_its_case_too(self):
         check("Se on 5 kph päässä.", "Se on viiden kilometrin tunnissa päässä.")

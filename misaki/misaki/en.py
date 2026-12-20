@@ -125,9 +125,10 @@ def read_units(text):
     is not read as a year."""
     def read(match):
         number, expression = match.groups()
-        maybe_unit = units.parse(expression)
+        maybe_unit, used = units.parse_longest(expression)
         if maybe_unit is None:
             return match.group(0)
+        rest = expression[used:]  # "5 m as well": the unit is "m", and the rest is text
         plural = number != "1"
         words = [_unit_words(f, plural=plural and k == len(maybe_unit.numerator) - 1)
                  for k, f in enumerate(maybe_unit.numerator)]
@@ -136,7 +137,7 @@ def read_units(text):
         # The G2P reads any four-digit number as a year ("1013" as "ten thirteen"), which a measure never is.
         if re.fullmatch(r"\d{4}", number):
             number = num2words(int(number)).replace(",", "").replace(" and ", " ")
-        return f"{number} {' '.join(words)}"
+        return f"{number} {' '.join(words)}{rest}"
     return UNIT_MEASURE_RE.sub(read, units.expand_aliases(text))
 
 def make_subtokenize_once():

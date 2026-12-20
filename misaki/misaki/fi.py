@@ -176,6 +176,7 @@ UNITS = {
 
 # The words for the units `misaki.units` recognizes, by its names: their forms as in `UNITS`, without the words
 # after.
+# Spelled as they are said, which is what espeak reads: *kulombi*, *henri*, *grei*, *bekkerel*, *faarenhait*.
 BASE_FORMS = {
     "meter": ("metri", "metriä", "metrin", "metriin", "metrinä"),
     "gram": ("gramma", "grammaa", "gramman", "grammaan", "grammana"),
@@ -199,7 +200,7 @@ BASE_FORMS = {
     "henry": ("henri", "henriä", "henrin", "henriin", "henrinä"),
     "lumen": ("lumen", "lumenia", "lumenin", "lumeniin", "lumenina"),
     "lux": ("luksi", "luksia", "luksin", "luksiin", "luksina"),
-    "becquerel": ("becquerel", "becquereliä", "becquerelin", "becquereliin", "becquerelinä"),
+    "becquerel": ("bekkerel", "bekkereliä", "bekkerelin", "bekkereliin", "bekkerelinä"),
     "gray": ("grei", "greitä", "grein", "greihin", "greinä"),
     "sievert": ("sievert", "sievertiä", "sievertin", "sievertiin", "sievertinä"),
     "liter": ("litra", "litraa", "litran", "litraan", "litrana"),
@@ -218,8 +219,8 @@ BASE_FORMS = {
     "arcminute": ("kaariminuutti", "kaariminuuttia", "kaariminuutin", "kaariminuuttiin", "kaariminuuttina"),
     "arcsecond": ("kaarisekunti", "kaarisekuntia", "kaarisekunnin", "kaarisekuntiin", "kaarisekuntina"),
     "degree-celsius": ("aste", "astetta", "asteen", "asteeseen", "asteena"),
-    "degree-fahrenheit": ("fahrenheitaste", "fahrenheitastetta", "fahrenheitasteen", "fahrenheitasteeseen",
-                          "fahrenheitasteena"),
+    "degree-fahrenheit": ("faarenhaitaste", "faarenhaitastetta", "faarenhaitasteen", "faarenhaitasteeseen",
+                          "faarenhaitasteena"),
     "foot": ("jalka", "jalkaa", "jalan", "jalkaan", "jalkana"),
     "yard": ("jaardi", "jaardia", "jaardin", "jaardiin", "jaardina"),
     "mile": ("maili", "mailia", "mailin", "mailiin", "mailina"),
@@ -445,9 +446,11 @@ def _read_measures(text):
     `misaki.units.parse` declines."""
     def measure(m):
         maybe_range_start, whole, decimals, expression, ending = m.groups()
-        maybe_unit = None if expression in UNITS else units.parse(expression)
+        maybe_unit, used = (None, 0) if expression in UNITS else units.parse_longest(expression)
         if maybe_unit is None:
             return m.group(0)
+        if used < len(expression):  # "5 m as well": the unit is "m", and the rest is text
+            return _read_measures(m.string[m.start():m.start(4) + used]) + m.string[m.start(4) + used:m.end()]
 
         def factor(f):
             forms = tuple(PREFIX_WORDS.get(f.prefix, "") + word for word in BASE_FORMS[f.base])

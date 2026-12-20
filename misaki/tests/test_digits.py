@@ -113,6 +113,7 @@ class TestEnglishUnits:
         ("5 s⁰", "5 seconds to the zeroth"),
         ("5 ft", "5 feet"), ("1 lb", "1 pound"), ("60 mph", "60 miles per hour"), ("70 °F", "70 degrees Fahrenheit"),
         ("45° 30′ 15″", "45 degrees 30 arcminutes 15 arcseconds"),
+        ("30 N m", "30 newton meters"), ("30 Nm", "30 newton meters"), ("45° N", "45 degrees N"),
     ])
     def test_units(self, text, expected):
         from misaki.en import read_units
@@ -123,6 +124,7 @@ class TestEnglishUnits:
         "See you at 5 pm.",    # a time of day
         "Up at 5 am.",
         "Add 5 as well.",      # the word, not attoseconds
+        "I got 5 ha ha ha!",   # laughter, not hectares
         "Apartment 5 A.",      # a staircase or a letter, not amperes
     ])
     def test_not_units(self, text):

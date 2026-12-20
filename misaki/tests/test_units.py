@@ -53,7 +53,9 @@ def test_parse(text, expected):
     "Kotikatu 5 C 12",
     "Kotikatu 5 N",
     "Tulos 5 K",
-    "Arvot 5 m s ja",   # units joined by a space alone, with no operator or exponent, may be words
+    "Sain 5 ha ha ha",  # a repeated symbol joined by spaces: laughter
+    "Kasvoi 5 m as",    # a symbol that is also a word
+    "Suunta 45° N",     # an angle, which no unit is multiplied with
 ])
 def test_declined(text):
     assert parsed(text) is None
@@ -87,3 +89,15 @@ def test_expand_aliases():
     from misaki.units import expand_aliases
     assert expand_aliases("at 60 mph and 100 kph") == "at 60 mi/h and 100 km/h"
     assert expand_aliases("the kph unit") == "the kph unit"  # only after a number
+
+
+def test_a_space_is_a_product():
+    assert parsed("30 N m") == Unit((Factor("", "newton"), Factor("", "meter")))
+    assert parsed("30 Nm") == Unit((Factor("", "newton"), Factor("", "meter")))
+
+
+def test_parse_longest():
+    from misaki.units import parse_longest
+    assert parse_longest("m as") == (Unit((Factor("", "meter"),)), 1)
+    assert parse_longest("ha ha ha") == (None, 0)  # laughter, whole
+    assert parse_longest("N m") == (Unit((Factor("", "newton"), Factor("", "meter"))), 3)

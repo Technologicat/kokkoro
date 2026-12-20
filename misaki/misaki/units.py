@@ -9,9 +9,9 @@ denominator may be in parentheses: `km`, `mm²`, `kg m/s²`, `J/(mol K)`, `s⁻�
 import re
 from dataclasses import dataclass
 
-__all__ = ["BASES", "ALIASES", "PREFIXES", "BINARY_PREFIXES", "BINARY", "UNPREFIXED", "LENGTHS", "PREFIXED_ONLY",
+__all__ = ["BASES", "ALIASES", "WORDLIKE", "ANGLES", "PREFIXES", "BINARY_PREFIXES", "BINARY", "UNPREFIXED", "LENGTHS", "PREFIXED_ONLY",
            "Factor", "Unit",
-           "EXPRESSION", "EXPRESSION_END", "expand_aliases", "parse"]
+           "EXPRESSION", "EXPRESSION_END", "expand_aliases", "parse", "parse_longest"]
 
 # The bases, symbol -> name. The names are identifiers for the languages' vocabularies, not words to read.
 BASES = {
@@ -35,7 +35,11 @@ BASES = {
 # Not read either, being words after a number: in (inch: "5 in the box"), pt (pint, or a typographic point), st (stone,
 # street, saint). The prime and double prime are read as arcminute and arcsecond, not as foot and inch.
 # Symbols written for a whole expression: miles and kilometers per hour.
-ALIASES = {"mph": "mi/h", "kph": "km/h"}
+ALIASES = {"mph": "mi/h", "kph": "km/h", "Nm": "N\u00b7m"}
+# Symbols that are also words after a unit, so a product joined by spaces alone is not read with them in it
+# ("5 kg ha ha", laughter; "5 m as well"). And the angles, which no unit is multiplied with ("45° N", north).
+WORDLIKE = {"ha", "as", "am", "pm", "bar", "bit", "dam"}
+ANGLES = {"degree", "arcminute", "arcsecond"}
 # The SI prefixes, symbol -> name, quecto to quetta. \u00b5 is the micro sign and \u03bc the Greek mu; both are written.
 PREFIXES = {"Q": "quetta", "R": "ronna", "Y": "yotta", "Z": "zetta", "E": "exa", "P": "peta", "T": "tera",
             "G": "giga", "M": "mega", "k": "kilo", "h": "hecto", "da": "deca", "d": "deci", "c": "centi",
@@ -129,28 +133,46 @@ def expand_aliases(text):
 def parse(expression):
     """The `Unit` an expression matched by `EXPRESSION` stands for, or None when it should not be read as one.
 
-    None for a bare base in `PREFIXED_ONLY` standing alone, and for unit symbols joined by spaces alone with no
-    exponent ("5 m s"), which may be a unit and a word that only looks like one.
+    None for a bare base in `PREFIXED_ONLY` standing alone; and for symbols joined by spaces alone that repeat one
+    ("5 ha ha ha"), or include one in `WORDLIKE` or an angle, which may be a unit and a word that only looks like
+    one. Otherwise a space is a product, as in "30 N m".
     """
     expression = ALIASES.get(expression, expression)
     if any(alias in re.split(rf"{_TIMES}|[/()]", expression) for alias in ALIASES):
         return None  # an alias inside a composite unit ("mph/s"): not one of the symbols it stands for
     has_operator = any(c in expression for c in "/\u00b7*\u22c5")
     written_numerator, _, written_denominator = expression.partition("/")
-    numerator, denominator, any_exponent = [], [], False
+    numerator, denominator, symbols = [], [], []
     for part, in_denominator in ((written_numerator, False), (written_denominator.strip("()"), True)):
         for atom in re.split(rf"{_TIMES}+", part):
             if not atom:
                 continue
             symbol, written = _ATOM_RE.fullmatch(atom).groups()
+            symbols.append(symbol)
             prefix, base = _ATOMS[symbol]
             exponent = _exponent(written)
-            any_exponent = any_exponent or written is not None
             factor = Factor(prefix, base, abs(exponent))
             (denominator if in_denominator != (exponent < 0) else numerator).append(factor)
     unit = Unit(tuple(numerator), tuple(denominator))
-    if len(numerator) + len(denominator) > 1 and not (has_operator or any_exponent):
-        return None
+    if len(symbols) > 1 and not has_operator:
+        if (len(set(symbols)) < len(symbols) or WORDLIKE.intersection(symbols)
+                or any(f.base in ANGLES for f in numerator + denominator)):
+            return None
     if unit.is_single and expression in PREFIXED_ONLY:
         return None
     return unit
+
+
+def parse_longest(expression):
+    """The `Unit` of the longest front part of `expression` that `parse` accepts, dropping symbols joined by a space
+    from the end, and the length of that part; (None, 0) if none. A repeated symbol declines it whole: "ha ha ha" is
+    laughter, not hectares followed by laughter."""
+    symbols = expression.split(" ")
+    if len(symbols) > 1 and len(set(symbols)) < len(symbols):
+        return None, 0
+    for n in range(len(symbols), 0, -1):
+        part = " ".join(symbols[:n])
+        maybe_unit = parse(part)
+        if maybe_unit is not None:
+            return maybe_unit, len(part)
+    return None, 0
