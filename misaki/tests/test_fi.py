@@ -207,7 +207,7 @@ class TestUnits:
 
     def test_coordinates(self):
         check("Helsingin koordinaatit ovat 60°10′N 24°56′E.",
-              "Helsingin koordinaatit ovat kuusikymmentä astetta kymmenen kaariminuuttia pohjoista leveyttä "
+              "Helsingin koordinaatit ovat kuusikymmentä astetta kymmenen kaariminuuttia pohjoista leveyttä, "
               "kaksikymmentäneljä astetta viisikymmentäkuusi kaariminuuttia itäistä pituutta.")
         check("Kotikatu 5 N", "Kotikatu viisi N")  # no angle before it: no direction
         check("Lämpö on 70 °F.", "Lämpö on seitsemänkymmentä faarenhaitastetta.")  # F: not a direction

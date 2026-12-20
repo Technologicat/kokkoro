@@ -125,3 +125,11 @@ def test_a_spaced_k_is_kelvins():
     assert parse("K", spaced=True) == Unit((Factor("", "kelvin"),))
     assert parse("K", spaced=False) is None   # "5K", thousands
     assert parse("A", spaced=True) is None    # a staircase, spaced or not
+
+
+def test_a_latitude_before_a_longitude_ends_in_a_comma():
+    from misaki.units import read_directions
+    words = {"N": "north", "E": "east"}
+    assert read_directions("at 60° N 24° E.", words) == "at 60° north, 24° east."
+    assert read_directions("at 60° N.", words) == "at 60° north."            # alone: no pause to make
+    assert read_directions("at 60° N and more", words) == "at 60° north and more"

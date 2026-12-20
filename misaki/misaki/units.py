@@ -168,9 +168,13 @@ _DIRECTION_RE = re.compile("([\u00b0\u2032\u2033]) ?([A-Z])(?![\\w])")
 def read_directions(text, words):
     """Write a compass direction right after an angle in words, by `words` (a letter -> its words): "45° N" becomes
     "45° pohjoista leveyttä". Run `normalize` first, which writes angles in one notation. A letter not in `words`
-    ("°F", "°C") is left as it is."""
+    ("°F", "°C") is left as it is. A direction followed by another number, a latitude before its longitude, gets a
+    comma, for the pause between them."""
     def read(m):
-        return f"{m.group(1)} {words[m.group(2)]}" if m.group(2) in words else m.group(0)
+        if m.group(2) not in words:
+            return m.group(0)
+        pause = "," if re.match(r"\s+\d", m.string[m.end():]) else ""
+        return f"{m.group(1)} {words[m.group(2)]}{pause}"
     return _DIRECTION_RE.sub(read, text)
 
 
