@@ -60,7 +60,10 @@ In training, a speech recognizer's hearing picked among the readings a number al
 - Shapes of numbers:
   - Below 10 000, a number is one word (*kaksituhattayksi*), as Finnish writes it.
   - Four-digit years are read whole, not by halves.
-  - A decimal is nominative, its fraction after *pilkku* (`3,07`: *kolme pilkku nolla seitsemän*).
+  - A decimal inflects in both of its parts, its fraction after *pilkku* (`-12,3 asteeseen`: *miinus kahteentoista
+    pilkku kolmeen asteeseen*); its leading zeros stay nominative, each a *nolla* (`3,008 asteeseen`: *kolmeen pilkku
+    nolla nolla kahdeksaan asteeseen*).
+  - A half too: `1,5` is *yksi pilkku viisi*, not *puolitoista*, the formal reading, as for every number.
   - A sign is a word before the number (`-5 °C`: *miinus viisi astetta*; `+3`: *plus kolme*), the minus written
     as a hyphen or as U+2212.
   - A number, a period and a lowercase word is an ordinal (`5. kerroksessa`: *viidennessä*).
@@ -308,11 +311,19 @@ def _ordinal(n, case="nominative"):
     return words.replace(" ", "") if int(n) < 10000 else words
 
 
-def _fraction(digits):
-    """A decimal fraction as said after *pilkku*: leading zeros one by one ("07": *nolla seitsemän*)."""
+def _fraction(digits, case="nominative"):
+    """A decimal fraction as said after *pilkku*: leading zeros one by one, in the nominative, and the rest as a number
+    in `case` ("07": *nolla seitsemän*)."""
     zeros = len(digits) - len(digits.lstrip("0"))
     rest = digits[zeros:]
-    return " ".join(["nolla"] * zeros + ([_cardinal(rest)] if rest else []))
+    return " ".join(["nolla"] * zeros + ([_cardinal(rest, case)] if rest else []))
+
+
+def _decimal(whole, digits, case="nominative"):
+    """A decimal in `case`, both of its parts inflected, the fraction after *pilkku* (`12,3`, illative: *kahteentoista
+    pilkku kolmeen*). A half too reads with *pilkku*, as the formal reading every number here has; *puolitoista* and
+    *ja puoli* are for a speaker who knows the value is a half, not a measured 1,5."""
+    return f"{_cardinal(whole, case)} {PILKKU} {_fraction(digits, case)}"
 
 
 def _keeps_period(text, end):
@@ -494,9 +505,9 @@ def _measure_case(m, ending, whole, decimals):
 
 def _measure_number(maybe_range_start, whole, decimals, case):
     """The number of a measure in words: nominative before a partitive or a nominative unit, else agreeing with it; a
-    decimal nominative, as in speech; a range's first number like the second."""
+    decimal too, in both of its parts; a range's first number like the second."""
     number_case = "nominative" if case in ("partitive", "nominative") else case
-    words = f"{_cardinal(whole)} {PILKKU} {_fraction(decimals)}" if decimals is not None else _cardinal(whole, number_case)
+    words = _decimal(whole, decimals, number_case) if decimals is not None else _cardinal(whole, number_case)
     if maybe_range_start is not None:
         words = f"{_cardinal(maybe_range_start, number_case)} {VIIVA} {words}"
     return words
@@ -672,9 +683,7 @@ def _read_numbers(text):
         # A period before a lowercase word cannot end the sentence, so it marks an ordinal; any other is punctuation.
         ordinal_period = bool(period) and not (ending or decimals) and after[:1] == " " and after[1:2].islower()
         if decimals:
-            words = f"{_cardinal(whole)} {PILKKU} {_fraction(decimals)}"
-            if ending:  # an ending on a decimal is left as written; it is rare
-                words += f":{ending}"
+            words = _decimal(whole, decimals, _number_case(m, doc))
         elif ending and _ending_case(ending):
             case, ordinal = _ending_case(ending)
             words = (_ordinal if ordinal else _cardinal)(whole, case)

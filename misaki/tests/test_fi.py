@@ -331,6 +331,17 @@ def test_sign(text, expected):
     assert normalize_text_fi(text) == expected
 
 
+@pytest.mark.parametrize("text, expected", [
+    ("Lämpötila laski -12,3 asteeseen.", "Lämpötila laski miinus kahteentoista pilkku kolmeen asteeseen."),
+    ("Lämpötila laski 3,008 asteeseen.", "Lämpötila laski kolmeen pilkku nolla nolla kahdeksaan asteeseen."),
+    ("Hän juoksi 2,5 kilometrissä.", "Hän juoksi kahdessa pilkku viidessä kilometrissä."),  # a half too
+    ("Kerroin on 9,81.", "Kerroin on yhdeksän pilkku kahdeksankymmentäyksi."),
+    ("Se on 3,5:een asti.", "Se on kolmeen pilkku viiteen asti."),  # an ending written on it
+])
+def test_decimal_inflects_in_both_parts(text, expected):
+    assert normalize_text_fi(text) == expected
+
+
 def test_unit_after_a_number_has_a_secondary_stress(g2p):
     phonemes = g2p("Mökille on 12 km:n matka, jonka ajaa 40 min:ssa.")[0]
     assert "kˌilomˌetrɪn" in phonemes, phonemes   # from the SI units
