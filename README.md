@@ -189,12 +189,10 @@ And in how misaki reads numbers:
 
 - **Thousands written with spaces** ("25 000", the SI style), including the narrow no-break space typography uses,
   are read as one number, in English and German, where they were read digit by digit.
-- **English reads phone numbers digit by digit** ("040 123456", "+44 20 7946 0958", "555-123-4567"), as German
-  already did, where it read them as large numbers. Both now read one at the end of a sentence, and German one with a
-  four-digit group. Ranges and dates ("1990-1995", "2026-12-19") are left alone.
-- **Ranges are read with the language's word**: "12-15" is *twelve to fifteen* and *zwölf bis fünfzehn*, where the
-  dash was left unread, and German read a range in mid-sentence as a phone number. Time spans too: "12:30-13:00" is
-  *twelve thirty to thirteen hundred* and *zwölf Uhr dreißig bis dreizehn Uhr*.
+- **Phone numbers are read digit by digit** ("040 123456", "+44 20 7946 0958", "555-123-4567"), by one reader that
+  English, German and Finnish share. Ranges and dates ("1990-1995", "2026-12-19") are left alone.
+- **Ranges are read with the language's word**: "12-15" is *twelve to fifteen* and *zwölf bis fünfzehn*. Time spans
+  too: "12:30-13:00" is *twelve thirty to thirteen hundred*, and *zwölf Uhr dreißig bis dreizehn Uhr*.
 - **English reads clock times as they are spoken**: "12:15" *twelve fifteen*, "9:05" *nine oh five*, "9:00" *nine
   o'clock*, "13:00" *thirteen hundred*, where it read "9:05" as *nine, zero five*.
 - **Units are read in words** in English and Finnish, through a parser the languages share: SI units with their
@@ -213,8 +211,8 @@ And in how misaki reads numbers:
   *jūni-gatsu tsuitachi*, where misaki's default tokenizer read *jūni toki*, *go bun* and *tsuki*. Thousands commas,
   decimal points, units, ISO dates, clock times and phone numbers too, and a range between numbers as から ("3〜5人":
   *san kara go nin*), where its wave dash was read as a long vowel.
-- **German large numbers**: one of each is singular again ("eine Million", "eine Billion"), and the scale is German's
-  long scale (Billiarde 10^15, Trillion 10^18).
+- **German large numbers**: one of each is treated as singular ("eine Million", "eine Billion"), and the scale is
+  German's long scale (Billiarde 10^15, Trillion 10^18).
 
 ## Reporting a misreading
 
