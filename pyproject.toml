@@ -6,7 +6,10 @@ authors = [{ name = "Juha Jeronen", email = "juha.jeronen@jamk.fi" }]
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "kokoro/LICENSE", "misaki/LICENSE"]
-requires-python = ">=3.11"
+# The ceiling is spaCy's (3.8.21: `<3.16`), stated here so that a lock resolver need not cover Pythons spaCy does not
+# install on. Without it, PDM can only satisfy every Python with releases that predate spaCy's ceiling (spaCy 3.8.2,
+# and numpy below 2.1 through its thinc), and takes tens of minutes finding that out. Move it when spaCy's moves.
+requires-python = ">=3.11,<3.16"
 keywords = ["tts", "text-to-speech", "kokoro", "finnish", "speech-synthesis", "styletts2"]
 classifiers = [
     "Development Status :: 3 - Alpha",

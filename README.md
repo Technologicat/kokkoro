@@ -94,8 +94,18 @@ From a checkout, with [PDM](https://pdm-project.org/):
 ```bash
 git clone https://github.com/Technologicat/kokkoro.git
 cd kokkoro
+pdm lock --python "==3.11.*"
+pdm lock --python ">=3.12,<3.16,!=3.14.1" --append
 pdm install -G recipes   # or: -G train
 ```
+
+The two `pdm lock` lines take a couple of minutes. A PDM lock holds one version of each package for every Python it
+covers, so the Pythons are locked in two parts:
+
+- **3.11 apart from the rest**, because numpy 2.5 needs 3.12; one lock for both would hold numpy 2.4, which has no
+  wheels for 3.15.
+- **Without 3.14.1**, which torchvision excludes. A plain `pdm lock` has to cover it, finds no torchvision that
+  installs there, and backtracks through every release for tens of minutes.
 
 | Group | What it adds | Who needs it |
 |---|---|---|
