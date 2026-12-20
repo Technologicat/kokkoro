@@ -1,0 +1,26 @@
+Kokkoro-82M
+Copyright 2026 Juha Jeronen and Jamk University of Applied Sciences
+
+Licensed under the Apache License, Version 2.0 (LICENSE). The model weights of Kokkoro,
+https://github.com/Technologicat/kokkoro. Every file is in safetensors; the mirrored ones are the originals converted,
+tensor for tensor.
+
+────────────────────────────────────────────────────────────────────────────────
+
+fi/, train/ — Kokkoro's Finnish model, fine-tuned from Kokoro-82M
+  License: Apache License 2.0
+  Trained on Common Voice Scripted Speech 27.0, Finnish (CC0-1.0); LibriVox's Finnish recordings (public domain in
+  the USA); and VoxPopuli, Finnish (CC0; © European Union, 2009–2020 – Source: European Parliament). No training
+  data is included.
+
+kokoro/, voices/ (all but df_victoria and dm_martin) — Kokoro-82M v1.0, mirrored
+  Source:  https://huggingface.co/hexgrad/Kokoro-82M, by hexgrad
+  License: Apache License 2.0
+
+de/, voices/df_victoria, voices/dm_martin — kikiri-tts's German models, mirrored
+  Source:  https://huggingface.co/kikiri-tts/kikiri-german-victoria
+           https://huggingface.co/kikiri-tts/kikiri-german-martin, by semidark
+  License: Apache License 2.0
+  The voicepacks are kikiri's voices/victoria.pt and voices/martin.pt, under the names Kokkoro gives them.
+
+config.json — Kokoro-82M's, which every model here shares
