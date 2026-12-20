@@ -5,12 +5,8 @@ small, fast text-to-speech model (82M parameters); Kokkoro adds a Finnish model 
 voices, and German from [kikiri-tts](https://github.com/semidark/kikiri-tts).
 
 **This repository is the whole stack**: the inference code, the training code and its scripts, and the recipe that
-trained the Finnish model, from the original dataset packages to the checkpoint. The checkpoint itself will be on
-Hugging Face *(to come)*.
-
-> [!NOTE]
-> **Work in progress.** Nothing is released yet. Today the package installs and speaks Kokoro's own languages, and
-> German with kikiri-tts's voices; Finnish turns text into phonemes, while its model goes up on Hugging Face.
+trained the Finnish model, from the original dataset packages to the checkpoint. The checkpoint itself is on
+Hugging Face, at [Technologicat/Kokkoro-82M](https://huggingface.co/Technologicat/Kokkoro-82M).
 
 ## Contents
 
@@ -29,9 +25,10 @@ Hugging Face *(to come)*.
 ## Languages and voices
 
 - **Finnish** (`lang_code='fi'`): all 54 of Kokoro's voices, through a Finnish model fine-tuned from Kokoro. A voice
-  keeps its name in every language: `af_heart` speaking Finnish is still Heart. *(Being built.)*
-  - By ear, 35 of the voices are clean, 3 nearly so (`ef_dora`, `ff_siwis`, `hm_omega`), and 16 have an audible echo.
-    *(The tiered list, with samples, to come.)*
+  keeps its name in every language: `af_heart` speaking Finnish is still Heart.
+  - By ear, 35 of the voices are clean, 3 nearly so (`ef_dora`, `ff_siwis`, `hm_omega`), and 16 have slight
+    artifacts, heard most on a long *s*. The list, with each voice's sample, is on the
+    [model card](https://huggingface.co/Technologicat/Kokkoro-82M#the-finnish-voices).
 - **English, and Kokoro's other languages** (Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, Mandarin
   Chinese): Kokoro's own model and voices, unchanged.
 - **German** (`lang_code='de'`): kikiri-tts's two voices, `df_victoria` and `dm_martin`, each a model of its own.
@@ -73,7 +70,7 @@ for result in pipeline("Hello there, how are you?", voice="af_heart"):
     audio = result.audio  # 24 kHz
 ```
 
-For Finnish, `lang_code="fi"`, with any of Kokoro's voices *(being built)*. For German, `lang_code="de"`, with
+For Finnish, `lang_code="fi"`, with any of Kokoro's voices. For German, `lang_code="de"`, with
 `df_victoria` or `dm_martin`.
 
 Models and voices download when they are first used. To fetch everything some languages can need in one go, say at
