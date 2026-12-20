@@ -1,9 +1,10 @@
 """Chemical formulas in running text, for the languages' text normalizers: "H₂O", "CO2", "C₈H₁₀N₄O₂", read as each
 element's symbol spelled out and the count after it ("hoo kaksi oo", "H two O").
 
-A formula is a run of element symbols, each with an optional count, in subscript digits or plain ones, at least one
-count in all; so "CO" and "NaCl" are left alone, and so is "A4", A being no element. A code that happens to be one
-("B12", "H1N1") is read the same way, letters and numbers, which is how it is read anyway.
+A formula is a run of element symbols, each with an optional count, in subscript digits or plain ones. It needs a
+count, or two symbols or more of which one has two letters ("NaCl", "HCl"); so "CO", "He" and "COVID" are left alone,
+and so is "A4", A being no element. A code that happens to be one ("B12", "H1N1") is read the same way, letters and
+numbers, which is how it is read anyway.
 """
 
 import re
@@ -29,7 +30,8 @@ def read_formulas(text, letter_word, number_words):
     symbol's names joined by a hyphen, and each count by `number_words` (an int -> words), all separated by spaces."""
     def read(m):
         formula = m.group(0)
-        if not re.search(_COUNT, formula):
+        symbols = re.findall(_SYMBOL, formula)
+        if not (re.search(_COUNT, formula) or (len(symbols) > 1 and any(len(x) == 2 for x in symbols))):
             return formula
         words = []
         for symbol, maybe_count in _PART_RE.findall(formula):

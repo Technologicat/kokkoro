@@ -16,13 +16,15 @@ def read(text):
     ("Ag2O", "A-G 2 O"),                # a two-letter symbol: its letters hyphen-joined
     ("Co2", "C-O 2"),                   # cobalt, two letters, against CO2's carbon and oxygen
     ("CO2", "C O 2"),
+    ("NaCl", "N-A C-L"),                # no count: two symbols, one of two letters
+    ("HCl", "H C-L"),
 ])
 def test_formula(text, expected):
     assert read(f"is {text} now") == f"is {expected} now"
 
 
 @pytest.mark.parametrize("text", [
-    "NaCl",    # no count: left to the G2P
+    "CO",      # no count, and no symbol of two letters
     "A4",      # A is no element
     "He",      # an element alone, or a word
     "COVID",   # letters that are not all element symbols
