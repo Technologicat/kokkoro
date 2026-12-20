@@ -58,3 +58,17 @@ def test_unidic_is_downloaded_once_when_missing(tmp_path, monkeypatch):
 def test_particle_before_a_number_stays_wa(g2p):
     phonemes = g2p("送料は3.5%です。")[0]
     assert "βa" in phonemes and "hasa" not in phonemes, phonemes
+
+
+def test_punctuation_reaches_the_phonemes(g2p):
+    assert g2p("今日は、晴れです。")[0] == "kʲoː βa, haɾe desɨ."
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("私は元気です。", "βataɕi βa ɡeŋkʲi desɨ."),        # watashi, not watakushi
+    ("私たちは学生です。", "βataɕitaʨi βa ɡakɯseː desɨ."),
+    ("良い天気です。", "ii teŋkʲi desɨ."),                # ii, not yoi
+    ("良かったです。", "jokaʔta desɨ."),                  # its other forms as the dictionary has them
+])
+def test_everyday_readings(g2p, text, expected):
+    assert g2p(text)[0] == expected

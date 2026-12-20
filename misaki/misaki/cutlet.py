@@ -276,7 +276,9 @@ class Cutlet:
         _ensure_unidic()
         self.tagger = Tagger()
         self.table = dict(HEPBURN) # make a copy so we can modify it
-        self.exceptions = {}
+        # Words whose dictionary reading is the formal or archaic one, read as everyday speech has them: 私 as
+        # watashi (not watakushi), 良い as ii (not yoi). Values are cutlet's phonemes.
+        self.exceptions = {"私": "βataɕi", "私たち": "βataɕitaʨi", "良い": "ii"}
 
     def __call__(self, text) -> Tuple[str, None]:
         """Build a complete string from input text."""
