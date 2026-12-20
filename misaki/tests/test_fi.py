@@ -75,6 +75,9 @@ class TestDatesAndTimes:
         ("09:05", "yhdeksän nolla viisi"),
         ("klo 24.00", "kello kaksikymmentäneljä"),
         ("klo 9.05–10.30", "kello yhdeksän nolla viisi viiva kymmenen kolmekymmentä"),
+        ("Kello on 9.30.", "Kello on yhdeksän kolmekymmentä."),
+        ("kello oli jo 23.45", "kello oli jo kaksikymmentäkolme neljäkymmentäviisi"),
+        ("kello on n. 9.30", "kello on noin yhdeksän kolmekymmentä"),
         ("12:30", "kaksitoista kolmekymmentä"),
     ])
     def test_time(self, text, expected):

@@ -22,6 +22,8 @@ In training, a speech recognizer's hearing picked among the readings a number al
   - A date written with the month's name (`19. joulukuuta 2026`) reads the same.
 
 - Clock times, after *klo* or *kello* (`klo 12.15`, `klo 9`), or written with a colon (`12:15`):
+  - Up to two short words may stand between *kello* and the time: `kello on 9.30`, `kello oli jo 9.30`,
+    `kello on n. 9.30` (*noin*).
   - `12.15` reads *kaksitoista viisitoista*.
   - `12.00` reads *kaksitoista*.
   - `12.05` reads *kaksitoista nolla viisi*.
@@ -347,17 +349,20 @@ def _valid_time(hours, minutes):
 
 
 _TIME = r"(\d{1,2})(?:[.:](\d{2}))?"
-_KLO_TIME_RE = re.compile(rf"\b([Kk]lo|[Kk]ello) {_TIME}(?: ?[-\u2013] ?{_TIME})?(?![\w:]|[.,]\d)")
+# The words that may stand between "kello" and the time it tells.
+_KLO_BETWEEN = r"(?: (?:on|oli|olisi|jo|nyt|vasta|noin|n\.)){0,2}"
+_KLO_TIME_RE = re.compile(rf"\b([Kk]lo|[Kk]ello)({_KLO_BETWEEN}) {_TIME}(?: ?[-\u2013] ?{_TIME})?(?![\w:]|[.,]\d)")
 _COLON_TIME_RE = re.compile(r"(?<![\w:.,])(\d{1,2}):(\d{2})(?![\w:]|[.,]\d)")
 
 
 def _read_times(text):
     def klo(m):
-        word, h1, m1, h2, m2 = m.groups()
+        word, between, h1, m1, h2, m2 = m.groups()
         if not _valid_time(h1, m1) or (h2 and not _valid_time(h2, m2)):
             return m.group(0)
         word = "Kello" if word[0].isupper() else "kello"
-        words = f"{word} {_time(h1, m1)}" + (f" {VIIVA} {_time(h2, m2)}" if h2 else "")
+        between = between.replace(" n.", " noin")
+        words = f"{word}{between} {_time(h1, m1)}" + (f" {VIIVA} {_time(h2, m2)}" if h2 else "")
         # A time written with a period ("klo 12.15.") may end the sentence on that same period.
         return words
 
