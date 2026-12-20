@@ -74,11 +74,17 @@ hf download Technologicat/Kokkoro-82M --exclude "train/*"
 
 ## The Finnish voices
 
-The voices are Kokoro's own, which are synthetic. No voice here is, or is made from, a recording of a real person's
-voice: Kokkoro's guidelines forbid making a usable voice of a real person.
+The voices are Kokoro's own, which are synthetic. How each speaks Finnish, by ear:
 
-By ear, 35 of the 54 voices speak Finnish cleanly, 3 nearly so (`ef_dora`, `ff_siwis`, `hm_omega`), and 16 with an
-audible echo.
+- **Clean** (35): `af_alloy`, `af_aoede`, `af_heart`, `af_kore`, `af_nicole`, `af_nova`, `af_sarah`, `af_sky`,
+  `am_echo`, `am_michael`, `am_onyx`, `am_santa`, `bf_isabella`, `bm_daniel`, `bm_fable`, `bm_george`, `bm_lewis`,
+  `em_alex`, `hf_alpha`, `hf_beta`, `if_sara`, `im_nicola`, `jf_alpha`, `jf_gongitsune`, `jf_nezumi`, `jf_tebukuro`,
+  `jm_kumo`, `pf_dora`, `zf_xiaoni`, `zf_xiaoxiao`, `zf_xiaoyi`, `zm_yunjian`, `zm_yunxi`, `zm_yunxia`,
+  `zm_yunyang`. Some of them sound band-limited, like an old phone line.
+- **Nearly clean** (3): `ef_dora`, `ff_siwis`, `hm_omega`.
+- **With slight artifacts** (16), heard most on the *s*: `af_bella`, `af_jessica`, `af_river`, `am_adam`, `am_eric`,
+  `am_fenrir`, `am_liam`, `am_puck`, `bf_alice`, `bf_emma`, `bf_lily`, `em_santa`, `hm_psi`, `pm_alex`, `pm_santa`,
+  `zf_xiaobei`.
 
 ## Training checkpoints
 
@@ -116,5 +122,3 @@ Apache License 2.0 (`LICENSE`), for the Finnish model and for the mirrored files
   Human-Level Text-to-Speech through Style Diffusion and Adversarial Training with Large Speech Language Models*,
   NeurIPS 2023 ([arXiv:2306.07691](https://arxiv.org/abs/2306.07691)).
 - The speakers of Common Voice, LibriVox and VoxPopuli.
-
-*(The funding acknowledgement to come.)*
