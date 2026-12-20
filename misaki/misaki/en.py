@@ -90,6 +90,8 @@ POWER_WORDS = {2: "squared", 3: "cubed"}
 
 # A number and a unit expression after it. Not after a currency sign, where "m" is millions ("$5m", "£2 m"), and not
 # "pm", a time of day in English ("5 pm").
+# TODO: "pm" is also the picometer, so a physics text's "5 pm" is read as a time of day. Telling the two apart needs
+# the context (a clock time nearby, or a physics text), which these rules do not see.
 UNIT_MEASURE_RE = re.compile(rf"(?<![\w.,$£€¥])(\d+(?:[.,]\d+)*) ?(?!pm\b)({units.EXPRESSION}){units.EXPRESSION_END}")
 
 
