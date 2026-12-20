@@ -81,7 +81,7 @@ In training, a speech recognizer's hearing picked among the readings a number al
     from `AFTER_NUMBER`.
 
 - Acronyms are two or more capitals, with or without a case ending and its colon (`EU`, `EUn`, `EU:n`):
-  - From the table in `data/fi_abbreviations.tsv`, which gives each a reading, and the stem a case ending attaches
+  - From the table in `data/fi_readings.tsv`, which gives each a reading, and the stem a case ending attaches
     to.
   - Not in the table, two letters: spelled letter by letter.
   - Not in the table, three or more:
@@ -759,7 +759,7 @@ _ACRONYM_RE = re.compile(r"(?<![\w:])([A-ZÅÄÖ]{2,})(:?)([a-zäö]*)(?![\w:])"
 
 
 def _load_acronyms():
-    with (importlib.resources.files(data) / "fi_abbreviations.tsv").open(encoding="utf-8") as f:
+    with (importlib.resources.files(data) / "fi_readings.tsv").open(encoding="utf-8") as f:
         return {r["abbreviation"]: (r["reading"], r["stem"]) for r in csv.DictReader(f, delimiter="\t")}
 
 
@@ -825,7 +825,7 @@ def _abbreviation_ending_case(ending):
 
 # The forms of a company or an association after its name, as written in either capitalization ("Oy", "OY"); "ry"
 # also in lowercase, as it is usually written, but not "ay", which begins *ay-liike*. Read as spelled acronyms, as
-# they are said (`Nokia Oyj:n`: *oo-yy-jiin*), from `data/fi_abbreviations.tsv`.
+# they are said (`Nokia Oyj:n`: *oo-yy-jiin*), from `data/fi_readings.tsv`.
 _COMPANY_RE = re.compile(r"(?<![\w:\-])(Oyj|OYJ|Oy|OY|Ky|KY|Ay|AY|ry|Ry|RY)(?::([a-zäö]+))?(?![\w:\-])")
 
 

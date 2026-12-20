@@ -382,7 +382,7 @@ def test_a_zero_width_space_in_the_text_is_not_a_part_mark():
     assert normalize_text_fi("puna\u200bviini") == "punaviini"
 
 
-@pytest.mark.parametrize("name", ["fi_abbreviations.tsv", "fi_expansions.tsv"])
+@pytest.mark.parametrize("name", ["fi_readings.tsv", "fi_expansions.tsv"])
 def test_tables_are_sorted_without_duplicates(name):
     # Alphabetical, case-insensitively, so that a contributor can see at a glance whether an abbreviation is there.
     import importlib.resources

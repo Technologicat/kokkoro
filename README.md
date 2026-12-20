@@ -207,8 +207,15 @@ rules, and a rule meets only the cases someone thought of. If it reads something
 - **what Kokkoro said**: a recording, or the phonemes, from `pipeline.g2p(text)[0]`;
 - **what a native speaker says**.
 
-A missing or wrongly read abbreviation can also go straight into the tables in `misaki/misaki/data/`
-(`fi_abbreviations.tsv`, `fi_expansions.tsv`), as a pull request.
+A missing or wrongly read Finnish abbreviation can also go straight into a table in `misaki/misaki/data/`, as a pull
+request. Which one, you can tell by saying the abbreviation aloud:
+
+- **You say its letters, or the abbreviation itself as a word** (`EU`: *ee-uu*; `NATO`: *nato*): `fi_readings.tsv`,
+  its reading and the stem a case ending attaches to (`EU:n`: *ee-uun*).
+- **You say the words it stands for** (`KD`: *kristillisdemokraatit*): `fi_expansions.tsv`, the words in every case,
+  which real words need, inflecting irregularly.
+
+The tables are in alphabetical order; [`misaki/misaki/data/README.md`](misaki/misaki/data/README.md) has the columns.
 
 ## Guidelines
 
