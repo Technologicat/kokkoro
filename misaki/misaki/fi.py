@@ -59,6 +59,10 @@ In training, a speech recognizer's hearing picked among the readings a number al
 
 - Shapes of numbers:
   - Below 10 000, a number is one word (*kaksituhattayksi*), as Finnish writes it.
+    - Spoken, each of its parts (thousands, hundreds, tens, ones; a teen as one) has a stress of its own (*ˈyhdeksänsataa
+      ˈyhdeksänkymmentä ˈseitsemän*),
+    - but a year's thousands part a secondary one (`vuonna 1995`: *tˌuhat ˈyhdeksänsataa ˈyhdeksänkymmentä ˈviisi*).
+      A year is a date's, one after *vuonna*, one before *-luku* (`1990-luvulla`) or *eaa.* or *jaa.*
   - Four-digit years are read whole, not by halves.
   - A decimal inflects in both of its parts, its fraction after *pilkku* (`-12,3 asteeseen`: *miinus kahteentoista
     pilkku kolmeen asteeseen*); its leading zeros stay nominative, each a *nolla* (`3,008 asteeseen`: *kolmeen pilkku
@@ -93,15 +97,18 @@ In training, a speech recognizer's hearing picked among the readings a number al
 **Stress**: espeak-ng stresses every part of a hyphenated word as primary (*ee-uu*). Finnish gives a compound's
 later parts a secondary stress, so every primary stress after the first is demoted.
 
-**An invisible character inside the module**: while the text is normalized, a word that belongs to a number and is
-said without a stress of its own carries an invisible separator, U+2063 (`_SECONDARY_MARK`), so that `FIG2P` can give
-it a secondary stress and tell it from the same word written in the text:
-- The words spoken for a range's dash and a decimal point (*viiva*, *pilkku*): "kaksi viiva kolme", not "kaksi VIIVA
-  kolme".
-- The first word of a unit after a number: "kaksitoista kilometrin matka", not "kaksitoista KILOMETRIN matka".
+**Two invisible characters inside the module**, which tell `FIG2P` how to stress what the normalizer wrote:
+- **U+2063 (`_SECONDARY_MARK`)** marks a word that belongs to a number and is said without a stress of its own, so that
+  `FIG2P` can give it a secondary stress and tell it from the same word written in the text:
+  - The words spoken for a range's dash and a decimal point (*viiva*, *pilkku*): "kaksi viiva kolme", not "kaksi
+    VIIVA kolme".
+  - The first word of a unit after a number: "kaksitoista kilometrin matka", not "kaksitoista KILOMETRIN matka".
+  - A year's thousands part (below).
+- **U+200B (`_PART_MARK`)**, the zero-width space, joins the parts of a numeral, which Finnish writes as one word, so
+  that `FIG2P` can give espeak each part as a word to stress.
 
-It never leaves the module: `normalize_text_fi` strips it from what it returns, and `FIG2P` before espeak sees the
-text. Code that adds a rule writing either operator word between numbers must use `VIIVA` and `PILKKU`, or the regexes
+Neither leaves the module: `normalize_text_fi` strips both from what it returns, and `FIG2P` before espeak sees the
+text; a zero-width space already in the text is removed first. Code that adds a rule writing either operator word between numbers must use `VIIVA` and `PILKKU`, or the regexes
 that look for a range's first number will not match.
 """
 
@@ -125,6 +132,10 @@ __all__ = ["normalize_text_fi", "FIG2P"]
 # a secondary stress: the words spoken for a range's dash and a decimal point ("kaksi viiva kolme"), and the first
 # word of a unit after a number ("kaksitoista kilometrin matka").
 _SECONDARY_MARK = "\u2063"
+# Between the parts of a numeral, which Finnish writes as one word (*tuhat|yhdeksänsataa|yhdeksänkymmentä|viisi*), so
+# that `FIG2P` can give espeak each part as a word of its own, to stress: a zero-width space (U+200B), a place a word
+# may break.
+_PART_MARK = "\u200b"
 VIIVA = "viiva" + _SECONDARY_MARK
 PILKKU = "pilkku" + _SECONDARY_MARK
 
@@ -301,14 +312,41 @@ _ENDING_CASES = [("ssa", "inessive"), ("ssä", "inessive"), ("sta", "elative"), 
                  ("a", "partitive"), ("ä", "partitive")]
 
 
-def _cardinal(n, case="nominative"):
-    words = num2words(int(n), lang="fi", case=case)
-    return words.replace(" ", "") if int(n) < 10000 else words
+def _parts(n):
+    """`n` (below 10 000) as the numbers its words are made of: thousands, hundreds, tens and ones, a teen as one
+    (1995: 1000, 900, 90, 5; 2026: 2000, 20, 6; 13: 13)."""
+    parts = [n // 1000 * 1000] if n >= 1000 else []
+    if n % 1000 >= 100:
+        parts.append(n % 1000 // 100 * 100)
+    rest = n % 100
+    if rest >= 20:
+        parts += [rest // 10 * 10] + ([rest % 10] if rest % 10 else [])
+    elif rest:
+        parts.append(rest)
+    return parts or [0]
+
+
+def _numeral(n, case, to, year):
+    n = int(n)
+    if n >= 10000:
+        return num2words(n, lang="fi", to=to, case=case)
+    # One word, as Finnish writes it, its parts joined by `_PART_MARK`, so that `FIG2P` can stress each (an inflected
+    # numeral is its parts inflected, joined: checked for every number below 10 000, in every case). A year's
+    # thousands part is said without a stress of its own (tˌuhat ˈyhdeksänsataa ˈyhdeksänkymmentä ˈviisi).
+    words = [num2words(part, lang="fi", to=to, case=case).replace(" ", "") for part in _parts(n)]
+    if year and n >= 1000 and len(words) > 1:
+        words[0] += _SECONDARY_MARK
+    return _PART_MARK.join(words)
+
+
+def _cardinal(n, case="nominative", *, year=False):
+    """`n` in words, in `case`; with `year`, read as a year, its thousands part at a secondary stress."""
+    return _numeral(n, case, "cardinal", year)
 
 
 def _ordinal(n, case="nominative"):
-    words = num2words(int(n), lang="fi", to="ordinal", case=case)
-    return words.replace(" ", "") if int(n) < 10000 else words
+    """`n` as an ordinal in words, in `case`."""
+    return _numeral(n, case, "ordinal", False)
 
 
 def _fraction(digits, case="nominative"):
@@ -337,7 +375,7 @@ def _keeps_period(text, end):
 
 def _date(day, month, year):
     words = f"{_ordinal(day)} {MONTHS[month - 1]}"
-    return f"{words} {_cardinal(year)}" if year else words
+    return f"{words} {_cardinal(year, year=True)}" if year else words
 
 
 _ISO_DATE_RE = re.compile(r"(?<![\w.:\-])(\d{4})-(\d{2})-(\d{2})(?![\w\-])")
@@ -432,7 +470,7 @@ def _read_around_numbers(text):
 
     def after_number(m):  # the year in the nominative, whatever the words after it would make of it
         number, key = m.groups()
-        words = f"{_cardinal(number)} {AFTER_NUMBER[key]}"
+        words = f"{_cardinal(number, year=True)} {AFTER_NUMBER[key]}"
         return words + ("." if key.endswith(".") and _keeps_period(m.string, m.end()) else "")
 
     return _AFTER_NUMBER_RE.sub(after_number, _BEFORE_NUMBER_RE.sub(before_number, text))
@@ -600,6 +638,8 @@ def _read_units(text):
 _NUMBER_RE = re.compile(r"(?<![\w,.:])([A-Za-zÅÄÖåäö]?)(\d+)(?:,(\d+))?(?::?([a-zäö]{1,6}))?(\.?)(?!\w|[.,]\d)")
 _HYPHENATED_RE = re.compile(r"-[^\W\d_]")  # a compound's head after the number: "11-vuotiaana"
 _ELIDED_RE = re.compile(r"- (?:ja|tai) ")  # "12- ja 13-vuotiaita"
+_DECADE_RE = re.compile(r"-lu[kv]u")  # "1990-luvulla", "1800-luku"
+_YEAR_BEFORE_RE = re.compile(r"\b[Vv]uonna $")  # "vuonna 1995"
 
 _nlp = None
 
@@ -614,9 +654,10 @@ def _parse(text):
         if not spacy.util.is_package(name):
             spacy.cli.download(name)
         _nlp = spacy.load(name)
-    # spaCy keeps the secondary-stress mark inside the token of the word it is on, which then parses as another word
-    # ("astetta" as a proper noun in the nominative); a space in its place keeps every offset where it was.
-    return _nlp(text.replace(_SECONDARY_MARK, " "))
+    # spaCy keeps an invisible mark inside the token of the word it is on, which then parses as another word ("astetta"
+    # with the secondary-stress mark: a proper noun in the nominative); a space in its place keeps every offset where
+    # it was.
+    return _nlp(text.replace(_SECONDARY_MARK, " ").replace(_PART_MARK, " "))
 
 
 def _ending_case(ending):
@@ -690,7 +731,8 @@ def _read_numbers(text):
         elif ending:
             words = _cardinal(whole) + ending
         elif not period and _HYPHENATED_RE.match(after):
-            words, end = _cardinal(whole), m.end() + 1  # joined to its head, the hyphen dropped
+            # joined to its head, the hyphen dropped; a decade or a century (1990-luvulla) is a year
+            words, end = _cardinal(whole, year=bool(_DECADE_RE.match(after))), m.end() + 1
         elif not period and _ELIDED_RE.match(after):
             words = _cardinal(whole)
         elif ordinal_period:
@@ -700,7 +742,8 @@ def _read_numbers(text):
             # A range's first number takes the case of its second ("2 viiva 5 viikon": *kahden viiva viiden*).
             maybe_next = matches[i + 1] if i + 1 < len(matches) else None
             is_range_start = maybe_next is not None and text[m.end():maybe_next.start()] == f" {VIIVA} "
-            words = _cardinal(whole, _number_case(maybe_next if is_range_start else m, doc))
+            words = _cardinal(whole, _number_case(maybe_next if is_range_start else m, doc),
+                              year=bool(_YEAR_BEFORE_RE.search(text[:m.start()])))
         if prefix:
             words = f"{LETTER_NAMES.get(prefix.upper(), prefix)} {words}"
         parts += [text[last:m.start()], words + ("" if ordinal_period else period)]
@@ -810,12 +853,12 @@ def _read_acronyms(text):
 def normalize_text_fi(text):
     """`text` with its numbers, dates, times, units and abbreviations written out as Finnish words. Without the
     invisible mark for a secondary stress (U+2063) the module uses inside; `_normalize` keeps it."""
-    return _normalize(text).replace(_SECONDARY_MARK, "")
+    return _normalize(text).replace(_SECONDARY_MARK, "").replace(_PART_MARK, "")
 
 
 def _normalize(text):
     """`normalize_text_fi`, the words to stress secondarily marked (`_SECONDARY_MARK`)."""
-    text = plain_hyphens(text)
+    text = plain_hyphens(text).replace(_PART_MARK, "")  # a zero-width space in the text is no mark of ours
     text = read_formulas(text, lambda c: LETTER_NAMES[c.upper()], _cardinal)  # before the numbers and acronyms
     text = join_grouped_thousands(text)
     text = read_phone_numbers(text, DIGIT_WORDS)
@@ -859,7 +902,7 @@ class FIG2P:
         return self.espeak(text)[0] if text.strip() else ""
 
     def __call__(self, text) -> Tuple[str, None]:
-        text = _normalize(text)
+        text = _normalize(text).replace(_PART_MARK, " ")  # a numeral's parts, each a word to stress
         words = text.split()
         secondary = {k for k, w in enumerate(words) if _SECONDARY_MARK in w}  # before any punctuation after it
         text = text.replace(_SECONDARY_MARK, "")

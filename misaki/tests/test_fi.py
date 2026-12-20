@@ -355,3 +355,28 @@ def test_unit_after_a_number_has_a_secondary_stress(g2p):
 
 def test_secondary_mark_is_not_in_the_normalized_text():
     assert "\u2063" not in normalize_text_fi("Se kestää 2–3 tuntia, 9,81 metriä, 12 km.")
+
+
+def test_a_numerals_parts_join_to_the_word():
+    # The numeral is written as its parts, which FIG2P stresses each; joined, they must be the word num2words writes.
+    from num2words import num2words
+    from misaki.fi import _PART_MARK, _SECONDARY_MARK, _cardinal, _ordinal
+    for case in ("nominative", "genitive", "partitive", "illative", "inessive", "essive", "translative"):
+        for n in range(0, 10000, 7):  # every residue of each part, in a few seconds
+            for numeral, to in ((_cardinal(n, case, year=True), "cardinal"), (_ordinal(max(n, 1), case), "ordinal")):
+                word = numeral.replace(_PART_MARK, "").replace(_SECONDARY_MARK, "")
+                whole = num2words(max(n, 1) if to == "ordinal" else n, lang="fi", to=to, case=case).replace(" ", "")
+                assert word == whole, (n, case, to)
+
+
+def test_each_part_of_a_numeral_has_a_stress_and_a_years_thousand_a_secondary(g2p):
+    phonemes = g2p("Tiheys on 997 kg/m³.")[0]
+    assert "ˈyhdeksˌænsataː ˈyhdeksˌæŋkymmˌentæ sˈeitsemæŋ" in phonemes, phonemes
+    phonemes = g2p("Vuonna 1995 talvi oli kylmä.")[0]
+    assert "tˌuhat ˈyhdeksˌænsataː ˈyhdeksˌæŋkymmˌentæ vˈiːsɪ" in phonemes, phonemes
+    assert "kˌaksɪtuhˌatːa kˈaksɪkˌymmentæ kˈuːsɪ" in g2p("Kokous on 19.12.2026.")[0]   # a date's year
+    assert g2p("Hinta on 1500 euroa.")[0].count("tˈuhat") == 1   # an amount keeps its thousand
+
+
+def test_a_zero_width_space_in_the_text_is_not_a_part_mark():
+    assert normalize_text_fi("puna\u200bviini") == "punaviini"
