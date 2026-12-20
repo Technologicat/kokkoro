@@ -10,6 +10,8 @@ from kokoro import KPipeline, catalogue
 
 from tinymodel import CONFIG, as_kikiri_pth, random_model, state
 
+OTHER_REPO = "hexgrad/Kokoro-82M-v1.1-zh"
+
 
 def test_finnish_voices():
     heart = catalogue.lookup("F", "af_heart")
@@ -25,15 +27,32 @@ def test_finnish_voices():
 
 def test_german_voices_and_aliases():
     victoria = catalogue.lookup("d", "df_victoria")
-    assert victoria.repo_id == "kikiri-tts/kikiri-german-victoria"
+    assert victoria.repo_id == catalogue.KOKKORO_REPO
+    assert victoria.model == "de/kikiri-german-victoria-ep10.safetensors"
     assert catalogue.lookup("d", "kikiri-german-victoria") == victoria
     assert catalogue.lookup("d", "kikiri-german-martin") == catalogue.lookup("d", "dm_martin")
     assert catalogue.lookup("d", "af_heart") is None
 
 
-def test_languages_the_catalogue_does_not_choose_for():
-    assert catalogue.lookup("a", "af_heart") is None
-    assert catalogue.lookup("j", "jf_alpha") is None
+def test_kokoros_own_languages_from_the_mirror():
+    heart = catalogue.lookup("a", "af_heart")
+    assert heart == catalogue.Entry(catalogue.KOKKORO_REPO, "kokoro/kokoro-v1_0.safetensors",
+                                    "voices/af_heart.safetensors")
+    # One model for all of Kokoro's languages, and the same voicepack whichever language a voice speaks.
+    assert catalogue.lookup("j", "jf_alpha").model == heart.model
+    assert catalogue.lookup("j", "af_heart") == heart
+    assert catalogue.lookup("a", "af_nosuchvoice") is None
+
+
+def test_another_repository_keeps_upstreams_path():
+    zh = "hexgrad/Kokoro-82M-v1.1-zh"
+    assert catalogue.lookup("z", "zf_xiaobei", repo_id=zh) is None
+    assert catalogue.default_entry("z", repo_id=zh) is None
+    assert catalogue.lookup("z", "zf_xiaobei") is not None, \
+        "Kokoro-82M's own repository is not looked up either, so this fixture cannot show the other one's exclusion"
+    # Finnish and German are Kokkoro's own, whatever the pipeline's repository.
+    assert catalogue.lookup("F", "af_heart", repo_id=zh) == catalogue.lookup("F", "af_heart")
+    assert catalogue.default_entry("de", repo_id=zh) == catalogue.lookup("d", "df_victoria")
 
 
 @pytest.fixture
@@ -43,8 +62,9 @@ def hub(tmp_path, monkeypatch):
     files = {}
     config = tmp_path / "config.json"
     config.write_text(json.dumps(CONFIG))
+    files[(catalogue.KOKKORO_REPO, "config.json")] = config
     files[(catalogue.KOKORO_REPO, "config.json")] = config
-    entries = {catalogue.lookup("F", v) for v in catalogue.KOKORO_VOICES}
+    entries = {catalogue.lookup(code, v) for code in ("F", "a") for v in catalogue.KOKORO_VOICES}
     entries |= {catalogue.lookup("d", v) for v in ("df_victoria", "dm_martin")}
     states = {}
     for seed, key in enumerate(sorted({(e.repo_id, e.model) for e in entries})):
@@ -57,10 +77,20 @@ def hub(tmp_path, monkeypatch):
         path = tmp_path / f"voice{seed}.pt"
         torch.save(torch.full((4, 1, 8), float(seed)), path)
         files[(entry.repo_id, entry.voice)] = path
-    # A voice the catalogue does not list, from the pipeline's own repository, as upstream Kokoro loads one.
+    # A voice the catalogue does not list, from the pipeline's own repository, as upstream Kokoro loads one; and
+    # another repository's model and voice, which the catalogue does not stand in for.
     path = tmp_path / "xf_test.pt"
     torch.save(torch.zeros(4, 1, 8), path)
     files[(catalogue.KOKORO_REPO, "voices/xf_test.pt")] = path
+    other = random_model(97)
+    path = tmp_path / "other.pth"
+    as_kikiri_pth(other, path, drop_norm_affines=False)
+    files[(OTHER_REPO, "config.json")] = config
+    files[(OTHER_REPO, "kokoro-v1_1-zh.pth")] = path
+    states[(OTHER_REPO, "kokoro-v1_1-zh.pth")] = state(other)
+    path = tmp_path / "other_voice.pt"
+    torch.save(torch.ones(4, 1, 8), path)
+    files[(OTHER_REPO, "voices/zf_001.pt")] = path
     downloads = []
 
     def hf_hub_download(*, repo_id, filename):
@@ -69,6 +99,7 @@ def hub(tmp_path, monkeypatch):
             raise FileNotFoundError(f"not on the fake hub: {repo_id}/{filename}")
         return str(files[(repo_id, filename)])
     monkeypatch.setattr("kokoro.pipeline.hf_hub_download", hf_hub_download)
+    monkeypatch.setattr("kokoro.model.hf_hub_download", hf_hub_download)
     return downloads, states
 
 
@@ -80,9 +111,29 @@ def same(model, expected):
 def test_a_pipeline_loads_its_default_voice_model_and_nothing_else(hub):
     downloads, states = hub
     pipeline = KPipeline(lang_code="de", repo_id=catalogue.KOKORO_REPO, device="cpu")
-    victoria = ("kikiri-tts/kikiri-german-victoria", "kikiri_german_victoria_ep10.pth")
+    victoria = (catalogue.KOKKORO_REPO, "de/kikiri-german-victoria-ep10.safetensors")
     assert same(pipeline.model, states[victoria])
-    assert set(downloads) == {(catalogue.KOKORO_REPO, "config.json"), victoria}
+    assert set(downloads) == {(catalogue.KOKKORO_REPO, "config.json"), victoria}
+
+
+def test_kokoros_languages_load_from_the_mirror(hub):
+    downloads, states = hub
+    pipeline = KPipeline(lang_code="ja", repo_id=catalogue.KOKORO_REPO, device="cpu")
+    kokoro = (catalogue.KOKKORO_REPO, "kokoro/kokoro-v1_0.safetensors")
+    assert same(pipeline.model, states[kokoro])
+    assert pipeline.model_for("jf_alpha") is pipeline.model
+    pipeline.load_voice("jf_alpha")
+    assert set(downloads) == {(catalogue.KOKKORO_REPO, "config.json"), kokoro,
+                              (catalogue.KOKKORO_REPO, "voices/jf_alpha.safetensors")}
+
+
+def test_another_repository_loads_as_upstream(hub):
+    downloads, states = hub
+    pipeline = KPipeline(lang_code="en-us", repo_id=OTHER_REPO, device="cpu")  # en-us: zh needs an extra
+    assert same(pipeline.model, states[(OTHER_REPO, "kokoro-v1_1-zh.pth")])
+    assert pipeline.model_for("zf_001") is pipeline.model
+    pipeline.load_voice("zf_001")
+    assert {repo for repo, _ in downloads} == {OTHER_REPO}, downloads
 
 
 def test_each_voice_speaks_with_its_own_model(hub):
@@ -90,10 +141,10 @@ def test_each_voice_speaks_with_its_own_model(hub):
     pipeline = KPipeline(lang_code="de", repo_id=catalogue.KOKORO_REPO, device="cpu")
     martin = pipeline.model_for("dm_martin")
     assert martin is not pipeline.model
-    assert same(martin, states[("kikiri-tts/kikiri-german-martin", "kikiri_german_martin_ep10.pth")])
+    assert same(martin, states[(catalogue.KOKKORO_REPO, "de/kikiri-german-martin-ep10.safetensors")])
     # Loaded once, then kept; under its alias it is the same model.
     assert pipeline.model_for("kikiri-german-martin") is martin
-    assert downloads.count(("kikiri-tts/kikiri-german-martin", "kikiri_german_martin_ep10.pth")) == 1
+    assert downloads.count((catalogue.KOKKORO_REPO, "de/kikiri-german-martin-ep10.safetensors")) == 1
     # A blend of two voices with different models falls back to the pipeline's.
     assert pipeline.model_for("df_victoria,dm_martin") is pipeline.model
 
@@ -124,12 +175,22 @@ def test_synthesis_uses_the_voices_model_and_voicepack(hub, monkeypatch):
     monkeypatch.setattr(KPipeline, "infer", staticmethod(lambda model, ps, pack, speed: used.append((model, pack))))
     list(pipeline("Guten Tag.", voice="kikiri-german-martin"))
     assert used and all(model is pipeline.model_for("dm_martin") for model, _ in used)
-    assert ("kikiri-tts/kikiri-german-martin", "voices/martin.pt") in downloads
+    assert (catalogue.KOKKORO_REPO, "voices/dm_martin.safetensors") in downloads
     # An explicit model overrides the catalogue's.
     other = random_model(98)
     used.clear()
     list(pipeline("Guten Tag.", voice="dm_martin", model=other))
     assert used and all(model is other for model, _ in used)
+
+
+def test_language_mismatch_warning_in_kokoros_languages(hub, monkeypatch):
+    warnings = []
+    monkeypatch.setattr("kokoro.pipeline.logger.warning", lambda message, *args, **kwargs: warnings.append(message))
+    pipeline = KPipeline(lang_code="ja", repo_id=catalogue.KOKORO_REPO, device="cpu")
+    pipeline.load_voice("jf_alpha")
+    assert not [w for w in warnings if "mismatch" in str(w)], warnings
+    pipeline.load_voice("af_heart")
+    assert [w for w in warnings if "mismatch" in str(w)], "an American voice in a Japanese pipeline did not warn"
 
 
 def test_no_language_mismatch_warning_for_a_catalogue_voice(hub, monkeypatch):
@@ -151,13 +212,14 @@ def test_files_for_a_language():
     assert (catalogue.KOKKORO_REPO, "fi/kokkoro-fi-v1_0-ep8.safetensors") in finnish
     assert len([f for f in finnish if f[1].startswith("voices/")]) == len(catalogue.KOKORO_VOICES)
     german = catalogue.files_for("de")
-    assert {repo for repo, _ in german} == {
-        catalogue.KOKORO_REPO, "kikiri-tts/kikiri-german-victoria", "kikiri-tts/kikiri-german-martin"}
-    # A language the catalogue does not cover: Kokoro-82M's model, and the voices named for the language.
+    assert {repo for repo, _ in german} == {catalogue.KOKKORO_REPO}
+    assert (catalogue.KOKKORO_REPO, "de/kikiri-german-martin-ep10.safetensors") in german
+    # Kokoro's own languages: Kokoro-82M's model, and the voices named for the language, from the mirror.
     japanese = catalogue.files_for("ja")
-    assert (catalogue.KOKORO_REPO, "kokoro-v1_0.pth") in japanese
+    assert {repo for repo, _ in japanese} == {catalogue.KOKKORO_REPO}
+    assert (catalogue.KOKKORO_REPO, "kokoro/kokoro-v1_0.safetensors") in japanese
     assert {f for _, f in japanese if f.startswith("voices/")} == {
-        f"voices/{v}.pt" for v in ("jf_alpha", "jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo")}
+        f"voices/{v}.safetensors" for v in ("jf_alpha", "jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo")}
     with pytest.raises(ValueError):
         catalogue.files_for("xx")
 
@@ -177,7 +239,7 @@ def test_cli_download(monkeypatch, capsys):
     monkeypatch.setattr("kokoro.catalogue.hf_hub_download", lambda *, repo_id, filename: f"/cache/{filename}")
     monkeypatch.setattr(sys, "argv", ["kokoro", "--download", "de"])
     main()
-    assert "/cache/voices/martin.pt" in capsys.readouterr().out.split("\n")
+    assert "/cache/voices/dm_martin.safetensors" in capsys.readouterr().out.split("\n")
 
 
 def test_voices_for_a_language():

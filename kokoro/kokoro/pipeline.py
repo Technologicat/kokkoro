@@ -122,9 +122,9 @@ class KPipeline:
                     device = 'cpu'
             self.device = device
             try:
-                maybe_default = catalogue.DEFAULT_VOICES.get(lang_code)
-                if maybe_default is not None:
-                    self.model = self._load_model(catalogue.lookup(lang_code, maybe_default))
+                maybe_entry = catalogue.default_entry(lang_code, repo_id=repo_id)
+                if maybe_entry is not None:
+                    self.model = self._load_model(maybe_entry)
                 else:
                     self.model = KModel(repo_id=repo_id).to(device).eval()
             except RuntimeError as e:
@@ -188,7 +188,7 @@ class KPipeline:
         model if they share one, else with the pipeline's."""
         if not self._per_voice or not isinstance(voice, str):
             return self.model
-        entries = {catalogue.lookup(self.lang_code, v) for v in voice.split(',')}
+        entries = {catalogue.lookup(self.lang_code, v, repo_id=self.repo_id) for v in voice.split(',')}
         if len(entries) != 1 or None in entries:
             return self.model
         return self._load_model(entries.pop())
@@ -197,14 +197,18 @@ class KPipeline:
         voice = catalogue.canonical(voice)
         if voice in self.voices:
             return self.voices[voice]
-        maybe_entry = catalogue.lookup(self.lang_code, voice)
+        maybe_entry = catalogue.lookup(self.lang_code, voice, repo_id=self.repo_id)
         if voice.endswith(('.pt', '.safetensors')):
             f = voice
-        elif maybe_entry is not None:
-            f = hf_hub_download(repo_id=maybe_entry.repo_id, filename=maybe_entry.voice)
         else:
-            f = hf_hub_download(repo_id=self.repo_id, filename=f'voices/{voice}.pt')
-            if not voice.startswith(self.lang_code):
+            if maybe_entry is not None:
+                f = hf_hub_download(repo_id=maybe_entry.repo_id, filename=maybe_entry.voice)
+            else:
+                f = hf_hub_download(repo_id=self.repo_id, filename=f'voices/{voice}.pt')
+            # Every voice the catalogue lists for a language whose models it chooses per voice speaks that language;
+            # elsewhere a voice's own language is the one its name begins with.
+            own = maybe_entry is not None and self.lang_code in catalogue.DEFAULT_VOICES
+            if not own and not voice.startswith(self.lang_code):
                 v = LANG_CODES.get(voice, voice)
                 p = LANG_CODES.get(self.lang_code, self.lang_code)
                 logger.warning(f'Language mismatch, loading {v} voice into {p} pipeline.')
