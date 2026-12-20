@@ -143,8 +143,12 @@ move); the voicepack extractor loads safely and converges the spectral norms ([k
 
 **kokoro and misaki**: packaged together as Kokkoro, for Python 3.11 to 3.15; their `__version__` is Kokkoro's;
 misaki's transformer-based English G2P and its Hebrew are dropped (their dependencies do not install on the newer
-Pythons). *(The checkpoint loader and the voice catalogue to come.)*
+Pythons). *(The voice catalogue to come.)*
 
+- **Weights in safetensors as well as PyTorch's pickles**, model files and voicepacks alike (`kokoro/weights.py`,
+  which also converts a `.pth` or `.pt` to safetensors). A model file now loads strictly, and kikiri-tts's files load
+  too: Kokoro's loader fell back to skipping whatever tensor did not match, which would have left those layers
+  untrained, and kikiri names its weights differently (weight norm under PyTorch's newer names).
 - **Finnish**, as `lang_code='fi'` (internally `F`: `f` is French's). Kokoro lowercased every language code, which
   would have made `F` French; a code is now lowercased only when it is not a known one, so `'A'` still means
   American English. misaki's Finnish G2P (`misaki/fi.py`, its rules in the module's docstring) writes out numbers in

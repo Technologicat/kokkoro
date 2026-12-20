@@ -1,4 +1,5 @@
 from .model import KModel
+from .weights import read_voice
 from dataclasses import dataclass
 from huggingface_hub import hf_hub_download
 from loguru import logger
@@ -163,7 +164,7 @@ class KPipeline:
     def load_single_voice(self, voice: str):
         if voice in self.voices:
             return self.voices[voice]
-        if voice.endswith('.pt'):
+        if voice.endswith(('.pt', '.safetensors')):
             f = voice
         else:
             f = hf_hub_download(repo_id=self.repo_id, filename=f'voices/{voice}.pt')
@@ -171,7 +172,7 @@ class KPipeline:
                 v = LANG_CODES.get(voice, voice)
                 p = LANG_CODES.get(self.lang_code, self.lang_code)
                 logger.warning(f'Language mismatch, loading {v} voice into {p} pipeline.')
-        pack = torch.load(f, weights_only=True)
+        pack = read_voice(f)
         self.voices[voice] = pack
         return pack
 
