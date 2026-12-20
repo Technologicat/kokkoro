@@ -82,7 +82,7 @@ The voices are Kokoro's own, which are synthetic. How each speaks Finnish, by ea
   `jm_kumo`, `pf_dora`, `zf_xiaoni`, `zf_xiaoxiao`, `zf_xiaoyi`, `zm_yunjian`, `zm_yunxi`, `zm_yunxia`,
   `zm_yunyang`. Some of them sound band-limited, like an old phone line.
 - **Nearly clean** (3): `ef_dora`, `ff_siwis`, `hm_omega`.
-- **With slight artifacts** (16), heard most on the *s*: `af_bella`, `af_jessica`, `af_river`, `am_adam`, `am_eric`,
+- **With slight artifacts** (16), heard most on a long *s*: `af_bella`, `af_jessica`, `af_river`, `am_adam`, `am_eric`,
   `am_fenrir`, `am_liam`, `am_puck`, `bf_alice`, `bf_emma`, `bf_lily`, `em_santa`, `hm_psi`, `pm_alex`, `pm_santa`,
   `zf_xiaobei`.
 
