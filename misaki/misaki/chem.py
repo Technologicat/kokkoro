@@ -2,9 +2,11 @@
 element's symbol spelled out and the count after it ("hoo kaksi oo", "H two O").
 
 A formula is a run of element symbols, each with an optional count, in subscript digits or plain ones. It needs a
-count, or two symbols or more of which one has two letters ("NaCl", "HCl"); so "CO", "He" and "COVID" are left alone,
-and so is "A4", A being no element. A code that happens to be one ("B12", "H1N1") is read the same way, letters and
-numbers, which is how it is read anyway.
+count, or else two symbols or more ending in one of two letters ("NaCl", "HCl", "KBr") or in a hydroxide ("NaOH").
+So "CO", "He" and "COVID" are left alone, and so is "A4", A being no element; and so are the words that end in a
+single capital, as an organization's abbreviation does ("TaY") or a unit ("GeV"), and "NaN", read as a word. A code
+that happens to be a formula ("B12", "H1N1") is read the same way, letters and numbers, which is how it is read
+anyway.
 """
 
 import re
@@ -31,7 +33,8 @@ def read_formulas(text, letter_word, number_words):
     def read(m):
         formula = m.group(0)
         symbols = re.findall(_SYMBOL, formula)
-        if not (re.search(_COUNT, formula) or (len(symbols) > 1 and any(len(x) == 2 for x in symbols))):
+        if not (re.search(_COUNT, formula)
+                or (len(symbols) > 1 and (len(symbols[-1]) == 2 or symbols[-2:] == ["O", "H"]))):
             return formula
         words = []
         for symbol, maybe_count in _PART_RE.findall(formula):

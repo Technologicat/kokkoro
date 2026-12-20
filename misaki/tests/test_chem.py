@@ -18,6 +18,7 @@ def read(text):
     ("CO2", "C O 2"),
     ("NaCl", "N-A C-L"),                # no count: two symbols, one of two letters
     ("HCl", "H C-L"),
+    ("NaOH", "N-A O H"),                # ending in a hydroxide
 ])
 def test_formula(text, expected):
     assert read(f"is {text} now") == f"is {expected} now"
@@ -25,6 +26,9 @@ def test_formula(text, expected):
 
 @pytest.mark.parametrize("text", [
     "CO",      # no count, and no symbol of two letters
+    "NaN",     # not a number, read as a word: it ends in a single capital
+    "TaY",     # an organization's abbreviation, as a university's often is
+    "GeV",     # a unit
     "A4",      # A is no element
     "He",      # an element alone, or a word
     "COVID",   # letters that are not all element symbols
