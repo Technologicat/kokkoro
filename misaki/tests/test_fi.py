@@ -260,6 +260,16 @@ def g2p():
     return FIG2P()
 
 
+class TestFormulas:
+    @pytest.mark.parametrize("text, expected", [
+        ("Kofeiini on C₈H₁₀N₄O₂.", "Kofeiini on see kahdeksan hoo kymmenen än neljä oo kaksi."),
+        ("Vesi on H2O.", "Vesi on hoo kaksi oo."),
+        ("Hopeaoksidi on Ag2O.", "Hopeaoksidi on aa-gee kaksi oo."),
+    ])
+    def test_formula(self, text, expected):
+        check(text, expected)
+
+
 class TestG2P:
     def test_hyphenated_word_has_one_primary_stress(self, g2p):
         phonemes, _ = g2p("EU")

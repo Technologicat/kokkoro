@@ -1,5 +1,6 @@
 from . import data
 from . import units
+from .chem import read_formulas
 from .digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, read_ranges
 import os
 from .token import MToken
@@ -636,6 +637,7 @@ class G2P:
         last_end = 0
         text = text.lstrip()
         text = plain_hyphens(text)
+        text = read_formulas(text, str.upper, num2words)  # a two-letter symbol's capitals, hyphen-joined: N-A
         text = join_grouped_thousands(text)
         text = read_phone_numbers(text, DIGIT_WORDS)
         text = read_ranges(text, 'to')

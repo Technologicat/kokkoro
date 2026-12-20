@@ -96,6 +96,7 @@ from num2words import num2words
 
 from . import data
 from . import units
+from .chem import read_formulas
 from .digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, read_ranges
 
 __all__ = ["normalize_text_fi", "FIG2P"]
@@ -756,6 +757,7 @@ def _read_acronyms(text):
 def normalize_text_fi(text):
     """`text` with its numbers, dates, times, units and abbreviations written out as Finnish words."""
     text = plain_hyphens(text)
+    text = read_formulas(text, lambda c: LETTER_NAMES[c.upper()], _cardinal)  # before the numbers and acronyms
     text = join_grouped_thousands(text)
     text = read_phone_numbers(text, DIGIT_WORDS)
     text = _read_dates(text)

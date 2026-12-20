@@ -136,6 +136,12 @@ class TestEnglishUnits:
         assert g2p("It is 5 km away.")[0] == g2p("It is 5 kilometers away.")[0]
 
 
+class TestEnglishFormulas:
+    def test_formula_through_the_g2p(self, g2p):
+        assert g2p("Caffeine is C₈H₁₀N₄O₂.")[0] == g2p("Caffeine is C eight H ten N four O two.")[0]
+        assert g2p("Silver oxide is Ag2O.")[0] == g2p("Silver oxide is A-G two O.")[0]
+
+
 class TestEnglish:
     @pytest.mark.parametrize("text", ["There were 25 000 people.", "There were 25\u202f000 people."])
     def test_spaced_thousands_read_as_with_a_comma(self, g2p, text):
