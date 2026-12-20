@@ -10,8 +10,7 @@ Hugging Face *(to come)*.
 
 > [!NOTE]
 > **Work in progress.** Nothing is released yet. Today the package installs and speaks Kokoro's own languages, and
-> German through espeak; Finnish turns text into phonemes, while the voice catalogue and the checkpoint on Hugging
-> Face are being built.
+> German with kikiri-tts's voices; Finnish turns text into phonemes, while its model goes up on Hugging Face.
 
 ## Contents
 
@@ -35,7 +34,7 @@ Hugging Face *(to come)*.
 - **English, and Kokoro's other languages** (Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, Mandarin
   Chinese): Kokoro's own model and voices, unchanged.
 - **German** (`lang_code='de'`): kikiri-tts's two voices, `df_victoria` and `dm_martin`, each a model of its own.
-  kikiri-tts's names for them, `kikiri-german-victoria` and `kikiri-german-martin`, work too. *(Being built.)*
+  kikiri-tts's names for them, `kikiri-german-victoria` and `kikiri-german-martin`, work too.
 
 Korean and Vietnamese have G2P support (through misaki, see [Installation](#installation)) but no voices.
 
@@ -58,7 +57,8 @@ Japanese also needs unidic's dictionary, about 770 MB, which downloads on first 
 for Kokoro runs unchanged; uninstall PyPI's `kokoro` and `misaki` first, if present. Their `__version__` is
 Kokkoro's.
 
-On first use, spaCy downloads its language model, and the model weights download from Hugging Face.
+On first use, spaCy downloads its language model, and the model weights download from Hugging Face; to fetch the
+weights all at once instead, see [Usage](#usage).
 
 ## Usage
 
@@ -121,6 +121,10 @@ covers, so the Pythons are locked in two parts:
 |---|---|---|
 | `train` | the training code's dependencies, and UTMOSv2 (a predicted listener score) for measuring the result | anyone training, with their data already in StyleTTS2's list format |
 | `recipes` | `train`, plus the data pipeline's: alignment, audio processing, speaker embeddings | anyone running a recipe from the dataset packages |
+
+To fine-tune further from the Finnish model rather than train from the datasets, its training checkpoints are on
+Hugging Face, in the model repository's `train/`: StyleTTS 2's networks, which `load_checkpoint` loads with
+`load_only_params=True`.
 
 The training guide is *(to come)*. kikiri-tts's own guide, for German, is in
 [`recipes/de_DE/docs/TRAINING_GUIDE.md`](recipes/de_DE/docs/TRAINING_GUIDE.md).
