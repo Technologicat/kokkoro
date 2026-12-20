@@ -173,7 +173,13 @@ Pythons).
   would have made `F` French; a code is now lowercased only when it is not a known one, so `'A'` still means
   American English. misaki's Finnish G2P (`misaki/fi.py`, its rules in the module's docstring) writes out numbers in
   the case the sentence needs, from spaCy's parse ("3 kaupassa": *kolmessa kaupassa*), and dates, clock times,
-  units and abbreviations, then phonemizes with espeak-ng, stressing hyphenated words as compounds.
+  units and abbreviations, then phonemizes with espeak-ng, stressing hyphenated words as compounds. Around a number,
+  each word gets the stress a native speaker gives it, where espeak gave every word a primary one: a unit after the
+  number is at a secondary stress (*kaksitoista kilometrin matka*), each part of a numeral has its own (*ˈyhdeksänsataa
+  ˈyhdeksänkymmentä ˈseitsemän*), and a year's thousands part a secondary one (*vuonna tˌuhat ˈyhdeksänsataa…*).
+- **Japanese reads its punctuation**: misaki's tokenizer dropped 、。？！, so they now reach the phonemes, and a comma
+  pauses. 私 and 良い read as everyday Japanese says them, *watashi* and *ii*, not *watakushi* and *yoi*. Wave dashes
+  after a kana, however many ("うわあ〜〜〜"), are one long vowel, where they were read as pauses.
 
 And in how misaki reads numbers:
 
@@ -193,7 +199,8 @@ And in how misaki reads numbers:
   ("1013 hPa" was *ten thirteen*).
 - **Japanese reads a number with its counter**, through pyopenjtalk: "12時15分" is *jūni-ji jūgo-fun*, "12月1日"
   *jūni-gatsu tsuitachi*, where misaki's default tokenizer read *jūni toki*, *go bun* and *tsuki*. Thousands commas,
-  decimal points, units, ISO dates, clock times and phone numbers too.
+  decimal points, units, ISO dates, clock times and phone numbers too, and a range between numbers as から ("3〜5人":
+  *san kara go nin*), where its wave dash was read as a long vowel.
 - **German large numbers**: one of each is singular again ("eine Million", "eine Billion"), and the scale is German's
   long scale (Billiarde 10^15, Trillion 10^18).
 
