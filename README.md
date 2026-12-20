@@ -169,21 +169,26 @@ Pythons).
   which also converts a `.pth` or `.pt` to safetensors). A model file now loads strictly, and kikiri-tts's files load
   too: Kokoro's loader fell back to skipping whatever tensor did not match, which would have left those layers
   untrained, and kikiri names its weights differently (weight norm under PyTorch's newer names).
-- **Finnish**, as `lang_code='fi'` (internally `F`: `f` is French's). Kokoro lowercased every language code, which
-  would have made `F` French; a code is now lowercased only when it is not a known one, so `'A'` still means
-  American English. misaki's Finnish G2P (`misaki/fi.py`, its rules in the module's docstring) writes out numbers in
-  the case the sentence needs, from spaCy's parse ("3 kaupassa": *kolmessa kaupassa*), and dates, clock times,
-  units and abbreviations, then phonemizes with espeak-ng, stressing hyphenated words as compounds. Around a number,
-  each word gets the stress a native speaker gives it, where espeak gave every word a primary one: a unit after the
-  number is at a secondary stress (*kaksitoista kilometrin matka*), each part of a numeral has its own (*ˈyhdeksänsataa
-  ˈyhdeksänkymmentä ˈseitsemän*), and a year's thousands part a secondary one (*vuonna tˌuhat ˈyhdeksänsataa…*).
-  Also read in context: a sign (`-5 °C`: *miinus viisi astetta*); a decimal, in both of its parts (`-12,3 asteeseen`:
-  *miinus kahteentoista pilkku kolmeen asteeseen*); a measure before a noun as its attribute (`5 A sulake`: *viiden
-  ampeerin sulake*); a clock time after *kello on* (`Kello on 9.30`); and a company form spelled, as said (`Nokia
-  Oyj:n`: *oo-yy-jiin*).
-- **Japanese reads its punctuation**: 、。？！ reach the phonemes, and a comma pauses. 私 and 良い read as everyday
-  Japanese says them, *watashi* and *ii*, not *watakushi* and *yoi*. Wave dashes after a kana, however many
-  ("うわあ〜〜〜"), are one long vowel.
+- **Finnish**, as `lang_code='fi'`, by misaki's Finnish G2P (`misaki/fi.py`, its rules in the module's docstring):
+  - **The language code** is `F` inside (`f` being French's). A code is lowercased only when it is not a known one,
+    so `F` stays Finnish, and `'A'` still means American English.
+  - **Written out before it is spoken**: numbers, dates, clock times, units and abbreviations, then phonemized with
+    espeak-ng.
+  - **Numbers in the case the sentence needs**, from spaCy's parse (`3 kaupassa`: *kolmessa kaupassa*):
+    - A sign (`-5 °C`: *miinus viisi astetta*).
+    - A decimal, in both of its parts (`-12,3 asteeseen`: *miinus kahteentoista pilkku kolmeen asteeseen*).
+    - A measure before a noun, as its attribute (`5 A sulake`: *viiden ampeerin sulake*).
+    - A clock time after *kello on* (`Kello on 9.30`: *yhdeksän kolmekymmentä*).
+  - **Stressed as a native speaker stresses it**, where espeak gives every word a primary stress:
+    - A hyphenated word as a compound (*ˈee-ˌuu*).
+    - A unit after a number at a secondary stress (*kaksitoista kˌilometrin matka*).
+    - Each part of a numeral with a stress of its own (*ˈyhdeksänsataa ˈyhdeksänkymmentä ˈseitsemän*).
+    - A year's thousands part at a secondary one (*vuonna tˌuhat ˈyhdeksänsataa…*).
+  - **Company forms spelled, as said** (`Nokia Oyj:n`: *oo-yy-jiin*).
+- **Japanese**, by misaki's Japanese G2P (`misaki/ja.py`, and its tokenizer, `misaki/cutlet.py`):
+  - **Punctuation** reaches the phonemes: 、。？！, and a comma pauses.
+  - **Everyday readings**: 私 as *watashi* and 良い as *ii*, not *watakushi* and *yoi*.
+  - **Wave dashes after a kana**, however many ("うわあ〜〜〜"), as one long vowel.
 
 And in how misaki reads numbers:
 
