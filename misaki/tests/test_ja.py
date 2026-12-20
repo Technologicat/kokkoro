@@ -76,3 +76,16 @@ def test_punctuation_reaches_the_phonemes(g2p):
 ])
 def test_everyday_readings(g2p, text, expected):
     assert g2p(text)[0] == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("ウワ〜〜", "ɯβaː"),       # after katakana, and a run of them: one long vowel
+    ("おはよ〜", "ohajoː"),
+    ("すご〜い", "sɨɡoːi"),     # inside a word
+])
+def test_wave_dash_after_kana_is_a_long_vowel(g2p, text, expected):
+    assert g2p(text)[0] == expected
+
+
+def test_a_run_of_wave_dashes_is_no_pause(g2p):
+    assert "—" not in g2p("うわあ〜〜〜")[0]

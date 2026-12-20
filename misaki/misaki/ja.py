@@ -268,6 +268,10 @@ _JA_PHONE_NUMBER_RE = re.compile(r"(?<!\d)0\d{1,4}-\d{1,4}-\d{3,4}(?![\d-])")
 # the fullwidth tilde (U+FF5E), which Japanese text often has for it, a hyphen or an en dash. Run after the phone
 # numbers and ISO dates, which take their own hyphens.
 _JA_RANGE_RE = re.compile("(?<=[0-9０-９時分日月年人個回円])\\s*[\u301c\uff5e\\-\u2013]\\s*(?=[0-9０-９])")
+# Wave dashes or fullwidth tildes after a kana ("すご〜い", "うわあ〜〜〜"), however many, as one long-vowel mark (ー),
+# which is what they stand for there: cutlet reads a wave dash as one only after a hiragana, and the second and later
+# ones as pauses.
+_JA_LENGTHENING_RE = re.compile("(?<=[\u3041-\u30fa\u30fc])[\u301c\uff5e]+")
 _JA_DIGIT_WORDS = ("ぜろ", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう")
 
 
@@ -343,7 +347,7 @@ class JAG2P:
 
     def __call__(self, text) -> Tuple[str, Optional[List[MToken]]]:
         if self.cutlet:
-            return self.cutlet(read_numbers_ja(text))
+            return self.cutlet(_JA_LENGTHENING_RE.sub("ー", read_numbers_ja(text)))
         tokens = []
         last_a, last_p = 0, ''
         acc, mcount = None, 0
