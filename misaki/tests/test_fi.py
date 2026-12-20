@@ -346,6 +346,8 @@ def test_decimal_inflects_in_both_parts(text, expected):
     ("Sen ID on 2612.19433.",
      "Sen ii-dee on kaksi kuusi kaksitoista piste yksi yhdeksän neljä kolme kolme."),
     ("Katso 0905.1234v2.", "Katso nolla yhdeksän nolla viisi piste yksi kaksi kolme neljä vee kaksi."),  # month < 10
+    ("Katso 2012.01234.", "Katso kaksikymmentä kaksitoista piste nolla yksi kaksi kolme neljä."),  # a round decade
+    ("Katso 1503.01234.", "Katso viisitoista nolla kolme piste nolla yksi kaksi kolme neljä."),  # a teen
     ("Arvo 1234.5678 ei ole.", "Arvo 1234.5678 ei ole."),  # no month 34: not an identifier
 ])
 def test_arxiv_identifier(text, expected):
