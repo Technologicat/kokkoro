@@ -102,6 +102,13 @@ from .digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, r
 
 __all__ = ["normalize_text_fi", "FIG2P"]
 
+# The words spoken for a range's dash and a decimal point, marked with an invisible separator (U+2063) while the text
+# is normalized, so that `FIG2P` can tell them from the same words written in the text ("pilkku puuttuu") and give
+# them a secondary stress: said inside a number, they are not stressed ("kaksi viiva kolme").
+_OPERATOR_MARK = "\u2063"
+VIIVA = "viiva" + _OPERATOR_MARK
+PILKKU = "pilkku" + _OPERATOR_MARK
+
 DIGIT_WORDS = ("nolla", "yksi", "kaksi", "kolme", "neljä", "viisi", "kuusi", "seitsemän", "kahdeksan", "yhdeksän")
 
 MONTHS = ("tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta", "heinäkuuta",
@@ -343,7 +350,7 @@ def _read_times(text):
         if not _valid_time(h1, m1) or (h2 and not _valid_time(h2, m2)):
             return m.group(0)
         word = "Kello" if word[0].isupper() else "kello"
-        words = f"{word} {_time(h1, m1)}" + (f" viiva {_time(h2, m2)}" if h2 else "")
+        words = f"{word} {_time(h1, m1)}" + (f" {VIIVA} {_time(h2, m2)}" if h2 else "")
         # A time written with a period ("klo 12.15.") may end the sentence on that same period.
         return words
 
@@ -373,7 +380,7 @@ _AFTER_NUMBER_RE = re.compile(r"(?<![\w,.:])(\d+) (" + "|".join(re.escape(k) for
 # A unit after a number, which may have a decimal part, and a case ending after a colon ("5 km:n").
 # A range's first number comes along ("2 viiva 5 km", as `read_ranges` writes "2-5 km"), to agree with the second.
 _UNIT_SYMBOLS = "|".join(re.escape(u) for u in sorted(UNITS, key=len, reverse=True))
-_UNIT_RE = re.compile(rf"(?<![\w,])(?:(\d+) viiva )?(\d+)(?:,(\d+))? ?({_UNIT_SYMBOLS})(?::([a-zäö]+))?(?![\w²³])")
+_UNIT_RE = re.compile(rf"(?<![\w,])(?:(\d+) {VIIVA} )?(\d+)(?:,(\d+))? ?({_UNIT_SYMBOLS})(?::([a-zäö]+))?(?![\w²³])")
 _NEXT_WORD_RE = re.compile(r"\s+(\w+)")
 
 
@@ -416,7 +423,7 @@ def _unit_form(forms, case):
 
 
 # A number and a unit expression after it, with a case ending after a colon ("5 km:n", "5 N·m:n").
-_MEASURE_RE = re.compile(rf"(?<![\w,])(?:(\d+) viiva )?(\d+)(?:,(\d+))? ?({units.EXPRESSION})(?::([a-zäö]+))?"
+_MEASURE_RE = re.compile(rf"(?<![\w,])(?:(\d+) {VIIVA} )?(\d+)(?:,(\d+))? ?({units.EXPRESSION})(?::([a-zäö]+))?"
                          + units.EXPRESSION_END)
 
 
@@ -464,9 +471,9 @@ def _measure_number(maybe_range_start, whole, decimals, case):
     """The number of a measure in words: nominative before a partitive or a nominative unit, else agreeing with it; a
     decimal nominative, as in speech; a range's first number like the second."""
     number_case = "nominative" if case in ("partitive", "nominative") else case
-    words = f"{_cardinal(whole)} pilkku {_fraction(decimals)}" if decimals is not None else _cardinal(whole, number_case)
+    words = f"{_cardinal(whole)} {PILKKU} {_fraction(decimals)}" if decimals is not None else _cardinal(whole, number_case)
     if maybe_range_start is not None:
-        words = f"{_cardinal(maybe_range_start, number_case)} viiva {words}"
+        words = f"{_cardinal(maybe_range_start, number_case)} {VIIVA} {words}"
     return words
 
 
@@ -628,7 +635,7 @@ def _read_numbers(text):
         # A period before a lowercase word cannot end the sentence, so it marks an ordinal; any other is punctuation.
         ordinal_period = bool(period) and not (ending or decimals) and after[:1] == " " and after[1:2].islower()
         if decimals:
-            words = f"{_cardinal(whole)} pilkku {_fraction(decimals)}"
+            words = f"{_cardinal(whole)} {PILKKU} {_fraction(decimals)}"
             if ending:  # an ending on a decimal is left as written; it is rare
                 words += f":{ending}"
         elif ending and _ending_case(ending):
@@ -646,7 +653,7 @@ def _read_numbers(text):
         else:
             # A range's first number takes the case of its second ("2 viiva 5 viikon": *kahden viiva viiden*).
             maybe_next = matches[i + 1] if i + 1 < len(matches) else None
-            is_range_start = maybe_next is not None and text[m.end():maybe_next.start()] == " viiva "
+            is_range_start = maybe_next is not None and text[m.end():maybe_next.start()] == f" {VIIVA} "
             words = _cardinal(whole, _number_case(maybe_next if is_range_start else m, doc))
         if prefix:
             words = f"{LETTER_NAMES.get(prefix.upper(), prefix)} {words}"
@@ -756,13 +763,18 @@ def _read_acronyms(text):
 
 def normalize_text_fi(text):
     """`text` with its numbers, dates, times, units and abbreviations written out as Finnish words."""
+    return _normalize(text).replace(_OPERATOR_MARK, "")
+
+
+def _normalize(text):
+    """`normalize_text_fi`, the spoken operators marked (`VIIVA`, `PILKKU`)."""
     text = plain_hyphens(text)
     text = read_formulas(text, lambda c: LETTER_NAMES[c.upper()], _cardinal)  # before the numbers and acronyms
     text = join_grouped_thousands(text)
     text = read_phone_numbers(text, DIGIT_WORDS)
     text = _read_dates(text)
     text = _read_times(text)
-    text = read_ranges(text, "viiva")
+    text = read_ranges(text, VIIVA)
     text = _read_times(text)  # the times a range had joined
     text = _read_around_numbers(text)
     text = units.normalize(text)  # "kph" as "km/h", which the table reads; angles; feet and inches
@@ -786,7 +798,8 @@ def _demoted(phonemes):
 
 
 class FIG2P:
-    """Finnish G2P: normalize the text, phonemize it with espeak-ng, and stress hyphenated words as compounds."""
+    """Finnish G2P: normalize the text, phonemize it with espeak-ng, stress hyphenated words as compounds, and give a
+    range's dash and a decimal point, said inside a number (*viiva*, *pilkku*), a secondary stress."""
 
     def __init__(self):
         from .espeak import EspeakG2P
@@ -797,17 +810,23 @@ class FIG2P:
         return self.espeak(text)[0] if text.strip() else ""
 
     def __call__(self, text) -> Tuple[str, None]:
-        text = normalize_text_fi(text)
+        text = _normalize(text)
         words = text.split()
-        if not any(_COMPOUND_RE.search(w) for w in words):
+        operators = {k for k, w in enumerate(words) if w.endswith(_OPERATOR_MARK)}
+        text = text.replace(_OPERATOR_MARK, "")
+        words = text.split()
+        compounds = {k for k, w in enumerate(words) if _COMPOUND_RE.search(w)}
+        if not (operators or compounds):
             return self._phonemize(text), None
         # The whole text goes to espeak at once, which keeps what happens between words (*ärrän kanta*: -ŋ k-),
-        # and its words are paired with the text's to find the hyphenated ones.
+        # and its words are paired with the text's to find the hyphenated ones and the spoken operators.
         phonemes = self._phonemize(text).split(" ")
         if len(words) == len(phonemes):
-            return " ".join(_demoted(p) if _COMPOUND_RE.search(w) else p for w, p in zip(words, phonemes)), None
+            return " ".join(p.replace("ˈ", "ˌ") if k in operators else _demoted(p) if k in compounds else p
+                            for k, p in enumerate(phonemes)), None
         # espeak wrote a different number of words than the text has (a dash between two words, say), so they
-        # cannot be paired: each hyphenated word is phonemized alone instead, losing only what happens at its edges.
+        # cannot be paired: each hyphenated word is phonemized alone instead, losing only what happens at its edges,
+        # and the operators keep their stress.
         out, last = "", 0
         for m in _COMPOUND_RE.finditer(text):
             if text[last:m.start()].strip():

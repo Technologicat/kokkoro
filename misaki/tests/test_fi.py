@@ -304,3 +304,16 @@ class TestG2P:
     def test_plain_text_is_espeaks(self, g2p):
         phonemes, _ = g2p("Hyvää päivää.")
         assert phonemes == g2p.espeak("Hyvää päivää.")[0]
+
+
+def test_spoken_operator_has_a_secondary_stress(g2p):
+    phonemes = g2p("Se kestää 2–3 tuntia.")[0]
+    assert "vˌiːva" in phonemes, phonemes       # a range's dash, inside a number
+    phonemes = g2p("Se on 9,81 metriä.")[0]
+    assert "pˌilkːu" in phonemes, phonemes      # a decimal point
+    phonemes = g2p("Lauseesta puuttuu pilkku.")[0]
+    assert "pˈilkːu" in phonemes, phonemes      # the word itself keeps its stress
+
+
+def test_operator_mark_is_not_in_the_normalized_text():
+    assert "\u2063" not in normalize_text_fi("Se kestää 2–3 tuntia, 9,81 metriä.")
