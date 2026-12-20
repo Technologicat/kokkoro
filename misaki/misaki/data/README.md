@@ -7,6 +7,9 @@ Which table an abbreviation goes in, you can tell by saying it aloud:
 
 - **You say its letters, or the abbreviation itself as a word**: `fi_readings.tsv`.
 - **You say the words it stands for**: `fi_expansions.tsv`.
+  - Keep in mind that an expansion is global, and that abbreviations collide often. Reading `IT` as *ii-tee* is safe,
+    as it reads the same whether the context is information technology or anti-aircraft defence (*ilmatorjunta*);
+    expanding it to *informaatioteknologia* would break the other.
 
 An abbreviation in neither is spelled letter by letter; one of three letters or more is read as a word instead, if
 it is easy to say as one (`NATO`).

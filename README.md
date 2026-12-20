@@ -199,8 +199,8 @@ And in how misaki reads numbers:
 
 ## Reporting a misreading
 
-Kokkoro writes out numbers, units, dates, times, abbreviations and the like before it speaks them, by hand-written
-rules, and a rule meets only the cases someone thought of. If it reads something wrong, please
+Kokkoro goes the extra mile to get numbers, units and abbreviations right. It writes them out before it speaks them,
+by hand-written rules, and a rule meets only the cases someone thought of. If it reads something wrong, please
 [open an issue](https://github.com/Technologicat/kokkoro/issues), with:
 
 - **the text as written**;
@@ -214,6 +214,9 @@ request. Which one, you can tell by saying the abbreviation aloud:
   its reading and the stem a case ending attaches to (`EU:n`: *ee-uun*).
 - **You say the words it stands for** (`KD`: *kristillisdemokraatit*): `fi_expansions.tsv`, the words in every case,
   which real words need, inflecting irregularly.
+  - Keep in mind that an expansion is global, and that abbreviations collide often. Reading `IT` as *ii-tee* is safe,
+    as it reads the same whether the context is information technology or anti-aircraft defence (*ilmatorjunta*);
+    expanding it to *informaatioteknologia* would break the other.
 
 The tables are in alphabetical order; [`misaki/misaki/data/README.md`](misaki/misaki/data/README.md) has the columns.
 
