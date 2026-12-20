@@ -23,6 +23,10 @@ def g2p():
     ("5 km", "ご キロメートル"),
     ("50℃", "ご じゅー ど"),
     ("03-1234-5678", "ぜろ さん; いち に さん よん; ご ろく なな はち"),  # digit by digit, a pause at each hyphen
+    ("3〜5人", "さんから ご にん"),                # a range's wave dash as から
+    ("3～5人", "さんから ご にん"),                # the fullwidth tilde, often in its place
+    ("3-5人", "さんから ご にん"),
+    ("10時〜12時", "じゅー じから じゅー に じ"),   # after a counter
 ])
 def test_read_numbers(text, expected):
     assert ja.read_numbers_ja(text) == expected

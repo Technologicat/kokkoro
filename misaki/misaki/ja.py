@@ -264,6 +264,10 @@ _JA_CLOCK_TIME_RE = re.compile(r"(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])")
 _JA_KANJI_OR_DIGIT_RE = re.compile("[\u4e00-\u9fff0-9\uff10-\uff19]")
 # A phone number, read digit by digit: a leading zero, and groups joined by hyphens ("03-1234-5678", "090-1234-5678").
 _JA_PHONE_NUMBER_RE = re.compile(r"(?<!\d)0\d{1,4}-\d{1,4}-\d{3,4}(?![\d-])")
+# A range between numbers ("3〜5人", "10時～12時", "3-5"), its mark read as から, as 〜 is read: the wave dash (U+301C),
+# the fullwidth tilde (U+FF5E), which Japanese text often has for it, a hyphen or an en dash. Run after the phone
+# numbers and ISO dates, which take their own hyphens.
+_JA_RANGE_RE = re.compile("(?<=[0-9０-９時分日月年人個回円])\\s*[\u301c\uff5e\\-\u2013]\\s*(?=[0-9０-９])")
 _JA_DIGIT_WORDS = ("ぜろ", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう")
 
 
@@ -275,7 +279,7 @@ def read_numbers_ja(text):
     For the cutlet tokenizer, which reads a number apart from its counter ("12月" as jūni tsuki, "15分" as go bun)
     and does not know thousands commas or decimal points; pyopenjtalk does, and cutlet then reads the katakana in its
     own phonemes. An ISO date is first written as a Japanese one, a clock time with 時 and 分, and ℃ as 度; a phone
-    number is read digit by digit.
+    number is read digit by digit, and a range's mark between numbers as から ("3〜5人": さん から ご にん).
     """
     def iso(m):
         return f"{int(m.group(1))}年{int(m.group(2))}月{int(m.group(3))}日"
@@ -311,6 +315,7 @@ def read_numbers_ja(text):
         return apart(m, "; ".join(" ".join(_JA_DIGIT_WORDS[int(d)] for d in group) for group in groups))
 
     text = _JA_PHONE_NUMBER_RE.sub(phone, text)
+    text = _JA_RANGE_RE.sub("から", text)
     return _JA_NUMBER_SPAN_RE.sub(read, text)
 
 
