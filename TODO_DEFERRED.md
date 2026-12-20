@@ -5,6 +5,33 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## Numbers in Kokoro's other languages
+
+*Cluster: misaki · Cost: L (about M per language) · Gate: after v1 · Filed: 2026-12-21*
+
+Kokkoro writes numbers out in English, German, Finnish and Japanese; Kokoro's other languages read digits as upstream
+does, by espeak-ng (Spanish, French, Italian, Brazilian Portuguese, Hindi) or misaki's own normalizer (Chinese). The
+shared readers (`digits.py`, `units.py`, `chem.py`) take their words from the language, so the work per language is
+mostly word tables and a few rules.
+
+- **Measure first**: a probe sentence per feature (units, phone numbers, ranges, clock times, thousands, decimals,
+  arXiv identifiers) through each language's G2P as it stands, to list what espeak already reads (Spanish already
+  says "12 euros" and "9:30" as words) and what it does not.
+- **The Romance languages as one group**: Spanish, French, Italian, Brazilian Portuguese.
+  - Unit names, the range word, the decimal word, and digit words, from num2words.
+  - Grammatical gender: each unit needs its gender in the table (*un kilómetro*, *una hora*, *veintiún kilómetros*),
+    and num2words gives the masculine by default. Gender from a dictionary, not from memory.
+  - French writes thousands with spaces, which the thousands reader already handles.
+  - Clock times have conventions of their own (*y media*, *moins le quart*).
+- **Hindi on its own**: lakh and crore grouping, and Devanagari digits beside Latin ones. See what espeak and
+  num2words do first.
+- **Chinese is probably done upstream**: misaki's `zh_normalization` comes from PaddleSpeech's text normalizer
+  (dates, times, phone numbers, measures, percentages). Install the `zh` extra and test before building anything.
+- **Judging the results**: the maintainer is not a listener for these languages. The written-out text is checked
+  against num2words and the language's own rules, in tests; how it sounds, by a proxy (synthesize, transcribe with
+  Whisper, compare with the text), labelled as one. A native speaker reviewing the pull request is the real check, so
+  the README should say such reviews are welcome.
+
 ## Swedish
 
 *Cluster: languages · Cost: L · Gate: a dataset with suitable terms; after v1 · Filed: 2026-12-21*
