@@ -85,6 +85,13 @@ In training, a speech recognizer's hearing picked among the readings a number al
 
 **Stress**: espeak-ng stresses every part of a hyphenated word as primary (*ee-uu*). Finnish gives a compound's
 later parts a secondary stress, so every primary stress after the first is demoted.
+
+**An invisible character inside the module**: while the text is normalized, the words spoken for a range's dash and a
+decimal point (*viiva*, *pilkku*) carry an invisible separator, U+2063 (`_OPERATOR_MARK`), so that `FIG2P` can give
+them a secondary stress ("kaksi viiva kolme", not "kaksi VIIVA kolme") and tell them from the same words written in
+the text. It never leaves the module: `normalize_text_fi` strips it from what it returns, and `FIG2P` before espeak
+sees the text. Code that adds a rule writing either word between numbers must use `VIIVA` and `PILKKU`, or the regexes
+that look for a range's first number will not match.
 """
 
 import csv
@@ -762,7 +769,8 @@ def _read_acronyms(text):
 # --------------------------------------------------------------------------------
 
 def normalize_text_fi(text):
-    """`text` with its numbers, dates, times, units and abbreviations written out as Finnish words."""
+    """`text` with its numbers, dates, times, units and abbreviations written out as Finnish words. Without the
+    invisible operator mark (U+2063) the module uses inside; `_normalize` keeps it."""
     return _normalize(text).replace(_OPERATOR_MARK, "")
 
 
