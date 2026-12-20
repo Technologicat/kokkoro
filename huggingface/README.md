@@ -64,7 +64,7 @@ kokoro --download fi de en-us
 | `kokoro/` | Kokoro-82M v1.0's model, for English and Kokoro's other languages | 312 MB |
 | `de/` | kikiri-tts's German models, victoria and martin | 2 × 312 MB |
 | `voices/` | Kokoro's 54 voicepacks, and kikiri's two as `df_victoria` and `dm_martin` | 28 MB |
-| `train/` | The Finnish model's training checkpoints, for fine-tuning further (below) | 2 × 0.8 GB |
+| `train/` | The Finnish model's training checkpoints, for fine-tuning further (below) | 2 × 0.7 GB |
 
 Kokkoro fetches single files, so it never downloads `train/`. To download the repository whole without it:
 
