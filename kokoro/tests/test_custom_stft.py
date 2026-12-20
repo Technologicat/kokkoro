@@ -64,7 +64,7 @@ def test_batch_processing():
     assert len(output.shape) == 3  # (batch, 1, time)
 
 
-@pytest.mark.xfail(strict=True, reason="CustomSTFT, the ONNX-export path, differs from torch.stft beyond this tolerance; fails upstream too, under torch 2.11 and 2.16")
+@pytest.mark.xfail(strict=True, reason="CustomSTFT, the ONNX-export path, returns 15872 samples for 16000 at window sizes 1024 and 2048; fails upstream too, under torch 2.11 and 2.16")
 def test_different_window_sizes():
     signal = torch.randn(1, 16000)  # 1 second of random noise
 

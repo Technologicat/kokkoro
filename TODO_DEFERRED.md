@@ -22,9 +22,9 @@ tonal word accent. It would be useful in its own right: Swedish is Finland's sec
 
 Two of kokoro's own tests fail, upstream as well as here, under torch 2.11 and 2.16 alike:
 `test_stft_reconstruction` (CustomSTFT's output differs from `torch.stft` beyond `rtol=1e-3, atol=1e-3`) and
-`test_different_window_sizes` (one window size returns 15872 samples for 16000 in). CustomSTFT is the path Kokoro
-uses for ONNX export (`disable_complex=True`); ordinary inference uses TorchSTFT. Both tests are marked
-`xfail(strict=True)`, so a fix shows as their passing. Whether the fault is in CustomSTFT or in the tests' tolerances
+`test_different_window_sizes` (window sizes 1024 and 2048 return 15872 samples for 16000 in; 512 returns all
+16000). CustomSTFT is the path Kokoro uses for ONNX export (`disable_complex=True`); ordinary inference uses
+TorchSTFT. Both tests are marked `xfail(strict=True)`, so a fix shows as their passing. Whether the fault is in CustomSTFT or in the tests' tolerances
 is not known.
 
 ## German: money with "Euro" spelled out
