@@ -342,6 +342,16 @@ def test_decimal_inflects_in_both_parts(text, expected):
     assert normalize_text_fi(text) == expected
 
 
+@pytest.mark.parametrize("text, expected", [
+    ("Sen ID on 2612.19433.",
+     "Sen ii-dee on kaksi kuusi kaksitoista piste yksi yhdeksän neljä kolme kolme."),
+    ("Katso 0905.1234v2.", "Katso nolla yhdeksän nolla viisi piste yksi kaksi kolme neljä vee kaksi."),  # month < 10
+    ("Arvo 1234.5678 ei ole.", "Arvo 1234.5678 ei ole."),  # no month 34: not an identifier
+])
+def test_arxiv_identifier(text, expected):
+    assert normalize_text_fi(text) == expected
+
+
 def test_unit_after_a_number_has_a_secondary_stress(g2p):
     phonemes = g2p("Mökille on 12 km:n matka, jonka ajaa 40 min:ssa.")[0]
     assert "kˌilomˌetrɪn" in phonemes, phonemes   # from the SI units

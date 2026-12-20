@@ -68,6 +68,8 @@ In training, a speech recognizer's hearing picked among the readings a number al
     pilkku kolmeen asteeseen*); its leading zeros stay nominative, each a *nolla* (`3,008 asteeseen`: *kolmeen pilkku
     nolla nolla kahdeksaan asteeseen*).
   - A half too: `1,5` is *yksi pilkku viisi*, not *puolitoista*, the formal reading, as for every number.
+  - An arXiv identifier as it is said: the year digit by digit, the month as a number (`2612.19433`: *kaksi kuusi
+    kaksitoista piste yksi yhdeksän neljä kolme kolme*).
   - A sign is a word before the number (`-5 °C`: *miinus viisi astetta*; `+3`: *plus kolme*), the minus written
     as a hyphen or as U+2212.
   - A number, a period and a lowercase word is an ordinal (`5. kerroksessa`: *viidennessä*).
@@ -551,6 +553,29 @@ def _measure_number(maybe_range_start, whole, decimals, case):
     return words
 
 
+# An arXiv identifier ("2612.19433", "arXiv:0905.1234v2"): the year and the month, a period, and a four- or five-digit
+# number, optionally a version. Specific enough to read wherever it stands, the month being 01-12, and Finnish writing
+# neither a decimal nor a thousands group (three digits) after a period.
+_ARXIV_RE = re.compile(r"(?<![\w.:])(arXiv:)?(\d{2})(0[1-9]|1[0-2])\.(\d{4,5})(?:v(\d+))?(?![\w]|\.\d)")
+
+
+def _read_arxiv_ids(text):
+    """An arXiv identifier as it is said: the year digit by digit, the month as a number, *piste*, the rest digit by
+    digit (`2612.19433`: *kaksi kuusi kaksitoista piste yksi yhdeksän neljä kolme kolme*; `0905`: *nolla yhdeksän
+    nolla viisi*); a version as written (`v2`: *vee kaksi*)."""
+    def digits(s):
+        return " ".join(DIGIT_WORDS[int(d)] for d in s)
+
+    def read(m):
+        prefix, year, month, number, maybe_version = m.groups()
+        month_words = _cardinal(month) if month >= "10" else digits(month)
+        words = f"{digits(year)} {month_words} piste {digits(number)}"
+        if maybe_version:
+            words += f" vee {_cardinal(maybe_version)}"
+        return (prefix or "") + words
+    return _ARXIV_RE.sub(read, text)
+
+
 # A number's sign: a minus (the hyphen-minus or U+2212) or a plus, with no word, digit or closing bracket before it and
 # a digit after ("-5 °C", "+3,5"). A range's hyphen and a phone number's are read before this runs.
 _SIGN_RE = re.compile(r"(?<![\w)\]])([-\u2212+])(?=\d)")
@@ -861,6 +886,7 @@ def _normalize(text):
     text = plain_hyphens(text).replace(_PART_MARK, "")  # a zero-width space in the text is no mark of ours
     text = read_formulas(text, lambda c: LETTER_NAMES[c.upper()], _cardinal)  # before the numbers and acronyms
     text = join_grouped_thousands(text)
+    text = _read_arxiv_ids(text)  # before the phone numbers and dates, whose digits it would leave to them
     text = read_phone_numbers(text, DIGIT_WORDS)
     text = _read_dates(text)
     text = _read_times(text)
