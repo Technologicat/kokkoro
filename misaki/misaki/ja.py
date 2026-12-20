@@ -305,9 +305,10 @@ def read_numbers_ja(text):
         return apart(m, " ".join(word(w) for w in pyopenjtalk.run_frontend(m.group(0).replace(" ", ""))))
 
     def phone(m):
-        # A comma between the groups, for a pause at each hyphen: an ASCII one, since cutlet drops 、.
+        # A semicolon between the groups, for a pause at each hyphen. With a comma, Kokoro's Japanese voices paused at
+        # the first hyphen of "03-1234-5678" and hardly at the second; a semicolon was heard pausing at both.
         groups = m.group(0).split("-")
-        return apart(m, ", ".join(" ".join(_JA_DIGIT_WORDS[int(d)] for d in group) for group in groups))
+        return apart(m, "; ".join(" ".join(_JA_DIGIT_WORDS[int(d)] for d in group) for group in groups))
 
     text = _JA_PHONE_NUMBER_RE.sub(phone, text)
     return _JA_NUMBER_SPAN_RE.sub(read, text)
