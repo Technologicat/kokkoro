@@ -118,13 +118,13 @@ def test_a_pipeline_loads_its_default_voice_model_and_nothing_else(hub):
 
 def test_kokoros_languages_load_from_the_mirror(hub):
     downloads, states = hub
-    pipeline = KPipeline(lang_code="ja", repo_id=catalogue.KOKORO_REPO, device="cpu")
+    pipeline = KPipeline(lang_code="es", repo_id=catalogue.KOKORO_REPO, device="cpu")
     kokoro = (catalogue.KOKKORO_REPO, "kokoro/kokoro-v1_0.safetensors")
     assert same(pipeline.model, states[kokoro])
-    assert pipeline.model_for("jf_alpha") is pipeline.model
-    pipeline.load_voice("jf_alpha")
+    assert pipeline.model_for("ef_dora") is pipeline.model
+    pipeline.load_voice("ef_dora")
     assert set(downloads) == {(catalogue.KOKKORO_REPO, "config.json"), kokoro,
-                              (catalogue.KOKKORO_REPO, "voices/jf_alpha.safetensors")}
+                              (catalogue.KOKKORO_REPO, "voices/ef_dora.safetensors")}
 
 
 def test_another_repository_loads_as_upstream(hub):
@@ -186,11 +186,11 @@ def test_synthesis_uses_the_voices_model_and_voicepack(hub, monkeypatch):
 def test_language_mismatch_warning_in_kokoros_languages(hub, monkeypatch):
     warnings = []
     monkeypatch.setattr("kokoro.pipeline.logger.warning", lambda message, *args, **kwargs: warnings.append(message))
-    pipeline = KPipeline(lang_code="ja", repo_id=catalogue.KOKORO_REPO, device="cpu")
-    pipeline.load_voice("jf_alpha")
+    pipeline = KPipeline(lang_code="es", repo_id=catalogue.KOKORO_REPO, device="cpu")
+    pipeline.load_voice("ef_dora")
     assert not [w for w in warnings if "mismatch" in str(w)], warnings
     pipeline.load_voice("af_heart")
-    assert [w for w in warnings if "mismatch" in str(w)], "an American voice in a Japanese pipeline did not warn"
+    assert [w for w in warnings if "mismatch" in str(w)], "an American voice in a Spanish pipeline did not warn"
 
 
 def test_no_language_mismatch_warning_for_a_catalogue_voice(hub, monkeypatch):
