@@ -27,6 +27,7 @@ def g2p():
     ("3～5人", "さんから ご にん"),                # the fullwidth tilde, often in its place
     ("3-5人", "さんから ご にん"),
     ("10時〜12時", "じゅー じから じゅー に じ"),   # after a counter
+    ("2612.19433", " にじゅうろく  じゅうに テン いち きゅう よん さん さん"),  # an arXiv identifier
 ])
 def test_read_numbers(text, expected):
     assert ja.read_numbers_ja(text) == expected

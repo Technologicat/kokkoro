@@ -539,3 +539,8 @@ class TestDEG2PIntegration:
         ps, _ = self.g2p("Hallo, GitHub!")
         assert ps.endswith("!")
         assert " !" not in ps
+
+
+def test_arxiv_identifier():
+    assert normalize_text_de("Nummer 2612.19433.") == "Nummer sechsundzwanzig zwölf Punkt eins neun vier drei drei."
+    assert normalize_text_de("Siehe 0905.1234.") == "Siehe null neun null fünf Punkt eins zwei drei vier."

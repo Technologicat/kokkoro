@@ -179,8 +179,6 @@ Pythons).
     - A decimal, in both of its parts (`-12,3 asteeseen`: *miinus kahteentoista pilkku kolmeen asteeseen*).
     - A measure before a noun, as its attribute (`5 A sulake`: *viiden ampeerin sulake*).
     - A clock time after *kello on* (`Kello on 9.30`: *yhdeksän kolmekymmentä*).
-    - An arXiv identifier, its year and month each as a year is said (`2612.19433`: *kaksi kuusi kaksitoista piste
-      yksi yhdeksän neljä kolme kolme*; `1503.…`: *viisitoista nolla kolme piste…*).
   - **Stressed as a native speaker stresses it**, where espeak gives every word a primary stress:
     - A hyphenated word as a compound (*ˈee-ˌuu*).
     - A unit after a number at a secondary stress (*kaksitoista kˌilometrin matka*).
@@ -213,6 +211,9 @@ And in how misaki reads numbers:
 - **Compass directions after an angle**, and a comma between a latitude and its longitude: "60°10′N 24°56′E" is
   *sixty degrees ten arcminutes north, twenty-four degrees fifty-six arcminutes east*, and in Finnish *…pohjoista
   leveyttä, …itäistä pituutta*.
+- **arXiv identifiers**, in every language Kokkoro reads numbers in, its year and month each as the language says a
+  year: "2612.19433" is *twenty-six twelve dot one nine four three three*, *kaksi kuusi kaksitoista piste yksi yhdeksän
+  neljä kolme kolme*, *sechsundzwanzig zwölf Punkt …*, *にじゅうろく じゅうに テン …*.
 - **Chemical formulas**, in English and Finnish, with their counts written as subscripts or as plain digits: "H₂O"
   is *aitch two oh*, "C₈H₁₀N₄O₂" *see eight aitch ten en four oh two*; one without a count is recognized by its
   symbols ("NaCl": *än-aa see-äl*).

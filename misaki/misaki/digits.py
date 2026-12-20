@@ -4,7 +4,7 @@ language's word."""
 
 import re
 
-__all__ = ["plain_hyphens", "join_grouped_thousands", "read_phone_numbers", "read_ranges"]
+__all__ = ["plain_hyphens", "join_grouped_thousands", "read_phone_numbers", "read_arxiv_ids", "read_ranges"]
 
 # The hyphen (U+2010) and the non-breaking hyphen (U+2011), which typesetting uses for a hyphen that must not break a
 # line: hyphens in meaning, written as the ASCII one.
@@ -57,6 +57,29 @@ def read_phone_numbers(text, digit_words, *, plus="plus"):
         words += [digit_words[int(d)] for d in number if d.isdigit()]
         return " ".join(words)
     return _PHONE_NUMBER_RE.sub(read, text)
+
+
+# An arXiv identifier ("2612.19433", "arXiv:0905.1234v2"): the year and the month, a period, and a four- or five-digit
+# number, optionally a version. Specific enough to read wherever it stands: the month is 01-12, and no number has a
+# thousands group of four or five digits. Bounded by Latin letters and digits only, so that Japanese, written without
+# spaces, may stand right beside it ("IDは2612.19433です").
+_ARXIV_RE = re.compile(r"(?<![A-Za-z0-9_.:])(arXiv:)?(\d{2})(0[1-9]|1[0-2])\.(\d{4,5})(?:v(\d+))?"
+                       r"(?![A-Za-z0-9_]|\.\d)")
+
+
+def read_arxiv_ids(text, year_words, digit_words, *, point, version):
+    """Write out arXiv identifiers as they are said: the year and the month each by `year_words` (two digits ->
+    words, as the language says a year: "26" as *twenty-six*, *kaksi kuusi*), `point` for the period, the rest
+    digit by digit with `digit_words` (the words for 0 to 9, in order), and a version by `version` (an int -> words).
+
+    Run it before `read_phone_numbers` and `read_ranges`, which would take the digits for their own."""
+    def read(m):
+        prefix, year, month, number, maybe_version = m.groups()
+        words = [year_words(year), year_words(month), point] + [digit_words[int(d)] for d in number]
+        if maybe_version:
+            words.append(version(int(maybe_version)))
+        return (prefix or "") + " ".join(words)
+    return _ARXIV_RE.sub(read, text)
 
 
 # A range of two numbers, or of two clock times, joined by a hyphen, a figure dash or an en dash ("1990-1995",

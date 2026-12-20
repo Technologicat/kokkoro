@@ -1,7 +1,7 @@
 from . import data
 from . import units
 from .chem import read_formulas
-from .digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, read_ranges
+from .digits import join_grouped_thousands, plain_hyphens, read_arxiv_ids, read_phone_numbers, read_ranges
 import os
 from .token import MToken
 from dataclasses import dataclass, replace
@@ -57,6 +57,12 @@ class TokenContext:
 
 # BEGIN HACK: Scope so we don't use regex elsewhere.
 DIGIT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+
+
+def _year_words(digits):
+    """Two digits as a year is said: "26" *twenty-six*, "09" *oh nine*."""
+    n = int(digits)
+    return num2words(n) if n >= 10 else f"oh {DIGIT_WORDS[n]}"
 
 # A clock time, H:MM with a valid hour and minute ("12:15", "09:05", "13:00"), or 24:00, the end of a day. Not part
 # of a longer time ("1:30:00", usually a duration), a decimal or a token.
@@ -641,6 +647,7 @@ class G2P:
         text = plain_hyphens(text)
         text = read_formulas(text, str.upper, num2words, before_period=" ")  # a two-letter symbol's capitals, hyphen-joined: N-A
         text = join_grouped_thousands(text)
+        text = read_arxiv_ids(text, _year_words, DIGIT_WORDS, point="dot", version=lambda n: f"V {num2words(n)}")
         text = read_phone_numbers(text, DIGIT_WORDS)
         text = read_ranges(text, 'to')
         text = read_clock_times(text)

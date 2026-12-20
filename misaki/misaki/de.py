@@ -14,7 +14,7 @@ import unicodedata
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from . import data
-from .digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, read_ranges
+from .digits import join_grouped_thousands, plain_hyphens, read_arxiv_ids, read_phone_numbers, read_ranges
 
 # ── cardinal numbers ─────────────────────────────────────────────────────────
 
@@ -241,7 +241,11 @@ def normalize_text_de(text):
 
     # 3a. Phone numbers, digit by digit, before the ranges (which do not know a phone number), and before the years
     # and plain numbers would read a group of digits as a number of its own
-    text = read_phone_numbers(text, [_int_to_de(d) for d in range(10)])
+    digit_words = [_int_to_de(d) for d in range(10)]
+    # An arXiv identifier, its year and month as a year is said ("26": sechsundzwanzig, "09": null neun)
+    text = read_arxiv_ids(text, lambda s: _int_to_de(int(s)) if int(s) >= 10 else f"null {digit_words[int(s)]}",
+                          digit_words, point="Punkt", version=lambda n: f"V {_int_to_de(n)}")
+    text = read_phone_numbers(text, digit_words)
 
     # 3b. Numeric ranges ("1990-1995", "Seiten 12-15"), before the years and the phone numbers, which would
     # each take their half

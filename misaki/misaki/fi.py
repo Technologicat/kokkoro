@@ -126,7 +126,7 @@ from num2words import num2words
 from . import data
 from . import units
 from .chem import read_formulas
-from .digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, read_ranges
+from .digits import join_grouped_thousands, plain_hyphens, read_arxiv_ids, read_phone_numbers, read_ranges
 
 __all__ = ["normalize_text_fi", "FIG2P"]
 
@@ -554,34 +554,11 @@ def _measure_number(maybe_range_start, whole, decimals, case):
     return words
 
 
-# An arXiv identifier ("2612.19433", "arXiv:0905.1234v2"): the year and the month, a period, and a four- or five-digit
-# number, optionally a version. Specific enough to read wherever it stands, the month being 01-12, and Finnish writing
-# neither a decimal nor a thousands group (three digits) after a period.
-_ARXIV_RE = re.compile(r"(?<![\w.:])(arXiv:)?(\d{2})(0[1-9]|1[0-2])\.(\d{4,5})(?:v(\d+))?(?![\w]|\.\d)")
-
-
-def _read_arxiv_ids(text):
-    """An arXiv identifier as it is said: the year and the month as a year is said, from 10 to 20 and a round decade
-    as a number, any other digit by digit; *piste*; the rest digit by digit
-    (`2612.19433`: *kaksi kuusi kaksitoista piste yksi yhdeksän neljä kolme kolme*; `2012`: *kaksikymmentä
-    kaksitoista*; `1503`: *viisitoista nolla kolme*; `0905`: *nolla yhdeksän nolla viisi*); a version as written
-    (`v2`: *vee kaksi*)."""
-    def digits(s):
-        return " ".join(DIGIT_WORDS[int(d)] for d in s)
-
-    def two_digits(s):
-        # As a year is said ("vuonna -15": *viisitoista*; "-20": *kaksikymmentä*; "-26": *kaksi kuusi*; "-07": *nolla
-        # seitsemän*): from 10 to 20 and a round decade as a number, any other digit by digit.
-        n = int(s)
-        return _cardinal(n) if 10 <= n <= 20 or (n % 10 == 0 and n) else digits(s)
-
-    def read(m):
-        prefix, year, month, number, maybe_version = m.groups()
-        words = f"{two_digits(year)} {two_digits(month)} piste {digits(number)}"
-        if maybe_version:
-            words += f" vee {_cardinal(maybe_version)}"
-        return (prefix or "") + words
-    return _ARXIV_RE.sub(read, text)
+def _year_words(digits):
+    """Two digits as a year is said, `vuonna -NN`: from 10 to 20 and a round decade as a number, any other digit by
+    digit ("15": *viisitoista*; "20": *kaksikymmentä*; "26": *kaksi kuusi*; "09": *nolla yhdeksän*)."""
+    n = int(digits)
+    return _cardinal(n) if 10 <= n <= 20 or (n % 10 == 0 and n) else " ".join(DIGIT_WORDS[int(d)] for d in digits)
 
 
 # A number's sign: a minus (the hyphen-minus or U+2212) or a plus, with no word, digit or closing bracket before it and
@@ -894,7 +871,7 @@ def _normalize(text):
     text = plain_hyphens(text).replace(_PART_MARK, "")  # a zero-width space in the text is no mark of ours
     text = read_formulas(text, lambda c: LETTER_NAMES[c.upper()], _cardinal)  # before the numbers and acronyms
     text = join_grouped_thousands(text)
-    text = _read_arxiv_ids(text)  # before the phone numbers and dates, whose digits it would leave to them
+    text = read_arxiv_ids(text, _year_words, DIGIT_WORDS, point="piste", version=lambda n: f"vee {_cardinal(n)}")
     text = read_phone_numbers(text, DIGIT_WORDS)
     text = _read_dates(text)
     text = _read_times(text)

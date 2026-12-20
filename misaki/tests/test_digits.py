@@ -2,7 +2,7 @@
 
 import pytest
 
-from misaki.digits import join_grouped_thousands, plain_hyphens, read_phone_numbers, read_ranges
+from misaki.digits import join_grouped_thousands, plain_hyphens, read_arxiv_ids, read_phone_numbers, read_ranges
 
 WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 
@@ -159,3 +159,24 @@ class TestEnglish:
 
     def test_phone_number_read_digit_by_digit(self, g2p):
         assert g2p("Call 040 123456 now.")[0] == g2p("Call zero four zero one two three four five six now.")[0]
+
+
+class TestArxivIdentifiers:
+    @staticmethod
+    def read(text):
+        return read_arxiv_ids(text, lambda s: f"<{s}>", [str(d) for d in range(10)], point="dot", version=lambda n: f"v{n}")
+
+    @pytest.mark.parametrize("text, expected", [
+        ("ID 2612.19433.", "ID <26> <12> dot 1 9 4 3 3."),
+        ("arXiv:0905.1234v2", "arXiv:<09> <05> dot 1 2 3 4 v2"),
+        ("IDは2612.19433です", "IDは<26> <12> dot 1 9 4 3 3です"),  # Japanese right beside it
+    ])
+    def test_read(self, text, expected):
+        assert self.read(text) == expected
+
+    @pytest.mark.parametrize("text", ["1234.5678", "2613.12345", "12.30", "19.12.2026", "1.000", "2612.123"])
+    def test_not_an_identifier(self, text):
+        assert self.read(text) == text
+
+    def test_english(self, g2p):
+        assert g2p("It is 2612.19433 now.")[0] == g2p("It is twenty-six twelve dot one nine four three three now.")[0]

@@ -1,3 +1,4 @@
+from .digits import read_arxiv_ids
 from .num2kana import Convert
 from .token import MToken
 from typing import List, Optional, Tuple
@@ -318,6 +319,10 @@ def read_numbers_ja(text):
         groups = m.group(0).split("-")
         return apart(m, "; ".join(" ".join(_JA_DIGIT_WORDS[int(d)] for d in group) for group in groups))
 
+    # An arXiv identifier, its year and month as a year is said ("26": にじゅうろく, "09": ぜろ きゅう)
+    # A space before each part, as before every reading here: a particle before it stays one (は: wa).
+    text = read_arxiv_ids(text, lambda s: " " + (Convert(int(s)) if int(s) >= 10 else f"ぜろ {_JA_DIGIT_WORDS[int(s)]}"),
+                          _JA_DIGIT_WORDS, point="テン", version=lambda n: f"ブイ {Convert(n)}")
     text = _JA_PHONE_NUMBER_RE.sub(phone, text)
     text = _JA_RANGE_RE.sub("から", text)
     return _JA_NUMBER_SPAN_RE.sub(read, text)
