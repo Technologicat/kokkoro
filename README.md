@@ -130,7 +130,7 @@ Hugging Face, in the model repository's `train/`: StyleTTS 2's networks, which `
 `load_only_params=True`.
 
 The training guide is *(to come)*. kikiri-tts's own guide, for German, is in
-[`recipes/de_DE/docs/TRAINING_GUIDE.md`](recipes/de_DE/docs/TRAINING_GUIDE.md).
+[`recipes/de_DE/docs/TRAINING_GUIDE.md`](https://github.com/Technologicat/kokkoro/blob/main/recipes/de_DE/docs/TRAINING_GUIDE.md).
 
 ## What differs from upstream
 
@@ -166,7 +166,11 @@ Pythons).
 - **A voice catalogue** (`kokoro/catalogue.py`): a voice keeps its Kokoro name in every language, and the pipeline
   loads the model the catalogue gives it for the language: Finnish with Kokkoro's Finnish model, the German
   `df_victoria` and `dm_martin` (kikiri-tts's voices, also under kikiri's names) each with its own. A model is
-  downloaded when a voice first needs it, and the "Language mismatch" warning is quiet for a voice the catalogue lists.
+  downloaded when a voice first needs it, and the "Language mismatch" warning is quiet for every voice in Finnish,
+  and for German's two in German.
+  - **Every model and voicepack comes from [Kokkoro-82M](https://huggingface.co/Technologicat/Kokkoro-82M)**, as
+    safetensors, Kokoro's own languages from its mirror of Kokoro-82M. A pipeline given another repository
+    (`repo_id='hexgrad/Kokoro-82M-v1.1-zh'`) loads from that repository, as upstream does.
 - **Weights in safetensors as well as PyTorch's pickles**, model files and voicepacks alike (`kokoro/weights.py`,
   which also converts a `.pth` or `.pt` to safetensors). A model file now loads strictly, and kikiri-tts's files load
   too: Kokoro's loader fell back to skipping whatever tensor did not match, which would have left those layers
@@ -243,7 +247,7 @@ request. Which one, you can tell by saying the abbreviation aloud:
     as it reads the same whether the context is information technology or anti-aircraft defence (*ilmatorjunta*);
     expanding it to *informaatioteknologia* would break the other.
 
-The tables are in alphabetical order; [`misaki/misaki/data/README.md`](misaki/misaki/data/README.md) has the columns.
+The tables are in alphabetical order; [`misaki/misaki/data/README.md`](https://github.com/Technologicat/kokkoro/blob/main/misaki/misaki/data/README.md) has the columns.
 
 ## Guidelines
 
@@ -263,7 +267,7 @@ character's name too, which keeps the family's convention.
 
 ## Licence
 
-Kokkoro is under the [Apache License 2.0](LICENSE); [`NOTICE`](NOTICE) names every part's origin and licence. The
+Kokkoro is under the [Apache License 2.0](https://github.com/Technologicat/kokkoro/blob/main/LICENSE); [`NOTICE`](https://github.com/Technologicat/kokkoro/blob/main/NOTICE) names every part's origin and licence. The
 vendored parts keep their own licences, in their folders:
 
 | Part | Licence |
