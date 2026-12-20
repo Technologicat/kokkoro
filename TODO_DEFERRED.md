@@ -5,6 +5,17 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## Swedish
+
+*Cluster: languages · Cost: L · Gate: a dataset with suitable terms; after v1 · Filed: 2026-12-21*
+
+A Swedish model, by the Finnish recipe: espeak's Swedish for G2P, fine-tuned from Kokoro-82M on open data (Common
+Voice has Swedish; its validated hours and the release's terms are not yet checked). The hard part is the pitch accent
+(accent 1 against accent 2, *anden* "the duck" against *anden* "the spirit"), which espeak marks only roughly.
+
+The fallback, if the accent will not come out right, is Finland Swedish (*finlandssvenska*, `sv-FI`), which has no
+tonal word accent. It would be useful in its own right: Swedish is Finland's second official language.
+
 ## kokoro's CustomSTFT differs from torch.stft
 
 *Cluster: kokoro · Cost: ? · Gate: none · Filed: 2026-12-19*
