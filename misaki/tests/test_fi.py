@@ -121,8 +121,8 @@ class TestUnits:
 
     @pytest.mark.parametrize("text, expected", [
         ("5 mm²", "viisi neliömillimetriä"), ("3 \u00b5m", "kolme mikrometriä"), ("3 \u03bcm", "kolme mikrometriä"),
-        ("1013 hPa", "tuhatkolmetoista hehtopascalia"), ("230 V", "kaksisataakolmekymmentä volttia"),
-        ("5 kN", "viisi kilonewtonia"), ("2 TB", "kaksi teratavua"), ("4 GHz", "neljä gigahertsiä"),
+        ("1013 hPa", "tuhatkolmetoista hehtopaskalia"), ("230 V", "kaksisataakolmekymmentä volttia"),
+        ("5 kN", "viisi kilonjuutonia"), ("2 TB", "kaksi teratavua"), ("4 GHz", "neljä gigahertsiä"),
         ("2 cl", "kaksi senttilitraa"), ("1 mA", "yksi milliampeeri"),
         ("5 pm", "viisi pikometriä"),
         ("500 lx", "viisisataa luksia"), ("5 µF", "viisi mikrofaradia"), ("20 dB", "kaksikymmentä desibeliä"),
@@ -139,10 +139,10 @@ class TestUnits:
         ("5 kg m/s²", "viisi kilogrammametriä per sekunti toiseen"),
         ("75 J/(mol K)", "seitsemänkymmentäviisi joulea per moolikelvin"),
         ("50 s⁻¹", "viisikymmentä per sekunti"),
-        ("30 N·m", "kolmekymmentä newtonmetriä"),
+        ("30 N·m", "kolmekymmentä njuutonmetriä"),
         ("1000 kg/m³", "tuhat kilogrammaa per kuutiometri"),
         ("3 kWh/m²", "kolme kilowattituntia per neliömetri"),
-        ("2 Pa·s", "kaksi pascalsekuntia"),
+        ("2 Pa·s", "kaksi paskalsekuntia"),
         ("5 A² s", "viisi ampeeri toiseen sekuntia"),
         ("5 A²·s/kg", "viisi ampeeri toiseen sekuntia per kilogramma"),
         ("5 kg·s²", "viisi kilogrammasekuntia toiseen"),  # an exponent on the last factor ends nothing
@@ -152,7 +152,7 @@ class TestUnits:
         check(f"Arvo on {text} nyt.", f"Arvo on {expected} nyt.")
 
     def test_composite_unit_case(self):
-        check("Voiman 5 N·m:n verran.", "Voiman viiden newtonmetrin verran.")
+        check("Voiman 5 N·m:n verran.", "Voiman viiden njuutonmetrin verran.")
         check("Arvo 5 A² s:n verran.", "Arvo viiden ampeeri toiseen sekunnin verran.")
 
     def test_spaced_symbols_alone_are_not_a_product(self):
@@ -172,8 +172,8 @@ class TestUnits:
         check("Pelto on 5 ha, ha ha!", "Pelto on viisi hehtaaria, ha ha!")
 
     def test_a_space_is_a_product(self):
-        check("Momentti on 30 N m.", "Momentti on kolmekymmentä newtonmetriä.")
-        check("Momentti on 30 Nm.", "Momentti on kolmekymmentä newtonmetriä.")
+        check("Momentti on 30 N m.", "Momentti on kolmekymmentä njuutonmetriä.")
+        check("Momentti on 30 Nm.", "Momentti on kolmekymmentä njuutonmetriä.")
 
     def test_a_word_after_a_unit_stays_a_word(self):
         check("Kasvoi 5 m as well.", "Kasvoi viisi metriä as well.")
@@ -240,16 +240,16 @@ class TestAbbreviations:
         check("Haku KD-puusta.", "Haku koo-dee-puusta.")
 
     @pytest.mark.parametrize("text, expected", [
-        ("Nokia Oy", "Nokia osakeyhtiö"), ("Firma OY", "Firma osakeyhtiö"),
-        ("Nokia Oyj:n", "Nokia julkisen osakeyhtiön"), ("Firma Ky:ssä", "Firma kommandiittiyhtiössä"),
-        ("Virtanen Ay", "Virtanen avoin yhtiö"), ("Kerho ry:lle", "Kerho rekisteröidylle yhdistykselle"),
-        ("Kerho RY", "Kerho rekisteröity yhdistys"),
+        ("Nokia Oy", "Nokia oo-yy"), ("Firma OY", "Firma oo-yy"),
+        ("Nokia Oyj:n", "Nokia oo-yy-jiin"), ("Firma Ky:ssä", "Firma koo-yyssä"),
+        ("Virtanen Ay", "Virtanen aa-yy"), ("Kerho ry:lle", "Kerho är-yylle"),
+        ("Kerho RY", "Kerho är-yy"),
     ])
     def test_company_forms(self, text, expected):
         check(f"Se on {text} asia.", f"Se on {expected} asia.")
 
     def test_ay_liike_is_not_a_company_form(self):
-        assert "avoin" not in normalize_text_fi("Se on ay-liikkeen asia.")
+        assert "aa-yy" not in normalize_text_fi("Se on ay-liikkeen asia.")
 
     def test_postscript(self):
         check("Terveisin Matti. P.S. Muista.", "Terveisin Matti. Pee-äs Muista.")

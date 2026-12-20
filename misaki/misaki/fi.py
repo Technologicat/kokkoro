@@ -80,8 +80,8 @@ In training, a speech recognizer's hearing picked among the readings a number al
   - A few are read as the words they stand for, in the case their ending gives (`KD:n`: *kristillisdemokraattien*),
     from `EXPANDED`; but not as the first part of a compound (`KD-puu`: *koo-dee-puu*).
 
-- Company forms after a name, `Oy`, `Oyj`, `Ky`, `Ay` and `ry`, in either capitalization, read in lowercase and in
-  the case their ending gives (`Nokia Oyj:n`: *julkisen osakeyhtiön*), from `COMPANY_FORMS`.
+- Company forms after a name, `Oy`, `Oyj`, `Ky`, `Ay` and `ry`, in either capitalization, spelled as acronyms, as
+  they are said (`Nokia Oyj:n`: *oo-yy-jiin*).
 
 **Stress**: espeak-ng stresses every part of a hyphenated word as primary (*ee-uu*). Finnish gives a compound's
 later parts a secondary stress, so every primary stress after the first is demoted.
@@ -177,7 +177,8 @@ UNITS = {
 
 # The words for the units `misaki.units` recognizes, by its names: their forms as in `UNITS`, without the words
 # after.
-# Spelled as they are said, which is what espeak reads: *kulombi*, *henri*, *grei*, *bekkerel*, *faarenhait*.
+# Spelled as they are said, which is what espeak reads: *njuuton*, *paskal*, *oomi*, *kulombi*, *veeber*, *henri*,
+# *bekkerel*, *grei*, *siivert*, *faarenhait*.
 BASE_FORMS = {
     "meter": ("metri", "metriä", "metrin", "metriin", "metrinä"),
     "gram": ("gramma", "grammaa", "gramman", "grammaan", "grammana"),
@@ -187,23 +188,23 @@ BASE_FORMS = {
     "mole": ("mooli", "moolia", "moolin", "mooliin", "moolina"),
     "candela": ("kandela", "kandelaa", "kandelan", "kandelaan", "kandelana"),
     "hertz": ("hertsi", "hertsiä", "hertsin", "hertsiin", "hertsinä"),
-    "newton": ("newton", "newtonia", "newtonin", "newtoniin", "newtonina"),
-    "pascal": ("pascal", "pascalia", "pascalin", "pascaliin", "pascalina"),
+    "newton": ("njuuton", "njuutonia", "njuutonin", "njuutoniin", "njuutonina"),
+    "pascal": ("paskal", "paskalia", "paskalin", "paskaliin", "paskalina"),
     "joule": ("joule", "joulea", "joulen", "jouleen", "joulena"),
     "watt": ("watti", "wattia", "watin", "wattiin", "wattina"),
     "coulomb": ("kulombi", "kulombia", "kulombin", "kulombiin", "kulombina"),
     "volt": ("voltti", "volttia", "voltin", "volttiin", "volttina"),
     "farad": ("faradi", "faradia", "faradin", "faradiin", "faradina"),
-    "ohm": ("ohmi", "ohmia", "ohmin", "ohmiin", "ohmina"),
+    "ohm": ("oomi", "oomia", "oomin", "oomiin", "oomina"),
     "siemens": ("siemens", "siemensiä", "siemensin", "siemensiin", "siemensinä"),
-    "weber": ("weber", "weberiä", "weberin", "weberiin", "weberinä"),
+    "weber": ("veeber", "veeberiä", "veeberin", "veeberiin", "veeberinä"),
     "tesla": ("tesla", "teslaa", "teslan", "teslaan", "teslana"),
     "henry": ("henri", "henriä", "henrin", "henriin", "henrinä"),
     "lumen": ("lumen", "lumenia", "lumenin", "lumeniin", "lumenina"),
     "lux": ("luksi", "luksia", "luksin", "luksiin", "luksina"),
     "becquerel": ("bekkerel", "bekkereliä", "bekkerelin", "bekkereliin", "bekkerelinä"),
     "gray": ("grei", "greitä", "grein", "greihin", "greinä"),
-    "sievert": ("sievert", "sievertiä", "sievertin", "sievertiin", "sievertinä"),
+    "sievert": ("siivert", "siivertiä", "siivertin", "siivertiin", "siivertinä"),
     "liter": ("litra", "litraa", "litran", "litraan", "litrana"),
     "watt-hour": ("wattitunti", "wattituntia", "wattitunnin", "wattituntiin", "wattituntina"),
     "electronvolt": ("elektronivoltti", "elektronivolttia", "elektronivoltin", "elektronivolttiin",
@@ -238,7 +239,7 @@ PREFIX_WORDS = {"quetta": "kvetta", "ronna": "ronna", "yotta": "jotta", "zetta":
                 "kibi": "kibi", "mebi": "mebi", "gibi": "gibi", "tebi": "tebi", "pebi": "pebi", "exbi": "eksbi",
                 "zebi": "tsebi", "yobi": "jobi", "robi": "robi", "quebi": "kvebi"}
 # A length's square and cube, as the first part of its compound (*neliömetri*).
-POWER_WORDS = {2: "neliö", 3: "kuutio"}
+LENGTH_POWER_WORDS = {2: "neliö", 3: "kuutio"}
 
 
 # Words after a measure that take it in the genitive ("50 km päässä": *viidenkymmenen kilometrin päässä*): whole
@@ -456,8 +457,8 @@ def _read_measures(text):
 
         def factor(f):
             forms = tuple(PREFIX_WORDS.get(f.prefix, "") + word for word in BASE_FORMS[f.base])
-            if f.base in units.LENGTHS and f.exponent in POWER_WORDS:
-                return tuple(POWER_WORDS[f.exponent] + word for word in forms), 1
+            if f.base in units.LENGTHS and f.exponent in LENGTH_POWER_WORDS:
+                return tuple(LENGTH_POWER_WORDS[f.exponent] + word for word in forms), 1
             return forms, f.exponent
 
         def compound(factors, case):
@@ -699,44 +700,16 @@ def _abbreviation_ending_case(ending):
     return next((case for suffix, case in _ENDING_CASES if ending == suffix), None)
 
 
-_CASE_ORDER = ("nominative", "genitive", "partitive", "inessive", "elative", "illative", "adessive", "ablative",
-               "allative", "essive", "translative")
-
-
-def _forms(*words):
-    """The case forms of a phrase, word by word, each word given as its forms in `_CASE_ORDER`."""
-    return {case: " ".join(w[k] for w in words) for k, case in enumerate(_CASE_ORDER)}
-
-
-_YHTIO = ("yhtiö", "yhtiön", "yhtiötä", "yhtiössä", "yhtiöstä", "yhtiöön", "yhtiöllä", "yhtiöltä", "yhtiölle",
-          "yhtiönä", "yhtiöksi")
-_JULKINEN = ("julkinen", "julkisen", "julkista", "julkisessa", "julkisesta", "julkiseen", "julkisella", "julkiselta",
-             "julkiselle", "julkisena", "julkiseksi")
-_AVOIN = ("avoin", "avoimen", "avointa", "avoimessa", "avoimesta", "avoimeen", "avoimella", "avoimelta",
-          "avoimelle", "avoimena", "avoimeksi")
-_REKISTEROITY = ("rekisteröity", "rekisteröidyn", "rekisteröityä", "rekisteröidyssä", "rekisteröidystä",
-                 "rekisteröityyn", "rekisteröidyllä", "rekisteröidyltä", "rekisteröidylle", "rekisteröitynä",
-                 "rekisteröidyksi")
-_YHDISTYS = ("yhdistys", "yhdistyksen", "yhdistystä", "yhdistyksessä", "yhdistyksestä", "yhdistykseen",
-             "yhdistyksellä", "yhdistykseltä", "yhdistykselle", "yhdistyksenä", "yhdistykseksi")
-
-# The forms of a company or an association after its name ("Nokia Oyj:n": *julkisen osakeyhtiön*), as written in
-# either capitalization; read in lowercase, being part of a name rather than its start.
-COMPANY_FORMS = {
-    "oy": _forms(tuple("osake" + w for w in _YHTIO)),
-    "oyj": _forms(_JULKINEN, tuple("osake" + w for w in _YHTIO)),
-    "ky": _forms(tuple("kommandiitti" + w for w in _YHTIO)),
-    "ay": _forms(_AVOIN, _YHTIO),
-    "ry": _forms(_REKISTEROITY, _YHDISTYS),
-}
-# "Oy" and "OY"; "ry" also in lowercase, as it is usually written, but not "ay", which begins *ay-liike*.
+# The forms of a company or an association after its name, as written in either capitalization ("Oy", "OY"); "ry"
+# also in lowercase, as it is usually written, but not "ay", which begins *ay-liike*. Read as spelled acronyms, as
+# they are said (`Nokia Oyj:n`: *oo-yy-jiin*), from `data/fi_abbreviations.tsv`.
 _COMPANY_RE = re.compile(r"(?<![\w:\-])(Oyj|OYJ|Oy|OY|Ky|KY|Ay|AY|ry|Ry|RY)(?::([a-zäö]+))?(?![\w:\-])")
 
 
 def _read_company_forms(text):
     def company(m):
-        maybe_words = COMPANY_FORMS[m.group(1).lower()].get(_abbreviation_ending_case(m.group(2)))
-        return maybe_words if maybe_words is not None else m.group(0)
+        reading, stem = _acronym_reading(m.group(1).upper())
+        return _inflected(reading, stem, m.group(2) or "")
     return _COMPANY_RE.sub(company, text)
 
 
