@@ -227,6 +227,7 @@ BASE_FORMS = {
     "ounce": ("unssi", "unssia", "unssin", "unssiin", "unssina"),
     "pound": ("pauna", "paunaa", "paunan", "paunaan", "paunana"),
     "gallon": ("gallona", "gallonaa", "gallonan", "gallonaan", "gallonana"),
+    "inch": ("tuuma", "tuumaa", "tuuman", "tuumaan", "tuumana"),
 }
 PREFIX_WORDS = {"quetta": "kvetta", "ronna": "ronna", "yotta": "jotta", "zetta": "tsetta", "exa": "eksa",
                 "peta": "peta", "tera": "tera", "giga": "giga", "mega": "mega", "kilo": "kilo", "hecto": "hehto",
@@ -762,7 +763,7 @@ def normalize_text_fi(text):
     text = read_ranges(text, "viiva")
     text = _read_times(text)  # the times a range had joined
     text = _read_around_numbers(text)
-    text = units.expand_aliases(text)  # "kph" as "km/h", which the table reads
+    text = units.normalize(text)  # "kph" as "km/h", which the table reads; angles; feet and inches
     text = _read_measures(text)
     text = _read_units(text)
     text = _read_company_forms(text)

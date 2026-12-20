@@ -179,6 +179,14 @@ class TestUnits:
         check("Kasvoi 5 m as well.", "Kasvoi viisi metriä as well.")
         check("Suunta on 45° N.", "Suunta on neljäkymmentäviisi astetta N.")
 
+    @pytest.mark.parametrize("text", ["45° 30′ 15″", "45°30′15″", "45° 30' 15\"", "45°30'15\""])
+    def test_an_angle_in_any_notation(self, text):
+        check(f"Kulma on {text}.",
+              "Kulma on neljäkymmentäviisi astetta kolmekymmentä kaariminuuttia viisitoista kaarisekuntia.")
+
+    def test_feet_and_inches(self):
+        check("Hän oli 6'3\" pitkä.", "Hän oli kuusi jalkaa kolme tuumaa pitkä.")
+
     def test_an_alias_takes_its_case_too(self):
         check("Se on 5 kph päässä.", "Se on viiden kilometrin tunnissa päässä.")
 

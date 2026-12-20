@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 __all__ = ["BASES", "ALIASES", "WORDLIKE", "ANGLES", "PREFIXES", "BINARY_PREFIXES", "BINARY", "UNPREFIXED", "LENGTHS", "PREFIXED_ONLY",
            "Factor", "Unit",
-           "EXPRESSION", "EXPRESSION_END", "expand_aliases", "parse", "parse_longest"]
+           "EXPRESSION", "EXPRESSION_END", "expand_aliases", "normalize", "parse", "parse_longest"]
 
 # The bases, symbol -> name. The names are identifiers for the languages' vocabularies, not words to read.
 BASES = {
@@ -29,6 +29,7 @@ BASES = {
     "\u00b0C": "degree-celsius", "\u00b0F": "degree-fahrenheit",
     # imperial and US customary
     "ft": "foot", "yd": "yard", "mi": "mile", "oz": "ounce", "lb": "pound", "lbs": "pound", "gal": "gallon",
+    "inch": "inch",  # its symbol, in, is a word; feet and inches (6'3") are written with it by `normalize`
 }
 # TODO: the are (a, 100 m²) is left out: its symbol is also annum, and the English article ("5 a day"), and with a
 # prefix it would spell da (deca) and ma (maanantai). Hectare (ha) is read.
@@ -53,7 +54,7 @@ BINARY = {"B", "bit"}
 # the decibel, itself a deci-bel, whose symbol would otherwise be read as a decibyte; angles, temperatures, and the
 # imperial units.
 UNPREFIXED = {"h", "min", "ha", "dB", "\u00b0", "\u2032", "\u2033", "\u00b0C", "\u00b0F",
-              "ft", "yd", "mi", "oz", "lb", "lbs", "gal"}
+              "ft", "yd", "mi", "oz", "lb", "lbs", "gal", "inch"}
 # The bases, by name, whose square and cube have names of their own in the languages (square meter, neliömetri).
 LENGTHS = {"meter"}
 # Bases not read alone, without a prefix, being too ambiguous: a single capital from A to P is as likely a staircase
@@ -128,6 +129,32 @@ def expand_aliases(text):
     """Write a symbol that stands for a whole unit expression as that expression, after a number: "60 mph" becomes
     "60 mi/h", so that a language reads it as it reads the expression."""
     return _ALIAS_RE.sub(lambda m: m.group(1) + ALIASES[m.group(2)], text)
+
+
+# An angle in degrees, minutes and seconds, the marks in Unicode (′ ″) or ASCII (' "), with or without spaces
+# ("45°30'15\""), or feet and inches, which have no degrees ("6'3\""). One pattern, so that scanning from the left an
+# angle is taken whole before its minutes and seconds could be taken for feet and inches.
+_N = r"\d+(?:[.,]\d+)?"
+_PRIMES_RE = re.compile(rf"(?<![\w.,])(?:(?P<deg>{_N}) ?\u00b0 ?(?P<min>{_N}) ?['\u2032](?: ?(?P<sec>{_N}) ?[\"\u2033])?"
+                        rf"|(?P<ft>\d+) ?['\u2032] ?(?P<inch>{_N}) ?[\"\u2033])(?P<letter>(?=[A-Za-z]))?")
+# TODO: a lone ASCII ' or " after a number ("5'", "0.8\"") is not read, being more often a quotation mark than a
+# minute or a second of arc, or a foot or an inch; so an astronomy table in ASCII marks reads its numbers bare. The
+# Unicode primes alone (5′, 0.8″) are read as minutes and seconds of arc.
+
+
+def normalize(text):
+    """Write unit notations in the form `parse` reads, after a number: aliases ("60 mph" as "60 mi/h", by
+    `expand_aliases`); an angle as "45° 30′ 15″", whatever its spacing or marks; and feet and inches ("6'3\"") as
+    "6 ft 3 inch"."""
+    def primes(m):
+        if m.group("deg"):
+            words = f"{m.group('deg')}\u00b0 {m.group('min')}\u2032"
+            if m.group("sec"):
+                words += f" {m.group('sec')}\u2033"
+        else:
+            words = f"{m.group('ft')} ft {m.group('inch')} inch"
+        return words + (" " if m.group("letter") is not None else "")  # "15″N": the direction apart, as a word
+    return _PRIMES_RE.sub(primes, expand_aliases(text))
 
 
 def parse(expression):

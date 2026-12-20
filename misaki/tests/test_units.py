@@ -101,3 +101,20 @@ def test_parse_longest():
     assert parse_longest("m as") == (Unit((Factor("", "meter"),)), 1)
     assert parse_longest("ha ha ha") == (None, 0)  # laughter, whole
     assert parse_longest("N m") == (Unit((Factor("", "newton"), Factor("", "meter"))), 3)
+
+
+@pytest.mark.parametrize("text", ["45° 30′ 15″", "45°30′15″", "45° 30' 15\"", "45°30'15\""])
+def test_normalize_angles(text):
+    from misaki.units import normalize
+    assert normalize(f"at {text} now") == "at 45° 30′ 15″ now"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("He was 6'3\" tall.", "He was 6 ft 3 inch tall."),   # feet and inches have no degrees
+    ("at 60°10′N", "at 60° 10′ N"),                         # a direction apart, as a word
+    ("She said \"5\" twice.", "She said \"5\" twice."),     # a quotation mark, not inches
+    ("A 5' board", "A 5' board"),                           # a lone ASCII prime: not read
+])
+def test_normalize_primes(text, expected):
+    from misaki.units import normalize
+    assert normalize(text) == expected

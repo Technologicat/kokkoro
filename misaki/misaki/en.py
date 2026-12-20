@@ -93,7 +93,7 @@ UNIT_WORDS = {
     "degree-celsius": ("degree Celsius", "degrees Celsius"),
     "degree-fahrenheit": ("degree Fahrenheit", "degrees Fahrenheit"),
     "foot": ("foot", "feet"), "yard": ("yard", "yards"), "mile": ("mile", "miles"), "ounce": ("ounce", "ounces"),
-    "pound": ("pound", "pounds"), "gallon": ("gallon", "gallons"),
+    "pound": ("pound", "pounds"), "gallon": ("gallon", "gallons"), "inch": ("inch", "inches"),
 }
 # A length's square and cube, before the word (square meters); any other power after it (seconds squared).
 LENGTH_POWER_WORDS = {2: "square", 3: "cubic"}
@@ -138,7 +138,7 @@ def read_units(text):
         if re.fullmatch(r"\d{4}", number):
             number = num2words(int(number)).replace(",", "").replace(" and ", " ")
         return f"{number} {' '.join(words)}{rest}"
-    return UNIT_MEASURE_RE.sub(read, units.expand_aliases(text))
+    return UNIT_MEASURE_RE.sub(read, units.normalize(text))
 
 def make_subtokenize_once():
     import regex
