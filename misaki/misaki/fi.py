@@ -239,6 +239,10 @@ PREFIX_WORDS = {"quetta": "kvetta", "ronna": "ronna", "yotta": "jotta", "zetta":
                 "ronto": "ronto", "quecto": "kvekto",
                 "kibi": "kibi", "mebi": "mebi", "gibi": "gibi", "tebi": "tebi", "pebi": "pebi", "exbi": "eksbi",
                 "zebi": "tsebi", "yobi": "jobi", "robi": "robi", "quebi": "kvebi"}
+# Compass directions after an angle, by the international letters. The Finnish ones (P, E, I, L) are not read: E
+# would be both etelä and the international east, and reading only some of them would be the worse gap.
+DIRECTIONS = {"N": "pohjoista leveyttä", "S": "eteläistä leveyttä", "E": "itäistä pituutta", "W": "läntistä pituutta"}
+
 # A length's square and cube, as the first part of its compound (*neliömetri*).
 LENGTH_POWER_WORDS = {2: "neliö", 3: "kuutio"}
 
@@ -762,6 +766,7 @@ def normalize_text_fi(text):
     text = _read_times(text)  # the times a range had joined
     text = _read_around_numbers(text)
     text = units.normalize(text)  # "kph" as "km/h", which the table reads; angles; feet and inches
+    text = units.read_directions(text, DIRECTIONS)
     text = _read_measures(text)
     text = _read_units(text)
     text = _read_company_forms(text)

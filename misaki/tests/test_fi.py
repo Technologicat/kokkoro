@@ -195,12 +195,19 @@ class TestUnits:
 
     def test_a_word_after_a_unit_stays_a_word(self):
         check("Kasvoi 5 m as well.", "Kasvoi viisi metriä as well.")
-        check("Suunta on 45° N.", "Suunta on neljäkymmentäviisi astetta N.")
+        check("Suunta on 45° N.", "Suunta on neljäkymmentäviisi astetta pohjoista leveyttä.")
 
     @pytest.mark.parametrize("text", ["45° 30′ 15″", "45°30′15″", "45° 30' 15\"", "45°30'15\""])
     def test_an_angle_in_any_notation(self, text):
         check(f"Kulma on {text}.",
               "Kulma on neljäkymmentäviisi astetta kolmekymmentä kaariminuuttia viisitoista kaarisekuntia.")
+
+    def test_coordinates(self):
+        check("Helsinki on 60°10′N 24°56′E.",
+              "Helsinki on kuusikymmentä astetta kymmenen kaariminuuttia pohjoista leveyttä "
+              "kaksikymmentäneljä astetta viisikymmentäkuusi kaariminuuttia itäistä pituutta.")
+        check("Kotikatu 5 N", "Kotikatu viisi N")  # no angle before it: no direction
+        check("Lämpö on 70 °F.", "Lämpö on seitsemänkymmentä faarenhaitastetta.")  # F: not a direction
 
     def test_feet_and_inches(self):
         check("Hän oli 6'3\" pitkä.", "Hän oli kuusi jalkaa kolme tuumaa pitkä.")

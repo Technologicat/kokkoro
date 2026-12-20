@@ -12,7 +12,7 @@ from dataclasses import dataclass
 __all__ = ["BASES", "ALIASES", "WORDLIKE", "ANGLES", "PREFIXES", "BINARY_PREFIXES", "BINARY", "UNPREFIXED", "LENGTHS",
            "PREFIXED_ONLY", "SPACED_ALONE",
            "Factor", "Unit",
-           "EXPRESSION", "EXPRESSION_END", "expand_aliases", "normalize", "parse", "parse_longest"]
+           "EXPRESSION", "EXPRESSION_END", "expand_aliases", "normalize", "read_directions", "parse", "parse_longest"]
 
 # The bases, symbol -> name. The names are identifiers for the languages' vocabularies, not words to read.
 BASES = {
@@ -159,6 +159,19 @@ def normalize(text):
             words = f"{m.group('ft')} ft {m.group('inch')} inch"
         return words + (" " if m.group("letter") is not None else "")  # "15″N": the direction apart, as a word
     return _PRIMES_RE.sub(primes, expand_aliases(text))
+
+
+# A compass direction right after an angle's mark ("45° N", "60° 10′ N"): a capital alone.
+_DIRECTION_RE = re.compile("([\u00b0\u2032\u2033]) ?([A-Z])(?![\\w])")
+
+
+def read_directions(text, words):
+    """Write a compass direction right after an angle in words, by `words` (a letter -> its words): "45° N" becomes
+    "45° pohjoista leveyttä". Run `normalize` first, which writes angles in one notation. A letter not in `words`
+    ("°F", "°C") is left as it is."""
+    def read(m):
+        return f"{m.group(1)} {words[m.group(2)]}" if m.group(2) in words else m.group(0)
+    return _DIRECTION_RE.sub(read, text)
 
 
 def parse(expression, *, spaced=False, before_noun=False):
