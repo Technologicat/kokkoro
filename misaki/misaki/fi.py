@@ -321,8 +321,8 @@ def _fraction(digits, case="nominative"):
 
 def _decimal(whole, digits, case="nominative"):
     """A decimal in `case`, both of its parts inflected, the fraction after *pilkku* (`12,3`, illative: *kahteentoista
-    pilkku kolmeen*). A half too reads with *pilkku*, as the formal reading every number here has; *puolitoista* and
-    *ja puoli* are for a speaker who knows the value is a half, not a measured 1,5."""
+    pilkku kolmeen*). A half too, `1,5` as *yksi pilkku viisi*, not *puolitoista*: the formal reading, which every
+    number here has, and which reads a measured value as written."""
     return f"{_cardinal(whole, case)} {PILKKU} {_fraction(digits, case)}"
 
 
