@@ -305,7 +305,9 @@ def read_numbers_ja(text):
         return apart(m, " ".join(word(w) for w in pyopenjtalk.run_frontend(m.group(0).replace(" ", ""))))
 
     def phone(m):
-        return apart(m, " ".join(_JA_DIGIT_WORDS[int(d)] for d in m.group(0) if d.isdigit()))
+        # A comma between the groups, for a pause at each hyphen: an ASCII one, since cutlet drops 、.
+        groups = m.group(0).split("-")
+        return apart(m, ", ".join(" ".join(_JA_DIGIT_WORDS[int(d)] for d in group) for group in groups))
 
     text = _JA_PHONE_NUMBER_RE.sub(phone, text)
     return _JA_NUMBER_SPAN_RE.sub(read, text)

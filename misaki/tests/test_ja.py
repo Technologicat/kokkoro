@@ -22,7 +22,7 @@ def g2p():
     ("5km", "ご キロメートル"),                   # a unit in katakana, as a loanword is written
     ("5 km", "ご キロメートル"),
     ("50℃", "ご じゅー ど"),
-    ("03-1234-5678", "ぜろ さん いち に さん よん ご ろく なな はち"),  # a phone number digit by digit
+    ("03-1234-5678", "ぜろ さん, いち に さん よん, ご ろく なな はち"),  # digit by digit, a pause at each hyphen
 ])
 def test_read_numbers(text, expected):
     assert ja.read_numbers_ja(text) == expected
