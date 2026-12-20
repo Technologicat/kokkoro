@@ -49,7 +49,6 @@ for result in pipeline("Hyvää huomenta! Kello on 9.30.", voice="af_heart"):
 ```
 
 Kokkoro reads Finnish numbers, dates, times, units and common abbreviations aloud, in the case the sentence needs.
-If it reads something wrong, please [report it](https://github.com/Technologicat/kokkoro#reporting-a-misreading).
 The models and voices download when first used; to fetch everything some languages need in one go, say at install
 time:
 
@@ -106,6 +105,11 @@ The Finnish model is trained on:
   CC0. © European Union, 2009–2020 – Source: European Parliament.
 
 None of the training data is redistributed here or in Kokkoro.
+
+## Reporting a misreading
+
+If Kokkoro reads a number, a unit or an abbreviation wrong, please
+[report it](https://github.com/Technologicat/kokkoro#reporting-a-misreading).
 
 ## Licence
 
