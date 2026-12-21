@@ -55,8 +55,10 @@ The plan, agreed 2026-12-21:
   - **Already right**: *cache* as *kakhe* (*cachemissiltä*, *kakhemissiltä*: espeak's *ch* as *kh* is right here),
     *Linux* *linuks*, *Nintendo*, a Japanese name, as written.
   - **Rows**: *Windows* *windous* (now *vindovs*), *Mac* *mäk* and *macOS* *mäk-oo-äs* (now *mak*), *XBox* *äks-boks*
-    (now *äks-bee-oks*), *PlayStation* *pleisteisson*, a Finnish word since 1995 (now read letter by letter); *PlayStation 5 Pro*
-    *pleisteisson viisi proo*, but *PS5 Pro* *pee-äs viisi proo*, the abbreviation read as letters, *iPhone* *aifoun*, as in English (now *ii phone*).
+    (now *äks-bee-oks*), *PlayStation* *pleisteisson*, a Finnish word since 1995 (now read letter by letter), and
+    *PlayStation 5 Pro* *pleisteisson viisi proo*; *iPhone* *aifoun*, as in English (now *ii phone*).
+  - ***PS5 Pro* is *pee-äs viisi proo***, the abbreviation read as letters: espeak already reads *PS5* so, and *Pro*
+    is the rule below.
   - ***Pro* is *proo***, with a long *o*, as a word of its own anywhere: in any product name, and in *pro gradu*
     (*proo gradu*). espeak's Finnish reads it short (`prˈo`). A word rather than a name, so a row matched as a
     whole word, with its case endings, not as the start of one (*profiili*).
