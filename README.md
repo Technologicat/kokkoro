@@ -51,7 +51,7 @@ For my stance on AI contributions, see the [collaboration guidelines](https://gi
     [model card](https://huggingface.co/Technologicat/Kokkoro-82M#the-finnish-voices).
 - **German** (`lang_code='de'`): kikiri-tts's two voices, `df_victoria` and `dm_martin`, each a model of its own.
   kikiri-tts's names for them, `kikiri-german-victoria` and `kikiri-german-martin`, work too.
-- **English, and Kokoro's other languages** (Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, Mandarin
+- **English, Japanese, and Kokoro's other languages** (Spanish, French, Hindi, Italian, Brazilian Portuguese, Mandarin
   Chinese): Kokoro's own model and voices, unchanged.
 
 Korean and Vietnamese have G2P support (through misaki, see [Installation](#installation)) but no voices.
