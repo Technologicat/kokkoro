@@ -410,8 +410,8 @@ def test_tables_are_sorted_without_duplicates(name):
 class TestTokens:
     @pytest.mark.parametrize("text", [
         "Hinta on 12 € tänään, eikö?",
-        "Se on 5 km:n päässä – noin 2-5 viikkoa.",  # a dash espeak drops
-        "Hän tuli – ja meni.",  # the same, without a number
+        "Se on 5 km:n päässä – noin 2-5 viikkoa.",  # a sentence dash
+        "Hän tuli - ja meni.",  # a spaced hyphen, which espeak drops
         "1234.5678 ei ole arvo.",  # digits espeak reads as several words
         "Tulos oli 5K",
         "EU:n jäsenmaat (25 kpl) sanoivat: \"ei\".",
@@ -429,11 +429,19 @@ class TestTokens:
         assert [t.text for t in tokens] == ["Hinta", "on", "12 €", "tänään", "."]
         assert tokens[2].phonemes == "kˈaksɪtˌoista ˌeuroa"
 
-    def test_a_dash_espeak_drops_leaves_the_rest_stressed_as_without_it(self, g2p):
-        # espeak writes nothing for a spaced en-dash, so its words are one fewer than the text's; each word is then
-        # counted alone, and the unit and the range's dash keep their secondary stress.
-        assert g2p("Se on 5 km:n päässä – noin 2-5 viikkoa.")[0] == g2p("Se on 5 km:n päässä noin 2-5 viikkoa.")[0]
-        assert [t.text for t in g2p("Hän tuli – ja meni.")[1]] == ["Hän", "tuli –", "ja", "meni", "."]
+    def test_digits_espeak_reads_as_several_words_leave_the_rest_stressed(self, g2p):
+        # espeak writes two words for "5K", one more than the text has; each word is then counted alone, and the unit
+        # keeps its secondary stress.
+        phonemes, tokens = g2p("Tulos oli 5K, matka 5 km.")
+        assert "vˈiːsɪ kˌilomˌetrɪæ" in phonemes, phonemes
+        assert [t.text for t in tokens] == ["Tulos", "oli", "5K", ",", "matka", "5 km", "."]
+
+    def test_a_sentence_dash_is_an_em_dash(self, g2p):
+        assert normalize_text_fi("Hän näki sen – huone oli tyhjä.") == "Hän näki sen \u2014 huone oli tyhjä."
+        assert normalize_text_fi("Sivut 12 – 15.") == "Sivut kaksitoista viiva viisitoista."  # a range's
+        assert normalize_text_fi("– Tule tänne!") == "– Tule tänne!"  # a line of dialogue
+        tokens = g2p("Hän tuli – ja meni.")[1]
+        assert [(t.text, t.phonemes) for t in tokens][2] == ("–", "\u2014")
 
     def test_nothing_said_is_no_tokens(self, g2p):
         assert g2p("–") == ("", [])

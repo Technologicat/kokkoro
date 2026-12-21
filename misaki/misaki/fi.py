@@ -97,6 +97,9 @@ In training, a speech recognizer's hearing picked among the readings a number al
 - Company forms after a name, `Oy`, `Oyj`, `Ky`, `Ay` and `ry`, in either capitalization, spelled as acronyms, as
   they are said (`Nokia Oyj:n`: *oo-yy-jiin*).
 
+**The sentence dash**, a spaced en-dash between words (*ajatusviiva*), is written as the em-dash, which Kokoro's
+vocabulary has: espeak drops the en-dash, and the model would not pause there.
+
 **Stress**: espeak-ng stresses every part of a hyphenated word as primary (*ee-uu*). Finnish gives a compound's
 later parts a secondary stress, so every primary stress after the first is demoted.
 
@@ -127,7 +130,8 @@ from . import align
 from . import data
 from . import units
 from .chem import read_formulas
-from .digits import join_grouped_thousands, plain_hyphens, read_arxiv_ids, read_phone_numbers, read_ranges
+from .digits import (join_grouped_thousands, plain_hyphens, read_arxiv_ids, read_phone_numbers, read_ranges,
+                     sentence_dashes)
 from .token import MToken
 
 __all__ = ["normalize_text_fi", "FIG2P"]
@@ -888,7 +892,8 @@ def _normalize(text):
     text = _read_company_forms(text)
     text = _read_written(text)  # after the units, so that "5 mm." is not taken for "mm." (muun muassa)
     text = _read_numbers(text)
-    return _read_acronyms(text)
+    text = _read_acronyms(text)
+    return sentence_dashes(text)  # after the ranges, a spaced dash between numbers being a range's
 
 
 # A hyphenated word ("ee-uu", "EU-maa"); a dash (two hyphens, or a hyphen beside a space) is punctuation.

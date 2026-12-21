@@ -1,10 +1,11 @@
 """Digit groups and dashes in running text, for the languages' text normalizers: the hyphen's typographic variants
 made plain, thousands written with spaces joined, phone numbers read digit by digit, and a range's dash read as the
-language's word."""
+language's word, and a sentence dash written as the em-dash."""
 
 import re
 
-__all__ = ["plain_hyphens", "join_grouped_thousands", "read_phone_numbers", "read_arxiv_ids", "read_ranges"]
+__all__ = ["plain_hyphens", "join_grouped_thousands", "read_phone_numbers", "read_arxiv_ids", "read_ranges",
+           "sentence_dashes"]
 
 # The hyphen (U+2010) and the non-breaking hyphen (U+2011), which typesetting uses for a hyphen that must not break a
 # line: hyphens in meaning, written as the ASCII one.
@@ -103,3 +104,17 @@ def read_ranges(text, word):
         start, end = (match.group(1), match.group(2)) if match.group(1) else (match.group(3), match.group(4))
         return f"{start} {word} {end}"
     return _RANGE_RE.sub(read, text)
+
+
+# An en-dash with a space on either side and a word on either side of those: the sentence dash, as Finnish and German
+# write it.
+_SENTENCE_DASH_RE = re.compile(r"(?<=\S)( +)\u2013( +)(?=\S)")
+
+
+def sentence_dashes(text):
+    """Write a sentence dash, a spaced en-dash between words, as the em-dash: espeak drops an en-dash, and Kokoro's
+    vocabulary has only the em-dash ("näki sen – huone" becomes "näki sen — huone").
+
+    Run `read_ranges` first, since a spaced dash between numbers is a range's.
+    """
+    return _SENTENCE_DASH_RE.sub("\\1\u2014\\2", text)

@@ -5,6 +5,7 @@
 - **Finnish yields word tokens**, with their phonemes and timestamps, as English does (`Result.tokens`).
   - A token is a word as written, or a stretch read out in words, such as `12 €` or `5 km:n`, with the phonemes of what is said for it.
   - Long Finnish text is chunked as English is, at sentence ends within the model's limit.
+- **A Finnish sentence dash pauses**: a spaced en-dash between words is read as the em-dash, where it was silent.
 
 ## 1.0.0 — *[Mieleni minun tekevi](https://en.wikipedia.org/wiki/Kalevala)* — 2026-12-21
 

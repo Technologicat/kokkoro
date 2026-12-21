@@ -208,6 +208,8 @@ Pythons).
     - Each part of a numeral with a stress of its own (*ˈyhdeksänsataa ˈyhdeksänkymmentä ˈseitsemän*).
     - A year's thousands part at a secondary one (*vuonna tˌuhat ˈyhdeksänsataa…*).
   - **Company forms spelled, as said** (`Nokia Oyj:n`: *oo-yy-jiin*).
+  - **The sentence dash** (a spaced en-dash, *ajatusviiva*) is written as the em-dash, which the model pauses at;
+    espeak drops the en-dash.
   - **Word tokens with timestamps**, as English has them (`Result.tokens`): a token is a word as written, or a
     stretch the normalizer rewrote (`12 €`), with the phonemes of what is said for it (`misaki/align.py`). The
     pipeline takes the token path for any G2P that returns tokens, and chunks Finnish as it chunks English, at
