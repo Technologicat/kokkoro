@@ -1,5 +1,7 @@
 # Kokkoro
 
+Kokoro TTS, now also in Finnish and German
+
 ![100% Python](https://img.shields.io/github/languages/top/Technologicat/kokkoro)
 ![supported language versions](https://img.shields.io/pypi/pyversions/kokkoro)
 ![supported implementations](https://img.shields.io/pypi/implementation/kokkoro)
@@ -19,9 +21,9 @@ model that speaks with all of Kokoro's voices, and German from [kikiri-tts](http
 trained the Finnish model, from the original dataset packages to the checkpoint. The checkpoint itself is on
 Hugging Face, at [Technologicat/Kokkoro-82M](https://huggingface.co/Technologicat/Kokkoro-82M).
 
-For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
-
 We use [semantic versioning](https://semver.org/).
+
+For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
 
 ## Contents
 
