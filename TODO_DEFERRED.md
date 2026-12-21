@@ -55,7 +55,8 @@ The plan, agreed 2026-12-21:
   - **Already right**: *cache* as *kakhe* (*cachemissiltä*, *kakhemissiltä*: espeak's *ch* as *kh* is right here),
     *Linux* *linuks*, *Nintendo*, a Japanese name, as written.
   - **Rows**: *Windows* *windous* (now *vindovs*), *Mac* *mäk* and *macOS* *mäk-oo-äs* (now *mak*), *XBox* *äks-boks*
-    (now *äks-bee-oks*), *PlayStation* *pleisteisson*, a Finnish word since 1995 (now read letter by letter).
+    (now *äks-bee-oks*), *PlayStation* *pleisteisson*, a Finnish word since 1995 (now read letter by letter); *PS5* *pleisteisson viisi*,
+    *PS5 Pro* *pleisteisson viisi proo*.
   - **Tokens with a digit**, a different mechanism, nearer `fi_readings.tsv`'s reading and stem: *1UP-sienen* is
     *wan-up -sienen*, the *one* in English and the *up* as written, which is how a Finn says it (now *yksi uu-pee*);
     *1P* and *2P* are *ykköspelaaja* and *kakkospelaaja*, inflected (*1P:n vuoro*, *ykköspelaajan vuoro*; now
