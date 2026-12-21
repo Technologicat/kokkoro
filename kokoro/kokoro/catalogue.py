@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from typing import Iterable, List, Optional, Tuple
 
 from huggingface_hub import hf_hub_download
+from loguru import logger
 
 KOKORO_REPO = "hexgrad/Kokoro-82M"
 KOKKORO_REPO = "Technologicat/Kokkoro-82M"
@@ -137,9 +138,29 @@ def files_for(lang_code: str) -> List[Tuple[str, str]]:
 
 def download(lang_codes: Iterable[str]) -> List[str]:
     """Download every file the languages `lang_codes` can need (see `files_for`) into Hugging Face's cache, so that no
-    voice has to wait for a download when it is first used. Files already in the cache are not downloaded again.
+    voice has to wait for a download when it is first used, and, for Japanese, unidic's dictionary. Files already
+    there are not downloaded again.
 
-    Return the local paths.
+    Return the local paths: the files', and the dictionary's directory.
     """
+    lang_codes = list(lang_codes)
     files = sorted({file for lang_code in lang_codes for file in files_for(lang_code)})
-    return [hf_hub_download(repo_id=repo_id, filename=filename) for repo_id, filename in files]
+    paths = [hf_hub_download(repo_id=repo_id, filename=filename) for repo_id, filename in files]
+    if "j" in {_code(lang_code) for lang_code in lang_codes}:
+        maybe_dicdir = _unidic()
+        if maybe_dicdir is not None:
+            paths.append(maybe_dicdir)
+    return paths
+
+
+def _unidic() -> Optional[str]:
+    """Download unidic's dictionary, about 770 MB, which Japanese's tagger needs, if it is not there yet; its directory,
+    or None if the `ja` extra is not installed."""
+    try:
+        import unidic
+        from misaki.cutlet import ensure_unidic
+    except ImportError:
+        logger.warning("Japanese needs the ja extra (pip install \"kokkoro[ja]\"); its dictionary was not downloaded.")
+        return None
+    ensure_unidic()
+    return unidic.DICDIR

@@ -264,7 +264,7 @@ class Token:
         sp = " " if self.space else ""
         return f"{self.surface}{sp}"
 
-def _ensure_unidic():
+def ensure_unidic():
     """Download unidic's dictionary, about 770 MB, if it is not there yet: the `unidic` package installs without it,
     and the tagger cannot start without it. Done once, as `python -m unidic download` does."""
     import unidic
@@ -300,7 +300,7 @@ def _cut(tokens, ps):
 
 class Cutlet:
     def __init__(self):
-        _ensure_unidic()
+        ensure_unidic()
         self.tagger = Tagger()
         self.table = dict(HEPBURN) # make a copy so we can modify it
         # Words whose dictionary reading is the formal or archaic one, read as everyday speech has them: 私 as

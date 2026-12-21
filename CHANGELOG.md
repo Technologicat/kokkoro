@@ -2,7 +2,7 @@
 
 ## 1.1.1 (in progress)
 
-*No user-visible changes yet.*
+- **`kokoro --download ja` also fetches unidic's dictionary**, which Japanese needs (about 770 MB), so that fetching everything ahead of time is one command for every language.
 
 ## 1.1.0 — *[Kielelleni kerkiävät](https://fi.wikisource.org/wiki/Kalevala_-_Ensimm%C3%A4inen_runo)* — 2026-12-22
 

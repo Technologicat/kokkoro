@@ -53,10 +53,10 @@ def test_unidic_is_downloaded_once_when_missing(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(unidic.download, "download_version", lambda *a, **k: calls.append("download"))
     monkeypatch.setattr(unidic, "DICDIR", str(tmp_path))  # an empty directory: no dictionary
-    cutlet._ensure_unidic()
+    cutlet.ensure_unidic()
     assert calls == ["download"]
     (tmp_path / "mecabrc").write_text("")  # the control: a dictionary in place is not fetched again
-    cutlet._ensure_unidic()
+    cutlet.ensure_unidic()
     assert calls == ["download"]
 
 

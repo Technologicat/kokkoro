@@ -246,3 +246,20 @@ def test_voices_for_a_language():
     assert catalogue.voices_for("fi") == list(catalogue.KOKORO_VOICES)
     assert catalogue.voices_for("de") == ["df_victoria", "dm_martin"]  # under their own names, not kikiri's
     assert catalogue.voices_for("ja") == ["jf_alpha", "jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo"]
+
+
+def test_download_fetches_unidics_dictionary_once_for_japanese(monkeypatch):
+    fetched = []
+    monkeypatch.setattr("kokoro.catalogue.hf_hub_download", lambda *, repo_id, filename: f"/cache/{filename}")
+    monkeypatch.setattr("kokoro.catalogue._unidic", lambda: fetched.append("unidic") or "/unidic/dicdir")
+    paths = catalogue.download(["ja", "j", "fi"])  # Japanese twice, under two names
+    assert fetched == ["unidic"] and paths[-1] == "/unidic/dicdir"
+    fetched.clear()
+    catalogue.download(["fi", "de"])
+    assert fetched == []
+
+
+def test_download_without_the_ja_extra_goes_on(monkeypatch):
+    import sys
+    monkeypatch.setitem(sys.modules, "unidic", None)  # importing it raises ImportError, as when it is not installed
+    assert catalogue._unidic() is None
