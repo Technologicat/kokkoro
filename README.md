@@ -146,7 +146,9 @@ To fine-tune further from the Finnish model rather than train from the datasets,
 Hugging Face, in the model repository's `train/`: StyleTTS 2's networks, which `load_checkpoint` loads with
 `load_only_params=True`.
 
-The training guide is *(to come)*. kikiri-tts's own guide, for German, is in
+The Finnish guide is [`recipes/fi_FI/README.md`](recipes/fi_FI/README.md): the stages from the dataset packages to
+the model file, as the release was trained (its scripts are on their way from the workbench). kikiri-tts's own guide,
+for German, is in
 [`recipes/de_DE/docs/TRAINING_GUIDE.md`](https://github.com/Technologicat/kokkoro/blob/main/recipes/de_DE/docs/TRAINING_GUIDE.md).
 
 ## What differs from upstream
