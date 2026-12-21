@@ -173,6 +173,9 @@ def tokens_by_characters(source, normalized, words):
     return out
 
 
+# TODO: a heuristic, and only for the shortest coincidence. Two characters of a reading that happen to equal two
+# written after the number would still pair with them. The exact way is for the number reader (`read_numbers_ja`) to
+# say which stretch of the text each reading replaced, so that no diff is needed for those.
 def _merged(opcodes):
     """`opcodes` with each match of a single character between two changes taken into the change around it: a kana of
     a number's reading matched to the same kana written after the number (the reading of 2, に, to the particle に)
