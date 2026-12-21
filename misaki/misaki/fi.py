@@ -656,10 +656,16 @@ _NUMBER_RE = re.compile(r"(?<![\w,.:])([A-Za-zÅÄÖåäö]?)(\d+)(?:,(\d+))?(?:
 _HYPHENATED_RE = re.compile(r"-[^\W\d_]")  # a compound's head after the number: "11-vuotiaana"
 _ELIDED_RE = re.compile(r"- (?:ja|tai) ")  # "12- ja 13-vuotiaita"
 _DECADE_RE = re.compile(r"-lu[kv]u")  # "1990-luvulla", "1800-luku"
-# A number after "vuosi" in any of its cases is a year: "vuonna 1995", "vuodesta 1892", "vuoteen 2026", "vuoden 2026
-# alussa". Read as a year only changes a stress, for 1000 and up, so a small number after it ("vuoden 3 ensimmäisen kuukauden")
-# is read as before.
-_YEAR_BEFORE_RE = re.compile(r"\b[Vv]uo(?:si|den|tta|nna|dessa|desta|teen|della|delta|delle|deksi) $")
+# A number after "vuosi" in any of its cases, singular or plural, is a year: "vuonna 1995", "vuodesta 1892", "vuoden
+# 2026 alussa", "vuosina 1990". Read as a year only changes a stress, for 1000 and up, so a small number after it
+# ("vuoden 3 ensimmäisen kuukauden") is read as before. "Vuosi" is also the past tense of "vuotaa", to leak ("säiliö
+# vuosi 1000 litraa"), which this takes for a year too, giving the thousand a secondary stress; spaCy's small Finnish
+# model tags that "vuosi" as the noun as well, so its parse cannot tell them apart.
+_YEAR_BEFORE_RE = re.compile(r"\b[Vv]uo(?:si|den|tta|nna|dessa|desta|teen|della|delta|delle|deksi"
+                             r"|det|sien|sia|sina|sissa|sista|siin|silla|silta|sille|siksi) $")
+# What joins a second year to the first: a range's dash, "ja" or "tai" ("vuosina 1990 viiva 1995", "vuosien 1990 ja
+# 1995 välillä").
+_YEAR_JOINS = {f" {VIIVA} ", " ja ", " tai "}
 
 _nlp = None
 
@@ -737,8 +743,11 @@ def _read_numbers(text):
         return text
     doc = _parse(text)
     parts, last = [], 0
+    year_end = None  # where the number before ended, if it was a year
     for i, m in enumerate(matches):
         prefix, whole, decimals, ending, period = m.groups()
+        follows_a_year = year_end is not None and text[year_end:m.start()] in _YEAR_JOINS
+        year_end = None
         after = text[m.end():]
         end = m.end()
         # A period before a lowercase word cannot end the sentence, so it marks an ordinal; any other is punctuation.
@@ -762,8 +771,9 @@ def _read_numbers(text):
             # A range's first number takes the case of its second ("2 viiva 5 viikon": *kahden viiva viiden*).
             maybe_next = matches[i + 1] if i + 1 < len(matches) else None
             is_range_start = maybe_next is not None and text[m.end():maybe_next.start()] == f" {VIIVA} "
-            words = _cardinal(whole, _number_case(maybe_next if is_range_start else m, doc),
-                              year=bool(_YEAR_BEFORE_RE.search(text[:m.start()])))
+            year = follows_a_year or bool(_YEAR_BEFORE_RE.search(text[:m.start()]))
+            words = _cardinal(whole, _number_case(maybe_next if is_range_start else m, doc), year=year)
+            year_end = m.end() if year else None
         if prefix:
             words = f"{LETTER_NAMES.get(prefix.upper(), prefix)} {words}"
         parts += [text[last:m.start()], words + ("" if ordinal_period else period)]

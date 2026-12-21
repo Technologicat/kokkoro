@@ -396,6 +396,17 @@ def test_a_number_after_any_case_of_vuosi_is_a_year(g2p, text):
     assert "tˌuhat" in g2p(text)[0]
 
 
+@pytest.mark.parametrize("text", ["Vuosina 1990–1995 talvet olivat kylmiä.", "Vuosien 1990 ja 1995 välillä.",
+                                  "Vuonna 1990–1995 oli lamaa."])
+def test_both_years_of_a_pair_are_years(g2p, text):
+    phonemes = g2p(text)[0]
+    assert phonemes.count("tˌuhat") == 2 and "tˈuhat" not in phonemes, phonemes
+
+
+def test_an_amount_joined_to_an_amount_is_no_year(g2p):
+    assert g2p("Hinta oli 1500 ja 2000 euroa.")[0].count("tˌuhat") == 0
+
+
 def test_a_small_number_after_vuoden_is_read_as_before(g2p):
     text = "Vuoden 3 ensimmäisen kuukauden aikana satoi."
     assert normalize_text_fi(text) == "Vuoden kolmen ensimmäisen kuukauden aikana satoi."

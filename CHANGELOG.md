@@ -11,7 +11,7 @@
   - Long Finnish, German and Japanese text is chunked as English is, at sentence ends within the model's limit.
   - In Japanese, `Result.graphemes` has spaces between words, a token's whitespace being that of its phonemes; each token's text is exact.
 - **A Japanese particle before a number is said apart from it**: "気圧は1013hPa" ran *wa* into the number's reading, and one voice paused inside the number instead.
-- **A Finnish year after any case of *vuosi* is read as a year**, its thousand at a secondary stress (*vuodesta tˌuhat…*), as only *vuonna* had it.
+- **A Finnish year after any case of *vuosi*, singular or plural, is read as a year**, its thousand at a secondary stress (*vuodesta tˌuhat…*), as only *vuonna* had it; so is the second year of a pair (*vuosina 1990–1995*, *vuosien 1990 ja 1995*).
 - **A sentence dash pauses**, in Finnish and German: a spaced en-dash or hyphen between words is read as the em-dash, where it was silent.
 
 ## 1.0.0 — *[Mieleni minun tekevi](https://en.wikipedia.org/wiki/Kalevala)* — 2026-12-21
