@@ -44,10 +44,10 @@ We use [semantic versioning](https://semver.org/).
   - By ear, 35 of the voices are clean, 3 nearly so (`ef_dora`, `ff_siwis`, `hm_omega`), and 16 have slight
     artifacts, heard most on a long *s*. The list, with each voice's sample, is on the
     [model card](https://huggingface.co/Technologicat/Kokkoro-82M#the-finnish-voices).
-- **English, and Kokoro's other languages** (Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, Mandarin
-  Chinese): Kokoro's own model and voices, unchanged.
 - **German** (`lang_code='de'`): kikiri-tts's two voices, `df_victoria` and `dm_martin`, each a model of its own.
   kikiri-tts's names for them, `kikiri-german-victoria` and `kikiri-german-martin`, work too.
+- **English, and Kokoro's other languages** (Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, Mandarin
+  Chinese): Kokoro's own model and voices, unchanged.
 
 Korean and Vietnamese have G2P support (through misaki, see [Installation](#installation)) but no voices.
 

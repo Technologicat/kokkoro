@@ -28,8 +28,8 @@ which downloads them from here as a voice first needs them.
 
 - **Finnish**: all 54 of Kokoro's voices, through a Finnish model fine-tuned from Kokoro-82M. A voice keeps its name in
   every language: `af_heart` speaking Finnish is still Heart.
-- **English, and Kokoro's other languages**: Kokoro-82M's own model and voices, mirrored here unchanged.
 - **German**: kikiri-tts's two voices, `df_victoria` and `dm_martin`, each a model of its own, mirrored here.
+- **English, and Kokoro's other languages**: Kokoro-82M's own model and voices, mirrored here unchanged.
 
 Everything is in [safetensors](https://huggingface.co/docs/safetensors). The mirrored files are the originals
 converted, tensor for tensor.
