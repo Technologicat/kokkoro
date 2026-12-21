@@ -6,15 +6,18 @@ abbreviations so espeak-ng receives clean spelled-out text.
 DEG2P wraps normalize_text_de() + EspeakG2P for use in KPipeline.
 """
 
-from typing import Optional, Tuple
+from typing import List, Optional, Tuple
+import bisect
 import importlib.resources
 import json
 import re
 import unicodedata
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
+from . import align
 from . import data
 from .digits import join_grouped_thousands, plain_hyphens, read_arxiv_ids, read_phone_numbers, read_ranges
+from .token import MToken
 
 # ── cardinal numbers ─────────────────────────────────────────────────────────
 
@@ -494,33 +497,68 @@ class DEG2P:
                 rendered += " " + part
         return rendered
 
-    def __call__(self, text) -> Tuple[str, None]:
-        text = normalize_text_de(text)
+    def __call__(self, text) -> Tuple[str, List[MToken]]:
+        """The phonemes of `text`, and its word tokens: each a word as written, or a stretch the normalizer rewrote
+        (`12 €`), with the phonemes of what is said for it."""
+        normalized = normalize_text_de(text)
 
-        # Find override words; everything between them is phonemized by espeak.
-        # When no overrides match, this is identical to espeak(text).
-        parts = []
+        # Stretches of the text, each with its phonemes: an override's from the table, everything between overrides
+        # phonemized by espeak. With no override, the whole text is one stretch, as espeak alone gives it.
+        stretches = []  # (start, end, phonemes, whether an override)
         cursor = 0
-        matches = list(_OVERRIDE_WORD_RE.finditer(text))
+        matches = list(_OVERRIDE_WORD_RE.finditer(normalized))
         i = 0
         while i < len(matches):
             match = matches[i]
-            end_index, phonemes = _find_phrase_override(text, matches, i)
+            end_index, phonemes = _find_phrase_override(normalized, matches, i)
             if phonemes is None:
                 i += 1
                 continue
-            preceding = text[cursor:match.start()]
+            preceding = normalized[cursor:match.start()]
             if preceding.strip():
-                parts.append(self._espeak_phonemes(preceding))
-            parts.append(phonemes)
+                stretches.append((cursor, match.start(), self._espeak_phonemes(preceding), False))
+            stretches.append((match.start(), matches[end_index].end(), phonemes, True))
             cursor = matches[end_index].end()
             i = end_index + 1
-
-        if cursor == 0:
-            return self.espeak(text)
-
-        trailing = text[cursor:]
+        trailing = normalized[cursor:]
         if trailing.strip():
-            parts.append(self._espeak_phonemes(trailing))
+            stretches.append((cursor, len(normalized), self._espeak_phonemes(trailing), False))
 
-        return self._render(parts), None
+        phonemes = self._render(ps for _, _, ps, _ in stretches)
+        return phonemes, self._tokens(text, normalized, stretches, phonemes)
+
+    def _tokens(self, text, normalized, stretches, phonemes):
+        """The tokens of `text`, from the phonemes of the stretches of its normalized form: each word of that is said
+        as the phonemes of the stretches it holds, an override's going to the first word it covers. One token for the
+        whole text if espeak's words cannot be paired with a stretch's, or the words' phonemes do not join back to
+        `phonemes`."""
+        spans = [(m.start(), m.end()) for m in re.finditer(r"\S+", normalized)]
+        starts = [a for a, _ in spans]
+        per_word = [[] for _ in spans]
+
+        def word_at(position):
+            return bisect.bisect_right(starts, position) - 1
+
+        for start, end, ps, override in stretches:
+            if override:
+                per_word[word_at(start)].append(ps)
+                continue
+            # A stretch's words, which may be parts of the text's (the comma of "Hallo," after an override).
+            fragments = [(start + m.start(), m.group()) for m in re.finditer(r"\S+", normalized[start:end])]
+            split = align.split_said(ps.split(" ") if ps else [], [1] * len(fragments),
+                                     lambda k: len(self._espeak_phonemes(fragments[k][1]).split()))
+            if split is None:
+                break
+            for (position, _), said in zip(fragments, split):
+                k = word_at(position)
+                said = " ".join(said)
+                # Punctuation in a word with nothing said yet goes to the last word said, as `_render` attaches it:
+                # the period of "Louis Vuitton.", whose phonemes went to "Louis".
+                if said and said[0] in _TRAILING_PUNCT and not any(per_word[k]):
+                    k = max((j for j in range(k) if any(per_word[j])), default=k)
+                per_word[k].append(said)
+        else:
+            said = ["".join(parts) for parts in per_word]
+            if " ".join(p for p in said if p) == phonemes:
+                return align.tokens(text, [normalized[a:b] for a, b in spans], said)
+        return [MToken(text=text.strip(), tag="", whitespace="", phonemes=phonemes)] if phonemes else []

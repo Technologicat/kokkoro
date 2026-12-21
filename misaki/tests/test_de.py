@@ -495,7 +495,28 @@ class TestDEG2PIntegration:
         ps, tokens = self.g2p("Hallo Welt")
         assert isinstance(ps, str)
         assert len(ps) > 0
-        assert tokens is None
+        assert [t.text for t in tokens] == ["Hallo", "Welt"]
+
+    @pytest.mark.parametrize("text", ["Das kostet 12 € heute.", "Hallo, wie geht's?", "Er sagte: „Nein“ – und ging.",
+                                      "Claude läuft mit CUDA, sagt er.", "Ich nutze eSpeak NG gern.",
+                                      "Ich kaufe Louis Vuitton."])
+    def test_tokens_join_back_to_the_phonemes_and_the_text(self, text):
+        ps, tokens = self.g2p(text)
+        assert "".join(t.phonemes + (" " if t.whitespace else "") for t in tokens).strip() == ps
+        assert "".join(t.text + t.whitespace for t in tokens).split() == text.split()
+
+    def test_a_rewritten_stretch_is_one_token_as_written(self):
+        tokens = self.g2p("Das kostet 12 € heute.")[1]
+        assert [t.text for t in tokens] == ["Das", "kostet", "12 €", "heute", "."]
+
+    def test_an_override_is_the_token_of_the_words_it_covers(self):
+        tokens = self.g2p("Ich nutze eSpeak NG gern.")[1]
+        assert [t.text for t in tokens] == ["Ich", "nutze", "eSpeak NG", "gern", "."]
+
+    def test_punctuation_after_a_phrase_override_is_a_token_of_its_own(self):
+        # The phrase's phonemes go to its first word, so the period in its last word joins the word said before it.
+        tokens = self.g2p("Ich kaufe Louis Vuitton.")[1]
+        assert [t.text for t in tokens] == ["Ich", "kaufe", "Louis Vuitton", "."]
 
     def test_normalized_numbers(self):
         ps, _ = self.g2p("Es gibt 42 Katzen.")
@@ -519,7 +540,7 @@ class TestDEG2PIntegration:
         via_g2p, tok = self.g2p(text)
         direct, _ = self.g2p.espeak(normalize_text_de(text))
         assert via_g2p == direct
-        assert tok is None
+        assert "".join(t.phonemes + (" " if t.whitespace else "") for t in tok).strip() == direct
 
     def test_override_word_phonemes_are_injected(self):
         ps, _ = self.g2p("Ich nutze GitHub.")

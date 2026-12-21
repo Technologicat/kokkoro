@@ -24,10 +24,12 @@ def test_g2p(lang_code, text):
     assert phonemes and all(phonemes), f"no phonemes for lang_code={lang_code!r}"
 
 
-def test_finnish_yields_word_tokens():
-    pipeline = KPipeline(lang_code="fi", model=False, repo_id="hexgrad/Kokoro-82M")
-    (result,) = pipeline("Hinta on 12 € tänään.")
-    assert [t.text for t in result.tokens] == ["Hinta", "on", "12 €", "tänään", "."]
+@pytest.mark.parametrize("lang_code, text, words", [("fi", "Hinta on 12 € tänään.", ["Hinta", "on", "12 €", "tänään", "."]),
+                                                    ("d", "Das kostet 12 € heute.", ["Das", "kostet", "12 €", "heute", "."])])
+def test_word_tokens(lang_code, text, words):
+    pipeline = KPipeline(lang_code=lang_code, model=False, repo_id="hexgrad/Kokoro-82M")
+    (result,) = pipeline(text)
+    assert [t.text for t in result.tokens] == words
 
 
 def test_a_language_without_tokens_still_yields_none():

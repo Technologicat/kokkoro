@@ -213,7 +213,8 @@ Pythons).
   - **Word tokens with timestamps**, as English has them (`Result.tokens`): a token is a word as written, or a
     stretch the normalizer rewrote (`12 €`), with the phonemes of what is said for it (`misaki/align.py`). The
     pipeline takes the token path for any G2P that returns tokens, and chunks Finnish as it chunks English, at
-    sentence ends within the model's 510 phonemes.
+    sentence ends within the model's 510 phonemes. German has them too (`misaki/de.py`'s `DEG2P`), an override
+    being the token of the words it covers.
 - **Japanese**, by misaki's Japanese G2P (`misaki/ja.py`, and its tokenizer, `misaki/cutlet.py`):
   - **Punctuation** reaches the phonemes: 、。？！, and a comma pauses.
   - **Everyday readings**: 私 as *watashi* and 良い as *ii*, not *watakushi* and *yoi*.
