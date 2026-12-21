@@ -60,6 +60,10 @@ The plan, agreed 2026-12-21:
   - **Apple's lowercase *i* is *ai***, a rule rather than rows: a word of a lowercase *i* and then a capital (*iPhone*
     *aifoun*, *iMac* *aimäk*). No Finnish word is written so. The rest of the word is read as it would be alone, so
     *Mac* is *mäk* in both, and *Phone* needs a row of its own.
+  - **An ending can change the stem**: *iMaciin* is *aimäkkiin* (the maintainer, 2026-12-21), where reading *mäk* and
+    then the ending would give *mäkiin*. A loanword ending in a consonant inflects as *rock* does (*rokki*,
+    *rokkiin*), with consonant gradation, so a row needs its stem as well as its reading, as `fi_readings.tsv`'s
+    rows have, and the strong or the weak grade chosen by the ending.
   - ***PS5 Pro* is *pee-äs viisi proo***, the abbreviation read as letters: espeak already reads *PS5* so, and *Pro*
     is the rule below.
   - ***Pro* is *proo***, with a long *o*, as a word of its own anywhere: in any product name, and in *pro gradu*
