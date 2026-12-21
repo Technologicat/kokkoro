@@ -390,6 +390,17 @@ def test_each_part_of_a_numeral_has_a_stress_and_a_years_thousand_a_secondary(g2
     assert g2p("Hinta on 1500 euroa.")[0].count("tˈuhat") == 1   # an amount keeps its thousand
 
 
+@pytest.mark.parametrize("text", ["Lorentz alkoi vuodesta 1892 kehittää teoriaa.", "Hinnat nousivat vuoteen 1995 asti.",
+                                  "Vuoden 1995 alussa satoi.", "Vuosi 1995 oli kylmä.", "Ennen vuotta 1995 oli toisin."])
+def test_a_number_after_any_case_of_vuosi_is_a_year(g2p, text):
+    assert "tˌuhat" in g2p(text)[0]
+
+
+def test_a_small_number_after_vuoden_is_read_as_before(g2p):
+    text = "Vuoden 3 ensimmäisen kuukauden aikana satoi."
+    assert normalize_text_fi(text) == "Vuoden kolmen ensimmäisen kuukauden aikana satoi."
+
+
 def test_a_zero_width_space_in_the_text_is_not_a_part_mark():
     assert normalize_text_fi("puna\u200bviini") == "punaviini"
 

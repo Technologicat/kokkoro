@@ -62,7 +62,8 @@ In training, a speech recognizer's hearing picked among the readings a number al
     - Spoken, each of its parts (thousands, hundreds, tens, ones; a teen as one) has a stress of its own (*ˈyhdeksänsataa
       ˈyhdeksänkymmentä ˈseitsemän*),
     - but a year's thousands part a secondary one (`vuonna 1995`: *tˌuhat ˈyhdeksänsataa ˈyhdeksänkymmentä ˈviisi*).
-      A year is a date's, one after *vuonna*, one before *-luku* (`1990-luvulla`) or *eaa.* or *jaa.*
+      A year is a date's, one after *vuosi* in any of its cases (*vuonna*, *vuodesta*, *vuoteen*), one before
+      *-luku* (`1990-luvulla`) or *eaa.* or *jaa.*
   - Four-digit years are read whole, not by halves.
   - A decimal inflects in both of its parts, its fraction after *pilkku* (`-12,3 asteeseen`: *miinus kahteentoista
     pilkku kolmeen asteeseen*); its leading zeros stay nominative, each a *nolla* (`3,008 asteeseen`: *kolmeen pilkku
@@ -655,7 +656,10 @@ _NUMBER_RE = re.compile(r"(?<![\w,.:])([A-Za-zÅÄÖåäö]?)(\d+)(?:,(\d+))?(?:
 _HYPHENATED_RE = re.compile(r"-[^\W\d_]")  # a compound's head after the number: "11-vuotiaana"
 _ELIDED_RE = re.compile(r"- (?:ja|tai) ")  # "12- ja 13-vuotiaita"
 _DECADE_RE = re.compile(r"-lu[kv]u")  # "1990-luvulla", "1800-luku"
-_YEAR_BEFORE_RE = re.compile(r"\b[Vv]uonna $")  # "vuonna 1995"
+# A number after "vuosi" in any of its cases is a year: "vuonna 1995", "vuodesta 1892", "vuoteen 2026", "vuoden 2026
+# alussa". Read as a year only changes a stress, for 1000 and up, so a small number after it ("vuoden 3 ensimmäisen kuukauden")
+# is read as before.
+_YEAR_BEFORE_RE = re.compile(r"\b[Vv]uo(?:si|den|tta|nna|dessa|desta|teen|della|delta|delle|deksi) $")
 
 _nlp = None
 

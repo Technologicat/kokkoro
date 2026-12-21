@@ -282,7 +282,9 @@ Three texts, each listening for something a Finnish model can get wrong:
   experiment to detect motion through the aether led Hendrik Lorentz, starting in 1892, to develop a theory of
   electrodynamics based on an immobile luminiferous aether, physical length contraction, and a "local time" in which
   Maxwell's equations retain their form in all inertial frames of reference." Prosody held across a long sentence,
-  long compounds, foreign names.
+  long compounds, foreign names. Its year is written out, as the lab wrote it, so that the G2P's number rules stay out of
+  what is heard: from digits (*vuodesta 1892*), Kokkoro reads the same words, but stresses each part of the numeral and
+  gives the thousand a secondary stress, as it does for any year.
 
 **What the release was heard on**, for transparency, should it make a difference: these texts were settled after it. Its
 epochs were heard on an earlier length test, *Tuli, tuuli, tulli. Muta, mutta. Kansa, kanssa. Tuuli tuli tulliin.*,
