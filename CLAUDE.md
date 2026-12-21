@@ -16,6 +16,12 @@ Four vendored parts side by side, each a `git subtree` with its full upstream hi
 - `recipes/de_DE/`: kikiri-tts's German recipe, in kikiri's own layout. Its subtree prefix is gone (its two general
   scripts moved to `tools/`), so a later kikiri change is carried over by hand; its `NOTICE` maps the paths.
 
+semidark's `kokoro` and `misaki` are forks of hexgrad's, ahead by kikiri's German work and behind by nothing as of
+2026-12-21. The remotes `hexgrad-kokoro` and `hexgrad-misaki` are there to notice if that changes:
+`git rev-list --count upstream-misaki/main..hexgrad-misaki/main` after a fetch. Remotes are local configuration, so a
+fresh clone adds them by hand: `upstream-<part>` is `https://github.com/semidark/<part>.git` for `kokoro`, `misaki`,
+`StyleTTS2` and `kikiri-tts`, and `hexgrad-<part>` is `https://github.com/hexgrad/<part>.git` for the first two.
+
 Ours: `recipes/fi_FI/` (to build), `tools/`, `tests/`, `scripts/`, `huggingface/` (the model card and its `NOTICE`),
 and modules inside the vendored packages:
 
