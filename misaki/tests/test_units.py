@@ -149,4 +149,3 @@ def test_every_language_has_words_for_every_unit(language, bases, prefixes):
     assert set(units.BASES.values()) <= set(getattr(module, bases))
     if prefixes:
         assert set(units.PREFIXES.values()) | set(units.BINARY_PREFIXES.values()) <= set(getattr(module, prefixes))
-
