@@ -11,15 +11,17 @@ blocks it.
 
 espeak's Finnish reads a foreign name letter by letter, by Finnish rules, and no dictionary comes before it as UniDic
 does for Japanese: "Jakarta" *jakarta*, "John" *john* with its *h*, "George" *ge-or-ge*, "Chicago" *khikago*.
-Finns usually know how such a name sounds, and say it as in English, approximated into Finnish: "Chicago" is
-*tsikago*, or even *tsikako* (the maintainer, 2026-12-22).
+Finns who speak English, as many now do, say such a name exactly as in English; an older speaker who does not may
+approximate it into Finnish, "Chicago" as *tsikago* or even *tsikako* (the maintainer, 2026-12-22). The English
+pronunciation is the target, then.
 
 - **First, whether the Finnish model can say the English sounds at all.** Its training lists hold no `ʤ`, `ʧ` or `z`,
   and `ʃ` 14 times in 10,965 clips. Kokoro-82M knew them from English; whether the fine-tuning kept them is for a
   listening check: a few names given as phonemes (`ʤakarta`) through the workbench's `kokkoro-say.py --phonemes`,
   against the Finnish reading.
 - **Then a table of foreign names**, in the model's phonemes if it says them, else in the nearest sounds Finnish has
-  (*ts*, *tš*, *dš*), spliced in as German's pronunciation overrides are.
+  (*ts*, *tš*, *dš*), spliced in as German's pronunciation overrides are. Until then, "Jakarta" with a Finnish *j*
+  is acceptable; its *dʒ* would be nice to have.
 
 ## Japanese: a Latin word no dictionary knows
 
