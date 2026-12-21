@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.1 (in progress)
+## 1.2.0 (in progress)
 
 - **`kokoro --download ja` also fetches unidic's dictionary**, which Japanese needs (about 770 MB), so that fetching everything ahead of time is one command for every language.
 - **An accent: one language read with another's models**, as `KPipeline(lang_code="a", accent="fi")` or `kokoro -l a --accent F`: English with a Finnish accent.
