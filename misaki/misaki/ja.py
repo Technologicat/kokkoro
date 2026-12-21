@@ -279,7 +279,7 @@ _JA_DIGIT_WORDS = ("ぜろ", "いち", "に", "さん", "よん", "ご", "ろく
 
 
 # The words for the units misaki.units recognizes, by its names: katakana, or kanji where Japanese writes the unit so
-# (秒, 分, 時間, 度). An hour after 毎 is 時 (キロメートル毎時).
+# (秒, 分, 時間, 度).
 _JA_UNIT_WORDS = {
     "meter": "メートル", "gram": "グラム", "second": "秒", "ampere": "アンペア", "kelvin": "ケルビン", "mole": "モル",
     "candela": "カンデラ", "hertz": "ヘルツ", "newton": "ニュートン", "pascal": "パスカル", "joule": "ジュール",
@@ -293,6 +293,8 @@ _JA_UNIT_WORDS = {
     "foot": "フィート", "yard": "ヤード", "mile": "マイル", "ounce": "オンス", "pound": "ポンド", "gallon": "ガロン",
     "inch": "インチ",
 }
+# The units whose word changes in a denominator, after 毎: the hour, 時間 alone but 時 in キロメートル毎時. The others
+# keep their word (毎秒, 毎分), and are not listed.
 _JA_UNIT_WORDS_PER = {"hour": "時"}
 _JA_UNIT_PREFIXES = {
     "quetta": "クエタ", "ronna": "ロナ", "yotta": "ヨタ", "zetta": "ゼタ", "exa": "エクサ", "peta": "ペタ", "tera": "テラ",
