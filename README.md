@@ -245,8 +245,11 @@ And in how misaki reads numbers:
 - **English reads dates as they are spoken**, each variant in its own order: "12/19/2026" is *December nineteenth,
   twenty twenty-six* in American English, and "19/12/2026" *the nineteenth of December twenty twenty-six* in British.
   - **The order is the variant's**: American English writes the month first (12/19/2026, also with periods), British
-    the day first, as most of the world does. Where the first number cannot be a month (19/12/2026 in American text),
-    it is the day. ISO's 2026-12-19 is read the same way, in either; German reads it too.
+    the day first, as most of the world does. So **"05/12/2026" is May 12 in American text and 5 December in
+    British**, and Kokkoro reads it in the pipeline's variant: *May twelfth* with `en-us`, *the fifth of December*
+    with `en-gb`. The text cannot tell them apart, so text written in the other variant's order is read as the wrong
+    date. Where the first number cannot be a month (19/12/2026 in American text), it is the day, in either variant.
+    ISO's 2026-12-19 is unambiguous, and read the same way in both; German reads it too.
   - **Only with a four-digit year**: "19/12/26" and "12/19" are left alone, as likely scores or fractions.
 - **English reads clock times as they are spoken**: "12:15" *twelve fifteen*, "9:05" *nine oh five*, "9:00" *nine
   o'clock*, "13:00" *thirteen hundred*.
