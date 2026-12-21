@@ -42,8 +42,8 @@ The plan, agreed 2026-12-21:
   *Bostonissa*), so the name is matched at the start of a word, and espeak reads the ending.
 - **The first block is the largest US and UK cities.** A draft, with espeak's reading beside each proposed
   respelling, is being corrected by the maintainer. Corrected so far: *njuu-joork*, *siättle*, *hjuuston*, *fiiniks*,
-  *vošington* (or *wošington*: espeak reads *w* as *v*, so both give the same), *edinböörg*. People's names and brands
-  can follow in the same table.
+  *vošington* (or *wošington*: espeak reads *w* as *v*, so both give the same), *edinböörg*, *keimbridž*. People's
+  names, brands and places beyond the US and UK can follow in the same table: Jakarta is *džakarta*.
 - **espeak turns a word-final *-burg* into *-burj*** (`gettysburg` → `ɡˈetːysburj`, `pitsburg` too), though not
   inflected (`gettysburgissa`) and not *edinböörg*. Gettysburg and Pittsburgh need a way around it: a respelling that
   avoids it, or a row given in phonemes.
