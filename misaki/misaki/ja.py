@@ -1,3 +1,4 @@
+from . import align
 from .digits import read_arxiv_ids
 from .num2kana import Convert
 from .token import MToken
@@ -352,7 +353,13 @@ class JAG2P:
 
     def __call__(self, text) -> Tuple[str, Optional[List[MToken]]]:
         if self.cutlet:
-            return self.cutlet(_JA_LENGTHENING_RE.sub("ー", read_numbers_ja(text)))
+            # Word tokens: each a stretch of the text as written, with the phonemes of what is said for it, a number
+            # with its counter one token ("12時"); the whole text one token where the words cannot be placed.
+            normalized, ps, words = self.cutlet.phonemize(_JA_LENGTHENING_RE.sub("ー", read_numbers_ja(text)))
+            tokens = align.tokens_by_characters(text, normalized, words) if words else None
+            if tokens is None or "".join(t.phonemes + t.whitespace for t in tokens).strip() != ps:
+                tokens = [MToken(text=text.strip(), tag="", whitespace="", phonemes=ps)] if ps else []
+            return ps, tokens
         tokens = []
         last_a, last_p = 0, ''
         acc, mcount = None, 0

@@ -12,6 +12,8 @@ two different strings, and `tokens` pairs them:
 - **Punctuation at a token's edge is a token of its own** when the phonemes carry the same mark, as English's tokens
   have it, so that the pipeline can chunk long text at sentence ends.
 
+For a language written without spaces between words (Japanese), `tokens_by_characters` pairs them by character instead.
+
 The tokens' phonemes, each followed by a space where its whitespace is not empty, join back to the phoneme string the
 G2P gives the model, character for character, which the timestamps depend on.
 """
@@ -21,7 +23,7 @@ import re
 
 from .token import MToken
 
-__all__ = ["PUNCTUATION", "split_said", "tokens"]
+__all__ = ["PUNCTUATION", "split_said", "tokens", "tokens_by_characters"]
 
 # The marks phonemizer keeps in espeak's output (its default `Punctuation` marks), so that one written at a word's
 # edge stands at the edge of its phonemes too.
@@ -113,4 +115,75 @@ def _split_punctuation(text, phonemes, whitespace):
     marks = text[len(text) - trail:]
     out += [MToken(text=c, tag="PUNCT", whitespace=whitespace if k == len(marks) - 1 else "", phonemes=c)
             for k, c in enumerate(marks)]
+    return out
+
+
+def tokens_by_characters(source, normalized, words):
+    """The tokens of `source`, the text as written, for a language written without spaces between words (Japanese), or
+    `None` if the words cannot be found in `normalized`.
+
+    `normalized` is the text as the G2P normalized it, and `words` its words in order, each `(word, phonemes)`: the
+    phonemes end in a space where the phoneme string has one after the word, and are empty for a word not said.
+
+    A token's whitespace is that of its phonemes, there being none in the text: so the pipeline's `graphemes`, which
+    joins the tokens' texts by their whitespace, has spaces between words that the text does not. Each token's text is
+    exact.
+    """
+    spans, cursor = [], 0
+    for word, _ in words:
+        # In order, the tokenizer having skipped any whitespace between them; and whitespace may stand inside a word
+        # the tokenizer joined from two (cutlet's dictionary words: に and じ as にじ).
+        m = re.compile(r"\s*".join(map(re.escape, word))).search(normalized, cursor)
+        if m is None:
+            return None
+        spans.append(m.span())
+        cursor = m.end()
+    # Each normalized character's place in the text as written: itself where the two agree, else the whole stretch
+    # rewritten (a number's reading in kana for its digits and counter).
+    where = [None] * len(normalized)
+    for op, a1, a2, b1, b2 in _merged(difflib.SequenceMatcher(None, source, normalized, autojunk=False).get_opcodes()):
+        for b in range(b1, b2):
+            where[b] = (a1 + b - b1, a1 + b - b1 + 1) if op == "equal" else (a1, a2)
+    # Words whose places overlap are one token ("12時" read as じゅー に じ), and a word not said joins the one before.
+    groups = []  # [start, end, phonemes]
+    for (b1, b2), (_, ps) in zip(spans, words):
+        a1 = min((where[b][0] for b in range(b1, b2)), default=None)
+        a2 = max((where[b][1] for b in range(b1, b2)), default=None)
+        if groups and (a1 is None or a1 < groups[-1][1] or a1 == a2 or not ps.strip()):
+            groups[-1][1] = max(groups[-1][1], a2 if a2 is not None else 0)
+            groups[-1][2] += ps
+        else:
+            groups.append([a1 if a1 is not None else 0, a2 if a2 is not None else 0, ps])
+    if len(groups) > 1 and not groups[0][2].strip():
+        groups[1] = [groups[0][0], groups[1][1], groups[0][2] + groups[1][2]]
+        del groups[0]
+    out = []
+    for k, (start, _, ps) in enumerate(groups):
+        # The text up to the next token's, so that every character written belongs to some token.
+        end = groups[k + 1][0] if k + 1 < len(groups) else len(source)
+        start = 0 if k == 0 else start
+        text = source[start:end].strip()
+        whitespace = " " if ps.endswith(" ") else ""
+        if not text and out:  # nothing written for it: said with the token before
+            before = out[-1]
+            before.phonemes += before.whitespace + ps.rstrip(" ")
+            before.whitespace = whitespace
+            continue
+        out.append(MToken(text=text, tag="", whitespace=whitespace, phonemes=ps.rstrip(" ")))
+    return out
+
+
+def _merged(opcodes):
+    """`opcodes` with each match of a single character between two changes taken into the change around it: a kana of
+    a number's reading matched to the same kana written after the number (the reading of 2, に, to the particle に)
+    would give the particle the number's place."""
+    out = list(opcodes)
+    k = 1
+    while k < len(out) - 1:
+        before, (op, a1, a2, _, _), after = out[k - 1], out[k], out[k + 1]
+        if op == "equal" and a2 - a1 == 1 and before[0] != "equal" and after[0] != "equal":
+            out[k - 1:k + 2] = [("replace", before[1], after[2], before[3], after[4])]
+            k = max(k - 1, 1)
+        else:
+            k += 1
     return out

@@ -90,3 +90,16 @@ def test_wave_dash_after_kana_is_a_long_vowel(g2p, text, expected):
 
 def test_a_run_of_wave_dashes_is_no_pause(g2p):
     assert "—" not in g2p("うわあ〜〜〜")[0]
+
+
+@pytest.mark.parametrize("text", ["今日は12時15分に東京駅で会いましょう。", "「すごい！」と彼は言った。", "送料は300円です。",
+                                  "3〜5人が来た。", "うわあ〜〜〜"])
+def test_tokens_join_back_to_the_phonemes_and_the_text(g2p, text):
+    ps, tokens = g2p(text)
+    assert "".join(t.phonemes + t.whitespace for t in tokens).strip() == ps
+    assert "".join(t.text for t in tokens) == text
+
+
+def test_a_number_with_its_counter_is_one_token_as_written(g2p):
+    tokens = g2p("今日は12時15分に東京駅で会いましょう。")[1]
+    assert [t.text for t in tokens] == ["今日", "は", "12時15分", "に", "東京", "駅", "で", "会い", "ましょう", "。"]

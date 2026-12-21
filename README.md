@@ -216,6 +216,11 @@ Pythons).
 - **Japanese**, by misaki's Japanese G2P (`misaki/ja.py`, and its tokenizer, `misaki/cutlet.py`):
   - **Punctuation** reaches the phonemes: 、。？！, and a comma pauses.
   - **Everyday readings**: 私 as *watashi* and 良い as *ii*, not *watakushi* and *yoi*.
+  - **Word tokens with timestamps** (`Result.tokens`), as in Finnish and German: a number with its counter is one token
+    as written (`12時15分`). A token's whitespace is that of its phonemes, Japanese text having none, so
+    `Result.graphemes`, which the pipeline joins from the tokens' texts and whitespace, has spaces between words
+    (`今日 は 12時15分 に …`); each token's own text is exact. Long text is chunked at 。 within the model's limit, where
+    it was cut every 400 characters.
   - **Wave dashes after a kana**, however many ("うわあ〜〜〜"), as one long vowel.
   - **A number read with its counter**, through pyopenjtalk: "12時15分" is *jūni-ji jūgo-fun*, "12月1日"
     *jūni-gatsu tsuitachi*. Thousands commas, decimal points, units, ISO dates, clock times and phone numbers too, and

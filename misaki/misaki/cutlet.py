@@ -4,7 +4,7 @@ from . import data
 from .num2kana import Convert
 from dataclasses import dataclass
 from fugashi import Tagger
-from typing import Tuple
+from typing import List, Tuple
 import importlib.resources
 import jaconv
 import mojimoji
@@ -257,6 +257,7 @@ class Word:
 class Token:
     surface: str
     space: bool # if a space should follow
+    written: str = ''  # the word it is the romaji of, as the normalized text has it
     def __str__(self):
         sp = " " if self.space else ""
         return f"{self.surface}{sp}"
@@ -271,6 +272,30 @@ def _ensure_unidic():
         download_version()
 
 
+def _cut(tokens, ps):
+    """`ps`, the phonemes of `tokens` after the spaces were tidied (collapsed, stripped, removed around ʔ) and the
+    parentheses written as angles, cut back into (word, phonemes) per token; [] if it cannot be. Only whitespace was
+    removed or rewritten, so a walk along both strings pairs each character of `ps` with the token it came from."""
+    owners, chars = [], []
+    for k, tok in enumerate(tokens):
+        written = str(tok)
+        owners += [k] * len(written)
+        chars += written
+    parts = [''] * len(tokens)
+    i = j = 0
+    while j < len(ps):
+        if i == len(chars):
+            return []
+        c = chars[i]
+        if c == ps[j] or (c.isspace() and ps[j] == ' ') or (c, ps[j]) in (('(', '«'), (')', '»')):
+            parts[owners[i]] += ps[j]
+            j += 1
+        elif not c.isspace():
+            return []
+        i += 1
+    return [(tok.written, part) for tok, part in zip(tokens, parts)]
+
+
 class Cutlet:
     def __init__(self):
         _ensure_unidic()
@@ -282,9 +307,15 @@ class Cutlet:
 
     def __call__(self, text) -> Tuple[str, None]:
         """Build a complete string from input text."""
-        # TODO: Return List[MToken] instead of None
+        return self.phonemize(text)[1], None
+
+    def phonemize(self, text) -> Tuple[str, str, List[Tuple[str, str]]]:
+        """The text as normalized, its phonemes, and the words of the normalized text paired with their phonemes:
+        (word, phonemes), the phonemes ending in a space where a space follows the word's in the phoneme string, and
+        empty for a word not said. The words' phonemes join to the phoneme string; where they cannot be cut from it,
+        the list is empty."""
         if not text:
-            return '', None
+            return '', '', []
         text = self._normalize_text(text)
         words = [Word(
             w.surface,
@@ -297,7 +328,7 @@ class Cutlet:
         out = ''.join([str(tok) for tok in tokens])
         ps = re.sub(r'\s+', ' ', out.strip()).replace('(', '«').replace(')', '»')
         ps = re.sub(r'(?<![!",.:;?»—…”]) (?=ʔ)|(?<=ʔ) (?!["«“])', '', ps)
-        return ps, None
+        return text, ps, _cut(tokens, ps)
 
     def _normalize_text(self, text):
         """Given text, normalize variations in Japanese.
@@ -344,7 +375,7 @@ class Cutlet:
             pw = words[wi - 1] if wi > 0 else None
             nw = words[wi + 1] if wi < len(words) - 1 else None
             roma = self._romaji_word(word)
-            tok = Token(roma, False)
+            tok = Token(roma, False, word.surface)
             # handle punctuation with atypical spacing
             surface = word.surface#['orig']
             if surface in '「『«' or roma in '([':
