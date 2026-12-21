@@ -40,7 +40,8 @@ without English may approximate further, "Chicago" as *tsikago* or even *tsikako
   listening check: a few names given as phonemes (`ʤakarta`) through the workbench's `kokkoro-say.py --phonemes`,
   against the Finnish reading.
 - **Then a table of foreign names**, in the model's phonemes if it says them, else in the nearest sounds Finnish has
-  (*ts*, *tš*, *dš*), spliced in as German's pronunciation overrides are. Until then, "Jakarta" with a Finnish *j*
+  (*ts*, *tš*, *dš*), spliced in as German's pronunciation overrides are. *ʧ* is preferred; if the model has lost it,
+  *ts* is fine for a first version ("Chicago" *tsikago*). Until then, "Jakarta" with a Finnish *j*
   is acceptable; its *dʒ* would be nice to have.
 
 ## A test text long enough to be chunked
