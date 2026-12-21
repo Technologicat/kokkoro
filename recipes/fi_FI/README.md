@@ -275,9 +275,9 @@ Three texts, each listening for something a Finnish model can get wrong:
       held longer.
   - A speaker who has not learned length, human or model, blurs the pairs: foreigners learning Finnish often say both
     *tuli* and *tulli* with one and a half *l*'s.
-- **Sibilants**: *Essi meni missin kanssa kissaa etsimään.*
-  - "Essi went looking for the cat with the beauty queen."
-  - A long *ss* in nearly every word, beside the short *s* of *etsimään*.
+- **Sibilants**: *Kissa ja missi menivät messuille Essin kanssa.*
+  - "The cat and the beauty queen went to the fair with Essi."
+  - A long *ss* in every word but two, ending in *kanssa*.
   - The warble the release's epochs were chosen against shows on *s*, and on the vowel after it.
 - **Long running speech**: *Koska yksikään koe ei havainnut liikettä eetterin läpi, Hendrik Lorentz alkoi vuodesta
   tuhatkahdeksansataayhdeksänkymmentäkaksi kehittää sähködynamiikan teoriaa, joka perustui liikkumattomaan
@@ -298,8 +298,7 @@ Three texts, each listening for something a Finnish model can get wrong:
 - **An earlier length test**, *Tuli, tuuli, tulli. Muta, mutta. Kansa, kanssa. Tuuli tuli tulliin.*, in every
   comparison from Stage 2's first epochs to the release candidates.
 - **The long sentence above**, in two.
-- **An earlier sibilant test**, *Kissa ja missi menivät messuille Essin kanssa.* ("The cat and the beauty queen went
-  to the fair with Essi."): all 54 of Kokoro's voices read it on the release candidate, each kept or dropped by ear.
+- **The sibilant test above**: all 54 of Kokoro's voices read it on the release candidate, each kept or dropped by ear.
 - **Three sentences with *kanssa*** in them, heard for one voice's echo on that word: *Kävin torilla Essin kanssa, ja
   sitten menimme kotiin.*, *Lähdin isän kanssa kalaan aamulla.*, *Tulin kotiin ystäväni kanssa.*
 
