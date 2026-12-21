@@ -46,7 +46,7 @@ unchanged; their `__version__` is Kokkoro's.
 - `.venv/`, built by PDM (`pdm install`). The README has the lock recipe that does not stall (`pdm lock --python
   "==3.11.*"`, then `--append` for the rest).
 - **`pdm.lock` is not tracked**: Kokkoro is a library. After a dependency edit, `pdm lock --update-reuse`.
-- The `ja`, `zh`, `ko` and `vi` extras are installed locally only as needed; Hugging Face's CLI is `.venv/bin/hf`.
+- The `ja`, `zh`, `ko` and `vi` extras are installed locally only as needed; Hugging Face's CLI is `.venv/bin/hf`, from `huggingface_hub`, a runtime dependency.
 
 ## Tests and CI
 
