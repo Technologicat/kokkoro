@@ -5,6 +5,21 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## Measure spaCy's larger Finnish models, as an option
+
+*Cluster: misaki · Cost: M · Gate: none · Filed: 2026-12-22*
+
+Finnish number expansion takes the grammatical case from `fi_core_news_sm`'s parse, and heuristics work around where
+it gets the case wrong. It also cannot tell *vuosi*, the past tense of *vuotaa*, from the noun "year" (*Putki vuosi
+koko vuoden*; the `TODO` at `_YEAR_BEFORE_RE` in `misaki/fi.py`).
+
+- **Measure `fi_core_news_md` and `fi_core_news_lg`** against `sm`, in the workbench's environment: Kokkoro's Finnish
+  tests with each model swapped in, the cases `sm` is known to get wrong, the time to parse, and the memory each
+  takes. Memory counts as much as speed: Raven is an AI/ML stack that uses every GB of RAM it is given, so a smaller
+  footprint is more it can do on the same machine (the maintainer, 2026-12-22).
+- **`sm` with the heuristics stays the default.** If a larger model helps, it is optional, used when installed and
+  never load-bearing.
+
 ## A demo page in the browser, through ONNX and kokoro.js
 
 *Cluster: inference · Cost: M (export), S-M (page) · Gate: after 1.1 · Filed: 2026-12-21*
