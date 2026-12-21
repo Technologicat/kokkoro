@@ -634,10 +634,34 @@ def _read_measures(text):
     return _MEASURE_RE.sub(measure, text)
 
 
+# A currency's subunit, in the forms `UNITS` gives a unit: a price with two decimals is read as both units ("12,50 €":
+# *kaksitoista euroa viisikymmentä senttiä*), as a price is said. The yen has none.
+SUBUNITS = {
+    "€": ("sentti", "senttiä", "sentin", "senttiin", "senttinä", ""),
+    "$": ("sentti", "senttiä", "sentin", "senttiin", "senttinä", ""),
+    "£": ("penni", "penniä", "pennin", "penniin", "penninä", ""),
+}
+
+
+def _price(m, whole, cents, symbol, ending):
+    """A price in its currency and the subunit, each part with its own number ("1,50 €": *yksi euro viisikymmentä
+    senttiä*), in the case the measure takes; a part that is zero left out."""
+    parts = []
+    for number, forms in ((whole, UNITS[symbol]), (str(int(cents)), SUBUNITS[symbol])):
+        if int(number) == 0:
+            continue
+        case = _measure_case(m, ending, number, None)
+        parts.append(f"{_measure_number(None, number, None, case)} {_secondary(_unit_form(forms, case))}")
+    return " ".join(parts) or f"{_cardinal(0)} {_secondary(_unit_form(UNITS[symbol], 'partitive'))}"
+
+
 def _read_units(text):
     """A number and a unit after it as words, in the case `_measure_case` finds."""
     def unit(m):
         maybe_range_start, whole, decimals, symbol, ending = m.groups()
+        if symbol in SUBUNITS and decimals is not None and len(decimals) == 2 and maybe_range_start is None:
+            words = _price(m, whole, decimals, symbol, ending)
+            return words + ("." if symbol.endswith(".") and not ending and _keeps_period(m.string, m.end()) else "")
         case = _measure_case(m, ending, whole, decimals)
         maybe_form = _unit_form(UNITS[symbol], case)
         if maybe_form is None:

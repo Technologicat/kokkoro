@@ -211,6 +211,7 @@ Pythons).
     - A year's thousands part at a secondary one, after *vuosi* in any of its cases (*vuonna tˌuhat ˈyhdeksänsataa…*,
       *vuodesta*, *vuosina*), and in the second year of a pair (*vuosina 1990–1995*).
   - **Company forms spelled, as said** (`Nokia Oyj:n`: *oo-yy-jiin*).
+  - **Prices as said**, in the currency and its subunit (`12,50 €`: *kaksitoista euroa viisikymmentä senttiä*).
   - **Word tokens with timestamps**, as English has them (`Result.tokens`): a token is a word as written, or a
     stretch the normalizer rewrote (`12 €`), with the phonemes of what is said for it (`misaki/align.py`). The
     pipeline takes the token path for any G2P that returns tokens, and chunks Finnish as it chunks English, at

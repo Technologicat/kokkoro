@@ -474,3 +474,16 @@ class TestTokens:
 def test_litres_as_l_and_a_staircase_l():
     check("Ostin 1,5 L maitoa.", "Ostin yksi pilkku viisi litraa maitoa.")
     check("Kotikatu 5 L 12", "Kotikatu viisi L kaksitoista")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Se maksaa 12,50 €.", "Se maksaa kaksitoista euroa viisikymmentä senttiä."),
+    ("Se maksaa 1,01 €.", "Se maksaa yksi euro yksi sentti."),  # each part's own number
+    ("Se maksaa 0,50 €.", "Se maksaa viisikymmentä senttiä."),
+    ("Se maksaa 12,00 €.", "Se maksaa kaksitoista euroa."),
+    ("Maksoin 12,50 €:lla.", "Maksoin kahdellatoista eurolla viidelläkymmenellä sentillä."),  # both in the case
+    ("Se maksaa 5,20 £.", "Se maksaa viisi puntaa kaksikymmentä penniä."),
+    ("Se maksaa 12,5 €.", "Se maksaa kaksitoista pilkku viisi euroa."),  # one decimal: no price in cents
+])
+def test_a_price_is_read_as_units_and_subunits(text, expected):
+    check(text, expected)
