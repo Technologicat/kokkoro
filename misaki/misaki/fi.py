@@ -931,22 +931,17 @@ class FIG2P:
         phonemes = self._phonemize(plain)
         if not phonemes:
             return "", []
-        said = phonemes.split(" ")
-        counts = [len(p) for p in pieces]
-        if sum(counts) != len(said):
-            # espeak wrote a different number of words than the text has: a dash it drops, or digits it reads as
-            # several words. Each word alone says how many it writes for it.
-            counts = [len(self._phonemize(" ".join(p).replace(_SECONDARY_MARK, "")).split()) for p in pieces]
-        if sum(counts) != len(said):
+        # espeak may write a different number of words than the text has: a dash it drops, digits it reads as
+        # several words. Each word alone then says how many it writes for it.
+        split = align.split_said(phonemes.split(" "), [len(p) for p in pieces],
+                                 lambda k: len(self._phonemize(" ".join(pieces[k]).replace(_SECONDARY_MARK, "")).split()))
+        if split is None:
             # Still unpaired: each hyphenated word is phonemized alone instead, losing only what happens at its edges,
             # and the whole text is one token.
             if any(_SECONDARY_MARK in w or _COMPOUND_RE.search(w) for p in pieces for w in p):
                 phonemes = self._phonemize_apart(plain)
             return phonemes, [MToken(text=text.strip(), tag="", whitespace="", phonemes=phonemes)]
-        per_word, k = [], 0
-        for word, count in zip(pieces, counts):
-            per_word.append(" ".join(self._stressed(word, said[k:k + count])))
-            k += count
+        per_word = [" ".join(self._stressed(word, said)) for word, said in zip(pieces, split)]
         words = [w.replace(_PART_MARK, "").replace(_SECONDARY_MARK, "") for w in normalized.split()]
         return " ".join(p for p in per_word if p), align.tokens(text, words, per_word)
 

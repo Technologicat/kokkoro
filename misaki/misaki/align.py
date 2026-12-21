@@ -21,13 +21,31 @@ import re
 
 from .token import MToken
 
-__all__ = ["PUNCTUATION", "tokens"]
+__all__ = ["PUNCTUATION", "split_said", "tokens"]
 
 # The marks phonemizer keeps in espeak's output (its default `Punctuation` marks), so that one written at a word's
 # edge stands at the edge of its phonemes too.
 PUNCTUATION = ';:,.!?¡¿—…"«»“”(){}[]'
 
 _WORD_RE = re.compile(r"\S+")
+
+
+def split_said(said, counts, recount):
+    """espeak's words for a text, `said`, cut into a list per word of the text, or `None` if they cannot be.
+
+    `counts[k]` is how many words espeak is expected to write for the text's word `k`. Where their total disagrees with
+    `said` (a dash espeak drops, digits it reads as several words), `recount(k)` gives how many it writes for word `k`
+    phonemized alone.
+    """
+    if sum(counts) != len(said):
+        counts = [recount(k) for k in range(len(counts))]
+        if sum(counts) != len(said):
+            return None
+    out, k = [], 0
+    for count in counts:
+        out.append(said[k:k + count])
+        k += count
+    return out
 
 
 def tokens(source, words, phonemes):
