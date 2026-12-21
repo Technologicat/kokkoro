@@ -1,23 +1,23 @@
 # Changelog
 
-## 1.1.0 (in progress)
+## 1.1.0 — *[Kielelleni kerkiävät](https://fi.wikisource.org/wiki/Kalevala_-_Ensimm%C3%A4inen_runo)* — 2026-12-22
 
-- **English reads dates**, in each variant's order: "12/19/2026" is *December nineteenth, twenty twenty-six* in American English, "19/12/2026" *the nineteenth of December* in British.
-- **German reads ISO dates** ("2026-12-19") as it reads "19.12.2026".
-- **Finnish reads a price as it is said**: "12,50 €" is *kaksitoista euroa viisikymmentä senttiä*, where it was read as a decimal.
-- **Japanese reads Latin words**, which reached the phonemes as Latin letters, in katakana: from a table of readings ("Python", the largest towns of Finland, Germany, Austria and Switzerland), a Japanese dictionary ("iPhone": アイフォーン, "NATO": ナトー), or the English pronunciation by e2k ("Raven": レーブン), else capitals spelled ("QFT"). The `ja` extra adds `e2k`.
-- **Japanese reads thousands written with spaces** ("25 000円") as one number, as English, German and Finnish do.
-- **German and Japanese read chemical formulas**, as English and Finnish do: "H2O" is *Ha zwei O*, and エイチツーオー, its counts in English as a Japanese study guide reads them (counts of ten and more by extension; a native speaker's correction is welcome).
-- **The litre's `L` is read**, as `l` was, in every language that reads units ("1.5L", "250 mL"); a lone `L` before a number stays a staircase letter ("Kotikatu 5 L 12").
-- **Japanese reads composite units and powers**, which it misread: "m²" is 平方メートル, "9.81m/s²" メートル毎秒毎秒, and "N·m" ニュートンメートル, where "N" alone was read as *normal*.
-- **German reads units in words**, which 1.0.0 claimed and left as symbols: "5 km" is *fünf Kilometer*, "9,81 m/s²" *neun Komma acht eins Meter pro Sekunde zum Quadrat*.
 - **Finnish, German and Japanese yield word tokens**, with their phonemes and timestamps, as English does (`Result.tokens`).
   - A token is a word as written, or a stretch read out in words, such as `12 €` or `5 km:n`, with the phonemes of what is said for it.
   - Long Finnish, German and Japanese text is chunked as English is, at sentence ends within the model's limit.
   - In Japanese, `Result.graphemes` has spaces between words, a token's whitespace being that of its phonemes; each token's text is exact.
-- **A Japanese particle before a number is said apart from it**: "気圧は1013hPa" ran *wa* into the number's reading, and one voice paused inside the number instead.
+- **Japanese reads Latin words**, which reached the phonemes as Latin letters, in katakana: from a table of readings ("Python", the largest towns of Finland, Germany, Austria and Switzerland), a Japanese dictionary ("iPhone": アイフォーン, "NATO": ナトー), or the English pronunciation by e2k ("Raven": レーブン), else capitals spelled ("QFT"). The `ja` extra adds `e2k`.
+- **German reads units in words**, which 1.0.0 claimed and left as symbols: "5 km" is *fünf Kilometer*, "9,81 m/s²" *neun Komma acht eins Meter pro Sekunde zum Quadrat*.
+- **Japanese reads composite units and powers**, which it misread: "m²" is 平方メートル, "9.81m/s²" メートル毎秒毎秒, and "N·m" ニュートンメートル, where "N" alone was read as *normal*.
+- **The litre's `L` is read**, as `l` was, in every language that reads units ("1.5L", "250 mL"); a lone `L` before a number stays a staircase letter ("Kotikatu 5 L 12").
+- **German and Japanese read chemical formulas**, as English and Finnish do: "H2O" is *Ha zwei O*, and エイチツーオー, its counts in English as a Japanese study guide reads them (counts of ten and more by extension; a native speaker's correction is welcome).
+- **English reads dates**, in each variant's order: "12/19/2026" is *December nineteenth, twenty twenty-six* in American English, "19/12/2026" *the nineteenth of December* in British.
+- **German reads ISO dates** ("2026-12-19") as it reads "19.12.2026".
+- **Finnish reads a price as it is said**: "12,50 €" is *kaksitoista euroa viisikymmentä senttiä*, where it was read as a decimal.
 - **A Finnish year after any case of *vuosi*, singular or plural, is read as a year**, its thousand at a secondary stress (*vuodesta tˌuhat…*), as only *vuonna* had it; so is the second year of a pair (*vuosina 1990–1995*, *vuosien 1990 ja 1995*).
 - **A sentence dash pauses**, in Finnish and German: a spaced en-dash or hyphen between words is read as the em-dash, where it was silent.
+- **Japanese reads thousands written with spaces** ("25 000円") as one number, as English, German and Finnish do.
+- **A Japanese particle before a number is said apart from it**: "気圧は1013hPa" ran *wa* into the number's reading, and one voice paused inside the number instead.
 
 ## 1.0.0 — *[Mieleni minun tekevi](https://en.wikipedia.org/wiki/Kalevala)* — 2026-12-21
 
