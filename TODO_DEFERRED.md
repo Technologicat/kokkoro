@@ -5,15 +5,35 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## An option to speak a language with another language's model
+
+*Cluster: catalogue · Cost: S · Gate: none · Filed: 2026-12-21*
+
+English text through the Finnish model gives Finnish-accented English, *rallienglanti*, as Kokoro itself does when
+`ff_siwis` is made to speak English. The API can already do it, per call: an English pipeline's `__call__` takes
+`model=`, and a Finnish pipeline's `model_for(voice)` gives the voice's Finnish model, epoch 8 for `am_echo` and
+`am_michael` included. The voicepacks are the same files in both languages, so they match. Checked 2026-12-21 with
+`af_heart` and `am_michael`, and not listened to yet.
+
+What is missing is a way to ask for it without knowing that: a `KPipeline` argument naming the language whose
+catalogue picks the model (an `accent='F'`, say), and the CLI option for it. German's models, being single-speaker,
+would work the same way for their own two voices.
 ## Finnish: foreign names read by Finnish rules
 
 *Cluster: misaki · Cost: M · Gate: a listening check first · Filed: 2026-12-22*
 
 espeak's Finnish reads a foreign name letter by letter, by Finnish rules, and no dictionary comes before it as UniDic
 does for Japanese: "Jakarta" *jakarta*, "John" *john* with its *h*, "George" *ge-or-ge*, "Chicago" *khikago*.
-Finns who speak English, as many now do, say such a name exactly as in English; an older speaker who does not may
-approximate it into Finnish, "Chicago" as *tsikago* or even *tsikako* (the maintainer, 2026-12-22). The English
-pronunciation is the target, then.
+The target is how a Finn reads such a name aloud in a Finnish text, and that is neither the letters by Finnish rules
+nor the English pronunciation, but something between (the maintainer, 2026-12-21):
+
+- **"Chicago" is *chikago***, with English's *ʧ* and the rest read as written. Finnish has no *ʧ*, but most Finns
+  can say it, and anyone who also speaks English does.
+- **"Gettysburg" reads as written.**
+- **"Springfield" is *springfiild*.**
+
+So the table holds a Finnish reading per name, borrowing an English sound only where Finns borrow it. An older speaker
+without English may approximate further, "Chicago" as *tsikago* or even *tsikako*; that is not the target.
 
 - **First, whether the Finnish model can say the English sounds at all.** Its training lists hold no `ʤ`, `ʧ` or `z`,
   and `ʃ` 14 times in 10,965 clips. Kokoro-82M knew them from English; whether the fine-tuning kept them is for a
