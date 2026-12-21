@@ -24,7 +24,13 @@ without English may approximate further, "Chicago" as *tsikago* or even *tsikako
 
 **The Finnish model still says *ʧ***, though its training lists hold none (by ear, 2026-12-21): *Tšikagoon*, respelled
 and read by espeak as `tʃ`, sounds right, as does a single `ʧ` given as phonemes; *Tsikagoon* sounds wrong, so *ts* is
-no fallback. *Springfiildiin* sounds better than espeak's reading. `ʤ`, `ʒ` and `z` are not checked yet.
+no fallback. *Springfiildiin* sounds better than espeak's reading. The same check for the voiced sounds:
+
+- **`ʤ`: respelled *dž***, which espeak reads as `dʒ`, sounds best (*Džakartaan*); the single `ʤ` is worse.
+- **`ʒ`: *ž*** (*Brežnev*, *Žukov*, as a Finnish text writes them), read by espeak as `ʒ`.
+- **`z`: the model says it, but espeak's Finnish turns every *z* into *ts*** (*zoo* `tsˈoː`), so no respelling reaches
+  it. A row needing `z` (*Arizona*, where *aritsona* is wrong, though some Finns say it) needs another way in: a row
+  given in phonemes, or a respelling letter the loader turns into `z` after espeak.
 
 The plan, agreed 2026-12-21:
 
