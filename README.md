@@ -68,8 +68,8 @@ Python 3.11 to 3.15. English, German and Finnish need nothing more. For Kokoro's
 pip install "kokkoro[ja]"   # Japanese; also zh (Mandarin Chinese), ko (Korean), vi (Vietnamese)
 ```
 
-Japanese also needs unidic's dictionary, about 770 MB, which downloads on first use (or ahead of time with
-`python -m unidic download`).
+Japanese also needs unidic's dictionary, about 770 MB, which downloads on first use; [Usage](#usage) says how to fetch
+it ahead of time.
 
 **Kokkoro replaces the `kokoro` and `misaki` packages.** It installs both, under their original names, so code written
 for Kokoro runs unchanged; uninstall PyPI's `kokoro` and `misaki` first, if present. Their `__version__` is
@@ -101,6 +101,9 @@ kokoro --download fi de en-us
 ```
 
 or from Python, `kokoro.catalogue.download(["fi", "de", "en-us"])`.
+
+Japanese also needs unidic's dictionary, about 770 MB, which downloads on first use too; ahead of time, with
+`python -m unidic download`.
 
 The downloads go through `huggingface_hub`, which by default sends usage telemetry: the torch version in its request
 headers, and `hf_xet`'s own telemetry for files stored with Xet. To switch it off, set
