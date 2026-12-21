@@ -20,7 +20,7 @@ catalogue picks the model (an `accent='F'`, say), and the CLI option for it. Ger
 would work the same way for their own two voices.
 ## Finnish: foreign names read by Finnish rules
 
-*Cluster: misaki · Cost: M · Gate: a listening check first · Filed: 2026-12-22*
+*Cluster: misaki · Cost: M · Gate: a listening check first · Filed: 2026-12-21*
 
 espeak's Finnish reads a foreign name letter by letter, by Finnish rules, and no dictionary comes before it as UniDic
 does for Japanese: "Jakarta" *jakarta*, "John" *john* with its *h*, "George" *ge-or-ge*, "Chicago" *khikago*.
@@ -45,7 +45,7 @@ without English may approximate further, "Chicago" as *tsikago* or even *tsikako
 
 ## A test text long enough to be chunked
 
-*Cluster: recipe · Cost: S · Gate: none · Filed: 2026-12-22*
+*Cluster: recipe · Cost: S · Gate: none · Filed: 2026-12-21*
 
 The Finnish guide's test texts (`recipes/fi_FI/README.md`, *The test texts*) all fit one chunk: the longest, the Lorentz
 sentence, is 390 phonemes of the model's 510. None tests the seam where the pipeline splits a long text, the end of
@@ -54,7 +54,7 @@ chosen, heard, and added to the guide with what it listens for.
 
 ## Measure spaCy's larger Finnish models, as an option
 
-*Cluster: misaki · Cost: M · Gate: none · Filed: 2026-12-22*
+*Cluster: misaki · Cost: M · Gate: none · Filed: 2026-12-21*
 
 Finnish number expansion takes the grammatical case from `fi_core_news_sm`'s parse, and heuristics work around where
 it gets the case wrong. It also cannot tell *vuosi*, the past tense of *vuotaa*, from the noun "year" (*Putki vuosi
@@ -63,7 +63,7 @@ koko vuoden*; the `TODO` at `_YEAR_BEFORE_RE` in `misaki/fi.py`).
 - **Measure `fi_core_news_md` and `fi_core_news_lg`** against `sm`, in the workbench's environment: Kokkoro's Finnish
   tests with each model swapped in, the cases `sm` is known to get wrong, the time to parse, and the memory each
   takes. Memory counts as much as speed: a TTS usually runs beside other models, and every GB it does not take is left
-  for them (the maintainer, 2026-12-22).
+  for them (the maintainer, 2026-12-21).
 - **`sm` with the heuristics stays the default.** If a larger model helps, it is optional, used when installed and
   never load-bearing.
 
