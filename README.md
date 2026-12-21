@@ -229,11 +229,12 @@ Pythons).
     lookup no longer joins it to the number's reading across the space the number reader puts there.
   - **Latin words read as Japanese reads them**, in katakana (`misaki/katakana.py`):
     - **From a table of readings** first (`misaki/data/ja_readings.tsv`): words that matter, and names that are not
-      English, among them Finland's thirty largest towns ("Jyväskylä": ユヴァスキュラ).
+      English, among them the largest towns of Finland, Germany, Austria and Switzerland ("Jyväskylä": ユヴァスキュラ,
+      "München" and "Munich": ミュンヘン).
     - **From a Japanese dictionary**, UniDic's or pyopenjtalk's ("iPhone": アイフォーン, "NATO": ナトー); a word in
       lowercase that English knows goes to English first ("am", which a Japanese dictionary reads as AM).
     - **From its English pronunciation**, by [e2k](https://pypi.org/project/e2k/)'s model ("Raven": レーブン). A
-      name from another language is read as if English ("Zürich", where Japanese says チューリッヒ): the table is
+      name from another language not in the table is read as if English (a Finnish or German name, say): the table is
       for those.
     - **Capitals that none of those knows are spelled** by their letters' names ("QFT": キューエフティー).
   - **Wave dashes after a kana**, however many ("うわあ〜〜〜"), as one long vowel.

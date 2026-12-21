@@ -189,7 +189,13 @@ def test_a_latin_word_no_japanese_dictionary_knows(g2p, text, reading):
 
 
 def test_a_word_with_accented_letters_is_one_word(g2p):
-    # Its ü no longer splits "Zürich" in two. Read as English, it is still wrong for a Swiss name (チューリッヒ).
+    # Its ö no longer splits "Göteborg" in two; read as English, being in no table.
     pytest.importorskip("e2k")
     from misaki import katakana
-    assert g2p("Zürichです。")[0] == g2p(katakana.english_katakana("Zürich") + "です。")[0]
+    assert g2p("Göteborgです。")[0] == g2p(katakana.english_katakana("Göteborg") + "です。")[0]
+
+
+@pytest.mark.parametrize("text, reading", [("Zürichです。", "チューリッヒです。"), ("Munichです。", "ミュンヘンです。"),
+                                           ("Jyväskyläです。", "ユヴァスキュラです。")])
+def test_a_city_from_the_table(g2p, text, reading):
+    assert g2p(text)[0] == g2p(reading)[0]

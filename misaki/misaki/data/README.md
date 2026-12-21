@@ -45,4 +45,6 @@ if they were. Tab-separated, in alphabetical order, case-insensitively; a test c
 | `word` | as written (`Python`, `Jyväskylä`) |
 | `reading` | in katakana (`パイソン`, `ユヴァスキュラ`) |
 
-Finland's thirty largest towns are listed, their names as Japanese Wikipedia's list of Finnish cities writes them.
+Finland's thirty largest towns are listed, and the largest cities of Germany, Austria and Switzerland, with the English
+names of those that have one (Munich, Vienna), their names as Japanese Wikipedia writes them: its lists of Finnish and of
+German cities, and its articles on the others.
