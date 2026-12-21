@@ -15,8 +15,8 @@ koko vuoden*; the `TODO` at `_YEAR_BEFORE_RE` in `misaki/fi.py`).
 
 - **Measure `fi_core_news_md` and `fi_core_news_lg`** against `sm`, in the workbench's environment: Kokkoro's Finnish
   tests with each model swapped in, the cases `sm` is known to get wrong, the time to parse, and the memory each
-  takes. Memory counts as much as speed: Raven is an AI/ML stack that uses every GB of RAM it is given, so a smaller
-  footprint is more it can do on the same machine (the maintainer, 2026-12-22).
+  takes. Memory counts as much as speed: a TTS usually runs beside other models, and every GB it does not take is left
+  for them (the maintainer, 2026-12-22).
 - **`sm` with the heuristics stays the default.** If a larger model helps, it is optional, used when installed and
   never load-bearing.
 
