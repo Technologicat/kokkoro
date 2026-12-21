@@ -201,8 +201,9 @@ moves.)*
 
 It also writes the **out-of-distribution (OOD) texts**, from `ood_texts.py`: Common Voice sentences that no clip of the
 set reads. They are for Stage 2's joint training: on half its steps, the model speaks one of these sentences, which has
-no recording of its own, and a discriminator built on a speech model (WavLM) learns to tell that synthesized speech
-from the training set's real recordings, while the model learns to make it indistinguishable. That teaches the model to
+no recording of its own. A discriminator built on a speech model (WavLM) hears that synthesized speech and the training
+set's real recordings, and gives each a verdict, real or fake; it learns to tell them apart, while the model learns to
+make its speech pass as real. That teaches the model to
 speak text unlike its training sentences as well as it reproduces the recordings. The
 release turned joint training off (below), so it did not use them; StyleTTS 2 still requires the file.
 
