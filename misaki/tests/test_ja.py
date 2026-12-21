@@ -177,6 +177,19 @@ def test_a_latin_word_a_dictionary_knows_is_read_as_it(g2p, text, reading):
     assert g2p(text)[0] == g2p(reading)[0]
 
 
-def test_a_latin_word_no_dictionary_knows(g2p):
-    assert g2p("COVIDが流行した。")[0] == g2p("シーオーブイアイディーが流行した。")[0]  # capitals: spelled
-    assert g2p("Pythonで書いた。")[0].startswith("Python")  # mixed case: left as written, for now
+@pytest.mark.parametrize("text, reading", [
+    ("Pythonで書いた。", "パイソンで書いた。"),  # the table of readings
+    ("Ravenを使う。", "レーブンを使う。"),  # no dictionary knows it: its English pronunciation
+    ("I am.", "アイ アム."),  # lowercase English before a Japanese dictionary, which reads "am" as AM
+    ("QFTです。", "キューエフティーです。"),  # capitals no dictionary knows: spelled
+])
+def test_a_latin_word_no_japanese_dictionary_knows(g2p, text, reading):
+    pytest.importorskip("e2k")
+    assert g2p(text)[0] == g2p(reading)[0]
+
+
+def test_a_word_with_accented_letters_is_one_word(g2p):
+    # Its ü no longer splits "Zürich" in two. Read as English, it is still wrong for a Swiss name (チューリッヒ).
+    pytest.importorskip("e2k")
+    from misaki import katakana
+    assert g2p("Zürichです。")[0] == g2p(katakana.english_katakana("Zürich") + "です。")[0]

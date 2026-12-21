@@ -5,7 +5,7 @@
 - **English reads dates**, in each variant's order: "12/19/2026" is *December nineteenth, twenty twenty-six* in American English, "19/12/2026" *the nineteenth of December* in British.
 - **German reads ISO dates** ("2026-12-19") as it reads "19.12.2026".
 - **Finnish reads a price as it is said**: "12,50 €" is *kaksitoista euroa viisikymmentä senttiä*, where it was read as a decimal.
-- **Japanese reads Latin words**, which reached the phonemes as Latin letters: in the katakana a dictionary gives ("iPhone": アイフォーン, "NATO": ナトー), else capitals spelled by their letters' names ("COVID").
+- **Japanese reads Latin words**, which reached the phonemes as Latin letters, in katakana: from a table of readings ("Python", Finland's largest towns), a Japanese dictionary ("iPhone": アイフォーン, "NATO": ナトー), or the English pronunciation by e2k ("Raven": レーブン), else capitals spelled ("QFT"). The `ja` extra adds `e2k`.
 - **Japanese reads thousands written with spaces** ("25 000円") as one number, as English, German and Finnish do.
 - **German and Japanese read chemical formulas**, as English and Finnish do: "H2O" is *Ha zwei O*, and エイチツーオー, its counts in English as a Japanese study guide reads them (counts of ten and more by extension; a native speaker's correction is welcome).
 - **The litre's `L` is read**, as `l` was, in every language that reads units ("1.5L", "250 mL"); a lone `L` before a number stays a staircase letter ("Kotikatu 5 L 12").

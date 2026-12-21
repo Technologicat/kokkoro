@@ -227,9 +227,15 @@ Pythons).
     it was cut every 400 characters.
   - **A particle before a number stays a particle** ("気圧は1013hPa": *wa*, then the number): cutlet's dictionary
     lookup no longer joins it to the number's reading across the space the number reader puts there.
-  - **Latin words read as Japanese reads them**: in the katakana a dictionary gives (UniDic's or pyopenjtalk's:
-    "iPhone": アイフォーン, "NATO": ナトー), else capitals spelled by their letters' names ("COVID": シーオーブイアイディー).
-    A mixed-case word no dictionary knows ("Python") is not read yet.
+  - **Latin words read as Japanese reads them**, in katakana (`misaki/katakana.py`):
+    - **From a table of readings** first (`misaki/data/ja_readings.tsv`): words that matter, and names that are not
+      English, among them Finland's thirty largest towns ("Jyväskylä": ユヴァスキュラ).
+    - **From a Japanese dictionary**, UniDic's or pyopenjtalk's ("iPhone": アイフォーン, "NATO": ナトー); a word in
+      lowercase that English knows goes to English first ("am", which a Japanese dictionary reads as AM).
+    - **From its English pronunciation**, by [e2k](https://pypi.org/project/e2k/)'s model ("Raven": レーブン). A
+      name from another language is read as if English ("Zürich", where Japanese says チューリッヒ): the table is
+      for those.
+    - **Capitals that none of those knows are spelled** by their letters' names ("QFT": キューエフティー).
   - **Wave dashes after a kana**, however many ("うわあ〜〜〜"), as one long vowel.
   - **A number read with its counter**, through pyopenjtalk: "12時15分" is *jūni-ji jūgo-fun*, "12月1日"
     *jūni-gatsu tsuitachi*. Thousands commas, decimal points, units, ISO dates, clock times and phone numbers too, and

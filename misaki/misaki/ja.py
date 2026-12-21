@@ -1,4 +1,5 @@
 from . import align
+from . import katakana
 from . import units
 from .chem import read_formulas
 from .digits import join_grouped_thousands, read_arxiv_ids
@@ -465,7 +466,10 @@ def spell_capitals_ja(text):
     return _JA_CAPITALS_RE.sub(lambda m: "".join(_JA_LETTER_NAMES[c] for c in m.group(0)), text)
 
 
-_JA_LATIN_WORD_RE = re.compile("(?<![A-Za-z])[A-Za-z]+(?![A-Za-z])")
+# A Latin word, its accented letters included ("Zürich", "München"), which split it otherwise; the Latin-1 block's ×
+# and ÷ are no letters.
+_JA_LATIN = "A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f"
+_JA_LATIN_WORD_RE = re.compile(f"(?<![{_JA_LATIN}])[{_JA_LATIN}]+(?![{_JA_LATIN}])")
 
 
 def _ja_dictionary_reading(word, tagger):
@@ -491,6 +495,17 @@ class JAG2P:
             from .cutlet import Cutlet
             self.cutlet = Cutlet()
 
+    def _ja_latin_reading(self, word):
+        """A Latin word in katakana, or None: from the table of readings; else, for a word in lowercase the English
+        dictionary knows, its English pronunciation ("email", and "am", which a Japanese dictionary would read as the
+        abbreviation, エーエム); else a Japanese dictionary's ("iPhone": アイフォーン, "NATO": ナトー); else the English
+        pronunciation ("Raven": レーブン)."""
+        if katakana.listed_reading(word):
+            return katakana.listed_reading(word)
+        if word.islower() and katakana.english_phonemes(word):
+            return katakana.english_katakana(word)
+        return _ja_dictionary_reading(word, self.cutlet.tagger) or katakana.english_katakana(word)
+
     @staticmethod
     def pron2moras(pron: str) -> List[str]:
         moras = []
@@ -507,12 +522,10 @@ class JAG2P:
         if self.cutlet:
             # Word tokens: each a stretch of the text as written, with the phonemes of what is said for it, a number
             # with its counter one token ("12時"); the whole text one token where the words cannot be placed.
-            # Latin words after the numbers, whose readers have taken the units ("2GB": ギガバイト): a word a dictionary
-            # knows in its katakana ("iPhone": アイフォーン, "NATO": ナトー), then the capitals left spelled.
-            # TODO: a mixed-case word no dictionary knows ("Python") reaches the phonemes as it is written; reading it
-            # needs its English pronunciation in katakana.
-            latin = _JA_LATIN_WORD_RE.sub(
-                lambda m: _ja_dictionary_reading(m.group(0), self.cutlet.tagger) or m.group(0), read_numbers_ja(text))
+            # Latin words after the numbers, whose readers have taken the units ("2GB": ギガバイト), in katakana
+            # (`_ja_latin_reading`); then the capitals none of its sources reads, spelled.
+            latin = _JA_LATIN_WORD_RE.sub(lambda m: self._ja_latin_reading(m.group(0)) or m.group(0),
+                                          read_numbers_ja(text))
             normalized, ps, words = self.cutlet.phonemize(_JA_LENGTHENING_RE.sub("ー", spell_capitals_ja(latin)))
             tokens = align.tokens_by_characters(text, normalized, words) if words else None
             if tokens is None or "".join(t.phonemes + t.whitespace for t in tokens).strip() != ps:

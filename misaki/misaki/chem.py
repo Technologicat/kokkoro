@@ -26,7 +26,7 @@ _COUNT = "[0-9\u2080-\u2089]+"
 # What a formula may not touch: a Latin letter (accented ones too: "äH2O" is no formula), a digit, an underscore or a
 # subscript. Not any word character, which would take Japanese kana and kanji for letters of the same word: "水はH2Oです"
 # has a formula in it.
-_WORD_EDGE = "A-Za-z\u00c0-\u024f0-9_\u2080-\u2089"
+_WORD_EDGE = "A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f0-9_\u2080-\u2089"  # Latin-1's × and ÷ are no letters
 _FORMULA_RE = re.compile(rf"(?<![{_WORD_EDGE}])(?:(?:{_SYMBOL})(?:{_COUNT})?)+(?![{_WORD_EDGE}])")
 _PART_RE = re.compile(rf"({_SYMBOL})({_COUNT})?")
 

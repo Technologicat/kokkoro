@@ -1,7 +1,7 @@
-# Finnish abbreviation tables
+# Kokkoro's tables
 
-How Kokkoro's Finnish G2P (`misaki/fi.py`) reads an abbreviation aloud. The other files here are misaki's, for its
-other languages.
+How Kokkoro's Finnish G2P (`misaki/fi.py`) reads an abbreviation aloud, and how its Japanese reads a Latin word
+(`ja_readings.tsv`, at the end). The other files here are misaki's, for its other languages.
 
 Which table an abbreviation goes in, you can tell by saying it aloud:
 
@@ -33,3 +33,16 @@ order and that no abbreviation is there twice.
 | `nominative` … `abessive` | the words it stands for, in each of twelve cases (`kristillisdemokraatit`, `kristillisdemokraattien`, …), which an ending written after it selects (`KD:n`) |
 
 An expansion is not used as the first part of a compound: `KD-puu` reads *koo-dee-puu*.
+
+## `ja_readings.tsv`
+
+The katakana Japanese reads a Latin word in (`misaki/katakana.py`), checked before Japanese's own dictionaries and the
+English model: for words those get wrong and that matter, and for names that are not English, which the model reads as
+if they were. Tab-separated, in alphabetical order, case-insensitively; a test checks the order and duplicates.
+
+| Column | What |
+|---|---|
+| `word` | as written (`Python`, `Jyväskylä`) |
+| `reading` | in katakana (`パイソン`, `ユヴァスキュラ`) |
+
+Finland's thirty largest towns are listed, their names as Japanese Wikipedia's list of Finnish cities writes them.

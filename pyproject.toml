@@ -50,7 +50,8 @@ dependencies = [
 # have G2P support but no voices. misaki's Hebrew is not offered: its one dependency, mishkal-hebrew, installs only
 # below Python 3.12, and there are no Hebrew voices.
 [project.optional-dependencies]
-ja = ["fugashi", "jaconv", "mojimoji", "unidic", "pyopenjtalk"]
+# e2k: Latin words no Japanese dictionary knows, in katakana from their English pronunciation (misaki/katakana.py).
+ja = ["fugashi", "jaconv", "mojimoji", "unidic", "pyopenjtalk", "e2k>=0.8.1"]
 zh = ["jieba", "ordered-set", "pypinyin", "cn2an", "pypinyin-dict"]
 ko = ["jamo", "nltk"]
 vi = ["underthesea"]
