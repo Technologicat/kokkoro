@@ -57,6 +57,8 @@ The plan, agreed 2026-12-21:
   - **Rows**: *Windows* *windous* (now *vindovs*), *Mac* *mäk* and *macOS* *mäk-oo-äs* (now *mak*), *XBox* *äks-boks*
     (now *äks-bee-oks*), *PlayStation* *pleisteisson*, a Finnish word since 1995 (now read letter by letter); *PS5* *pleisteisson viisi*,
     *PS5 Pro* *pleisteisson viisi proo*.
+  - ***Pro* in a product name is *proo***, with a long *o*, in any product. A word in a name rather than a name, so
+    it wants matching where it follows one; whether *pro* elsewhere (*pro gradu*) is read the same is not settled.
   - **Tokens with a digit**, a different mechanism, nearer `fi_readings.tsv`'s reading and stem: *1UP-sienen* is
     *wan-up -sienen*, the *one* in English and the *up* as written, which is how a Finn says it (now *yksi uu-pee*);
     *1P* and *2P* are *ykköspelaaja* and *kakkospelaaja*, inflected (*1P:n vuoro*, *ykköspelaajan vuoro*; now
