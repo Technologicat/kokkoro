@@ -252,6 +252,8 @@ class Word:
     surface: str
     hira: str
     char_type: int
+    spaced: bool = False  # whether whitespace stands before it in the text
+    particle: bool = False
 
 @dataclass
 class Token:
@@ -322,7 +324,9 @@ class Cutlet:
             jaconv.kata2hira(w.feature.pron or w.feature.kana or w.surface),
             # A known word reads as kana (6), except punctuation (3), which the symbol table maps (、 to ","): as
             # kana it was dropped, and with it every 、。？！ in the text.
-            6 if w.char_type == 7 or (not w.is_unk and w.char_type != 3) else w.char_type
+            6 if w.char_type == 7 or (not w.is_unk and w.char_type != 3) else w.char_type,
+            bool(w.white_space),
+            w.feature.pos1 == '助詞'
         ) for w in self.tagger(text)]
         tokens = self._romaji_tokens(words)
         out = ''.join([str(tok) for tok in tokens])
@@ -356,7 +360,11 @@ class Cutlet:
         groups = []
         i = 0
         while i < len(words):
-            z = next((z for z in range(i+1, len(words)) if words[z].char_type != words[i].char_type), len(words))
+            # A dictionary word is looked for among words of one kind, and not across a space after a particle
+            # written right after its word, which the number reader puts there to keep the particle apart from a
+            # reading (は before せん). A particle with a space before it is a reading's own (the に of じゅー に じ).
+            z = next((z for z in range(i+1, len(words)) if words[z].char_type != words[i].char_type
+                      or (words[z].spaced and words[z-1].particle and not words[z-1].spaced)), len(words))
             j = next((j for j in range(z, i, -1) if ''.join(w.surface for w in words[i:j]) in JA_WORDS), None)
             if j is None:
                 groups.append([words[i]])
@@ -367,7 +375,8 @@ class Cutlet:
         words = [Word(
             ''.join(w.surface for w in g),
             ''.join(w.hira for w in g),
-            g[0].char_type
+            g[0].char_type,
+            g[0].spaced
         ) for g in groups]
         out = []
         for wi, word in enumerate(words):

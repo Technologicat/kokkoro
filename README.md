@@ -221,6 +221,8 @@ Pythons).
     `Result.graphemes`, which the pipeline joins from the tokens' texts and whitespace, has spaces between words
     (`今日 は 12時15分 に …`); each token's own text is exact. Long text is chunked at 。 within the model's limit, where
     it was cut every 400 characters.
+  - **A particle before a number stays a particle** ("気圧は1013hPa": *wa*, then the number): cutlet's dictionary
+    lookup no longer joins it to the number's reading across the space the number reader puts there.
   - **Wave dashes after a kana**, however many ("うわあ〜〜〜"), as one long vowel.
   - **A number read with its counter**, through pyopenjtalk: "12時15分" is *jūni-ji jūgo-fun*, "12月1日"
     *jūni-gatsu tsuitachi*. Thousands commas, decimal points, units, ISO dates, clock times and phone numbers too, and

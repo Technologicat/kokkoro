@@ -103,3 +103,16 @@ def test_tokens_join_back_to_the_phonemes_and_the_text(g2p, text):
 def test_a_number_with_its_counter_is_one_token_as_written(g2p):
     tokens = g2p("今日は12時15分に東京駅で会いましょう。")[1]
     assert [t.text for t in tokens] == ["今日", "は", "12時15分", "に", "東京", "駅", "で", "会い", "ましょう", "。"]
+
+
+def test_a_particle_before_a_number_stays_apart_from_the_reading(g2p):
+    # The number reader puts a space before a reading to keep は a particle; cutlet's dictionary lookup joined the two.
+    assert "βa seɴ" in g2p("気圧は1013hPaです。")[0]
+    assert "βa ʣeɾo" in g2p("電話は03-1234-5678です。")[0]
+    assert [t.text for t in g2p("気圧は1013hPaです。")[1]] == ["気圧", "は", "1013hPa", "です", "。"]
+
+
+def test_a_number_keeps_its_counter_joined(g2p):
+    # The に of じゅー に じ is tagged a particle too, but has a space before it: a reading's own, joined as before.
+    assert "ʥɨː ɲiʥi" in g2p("12時15分です。")[0]
+    assert "ɡoɲiɴ" in g2p("3〜5人が来た。")[0]
