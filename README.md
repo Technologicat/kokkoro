@@ -292,7 +292,7 @@ voices Kokoro published. The German voices are kikiri-tts's, published there.
 ## Etymology
 
 *Kokkoro* is [one edit](https://en.wikipedia.org/wiki/Edit_distance) away from *Kokoro*. The doubled consonant is Finnish's length contrast, the one that tells
-*tuli*, fire, from *tulli*, customs, and which the Finnish model's length test listens for. Inside the name is
+*tuli*, fire, from *tulli*, customs. Inside the name is
 *kokko*, the bonfire of Finnish midsummer.
 
 Kokoro and its G2P, misaki, are named after anime characters, as their documentation says. *Kokkoro* is an anime

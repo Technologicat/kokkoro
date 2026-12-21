@@ -104,6 +104,10 @@ joint footer `—*Technologicat & Claude Opus 5.5*`. No link to the Claude Code 
 1. **The recipe.** The Finnish recipe, `recipes/fi_FI/`, and the workbench's fine-tuning tools as a package, with
    example configs and a manual for each. The plan, with the scripts sorted into recipe, tools and workbench-only, is
    in the workbench's `briefs/monorepo.md`; read it first.
+   - **The guide is drafted**: `recipes/fi_FI/README.md` (2026-12-21), the scripts named as they will be.
+   - **It still wants the test sentences** (the maintainer, 2026-12-21): the texts each epoch and voice were heard on
+     ("Tuuli tuli tulliin.", "Essi meni missin kanssa kissaa etsimään.", from the workbench's
+     `refs/texts.json` and its listening sets), each with what it tests and why it is a good test.
 
 Word tokens (`Result.tokens`) are done for English, Finnish, German and Japanese, the languages the maintainer can
 listen to. Raven needs them: lipsync takes their phonemes and times, and subtitle timing matches their text. Spanish,
