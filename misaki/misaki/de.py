@@ -16,7 +16,8 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from . import align
 from . import data
-from .digits import join_grouped_thousands, plain_hyphens, read_arxiv_ids, read_phone_numbers, read_ranges
+from .digits import (join_grouped_thousands, plain_hyphens, read_arxiv_ids, read_phone_numbers, read_ranges,
+                     sentence_dashes)
 from .token import MToken
 
 # ── cardinal numbers ─────────────────────────────────────────────────────────
@@ -355,6 +356,7 @@ def normalize_text_de(text):
         return _int_to_de(int(m.group(1)))
 
     text = re.sub(r"\b(\d+)\b", _plain_int_repl, text)
+    text = sentence_dashes(text)  # after the ranges, a spaced dash between numbers being a range's
 
     # 10. Whitespace cleanup
     text = re.sub(r"[ \t]{2,}", " ", text)

@@ -208,8 +208,6 @@ Pythons).
     - Each part of a numeral with a stress of its own (*ˈyhdeksänsataa ˈyhdeksänkymmentä ˈseitsemän*).
     - A year's thousands part at a secondary one (*vuonna tˌuhat ˈyhdeksänsataa…*).
   - **Company forms spelled, as said** (`Nokia Oyj:n`: *oo-yy-jiin*).
-  - **The sentence dash** (a spaced en-dash, *ajatusviiva*, or a spaced hyphen) is written as the em-dash, which the
-    model pauses at; espeak drops both.
   - **Word tokens with timestamps**, as English has them (`Result.tokens`): a token is a word as written, or a
     stretch the normalizer rewrote (`12 €`), with the phonemes of what is said for it (`misaki/align.py`). The
     pipeline takes the token path for any G2P that returns tokens, and chunks Finnish as it chunks English, at
@@ -247,6 +245,8 @@ And in how misaki reads numbers:
 - **Chemical formulas**, in English and Finnish, with their counts written as subscripts or as plain digits: "H₂O"
   is *aitch two oh*, "C₈H₁₀N₄O₂" *see eight aitch ten en four oh two*; one without a count is recognized by its
   symbols ("NaCl": *än-aa see-äl*).
+- **The sentence dash**, in Finnish and German, a spaced en-dash (*ajatusviiva*, *Gedankenstrich*) or a spaced
+  hyphen between words, is written as the em-dash, which the model pauses at; espeak drops both.
 - **German large numbers**: one of each is treated as singular ("eine Million", "eine Billion"), and the scale is
   German's long scale (Billiarde 10^15, Trillion 10^18).
 

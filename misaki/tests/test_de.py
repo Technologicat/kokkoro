@@ -565,3 +565,9 @@ class TestDEG2PIntegration:
 def test_arxiv_identifier():
     assert normalize_text_de("Nummer 2612.19433.") == "Nummer sechsundzwanzig zwölf Punkt eins neun vier drei drei."
     assert normalize_text_de("Siehe 0905.1234.") == "Siehe null neun null fünf Punkt eins zwei drei vier."
+
+
+def test_a_sentence_dash_is_an_em_dash():
+    assert normalize_text_de("Er sah es \u2013 das Zimmer war leer.") == "Er sah es \u2014 das Zimmer war leer."
+    assert normalize_text_de("Er sah es - das Zimmer war leer.") == "Er sah es \u2014 das Zimmer war leer."
+    assert normalize_text_de("Seiten 12 \u2013 15") == "Seiten zwölf bis fünfzehn"  # a range's
