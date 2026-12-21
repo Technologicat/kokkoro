@@ -63,7 +63,8 @@ The plan, agreed 2026-12-21:
   - **An ending can change the stem**: *iMaciin* is *aimäkkiin* (the maintainer, 2026-12-21), where reading *mäk* and
     then the ending would give *mäkiin*. A loanword ending in a consonant inflects as *rock* does (*rokki*,
     *rokkiin*), with consonant gradation, so a row needs its stem as well as its reading, as `fi_readings.tsv`'s
-    rows have, and the strong or the weak grade chosen by the ending.
+    rows have, and the strong or the weak grade chosen by the ending: *aimäkin*, *aimäkkiä*, *aimäkkiin*, as
+    *rokin*, *rokkia*, *rokkiin* (confirmed by the maintainer).
   - ***PS5 Pro* is *pee-äs viisi proo***, the abbreviation read as letters: espeak already reads *PS5* so, and *Pro*
     is the rule below.
   - ***Pro* is *proo***, with a long *o*, as a word of its own anywhere: in any product name, and in *pro gradu*
