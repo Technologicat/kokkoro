@@ -598,3 +598,15 @@ def test_a_sentence_dash_is_an_em_dash():
 ])
 def test_units(text, expected):
     assert normalize_text_de(text) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Wasser ist H2O.", "Wasser ist Ha zwei O."),
+    ("Kochsalz ist NaCl.", "Kochsalz ist Enn-A Ze-Ell."),  # a two-letter symbol's names joined
+    ("Koffein ist C₈H₁₀N₄O₂.", "Koffein ist Ze acht Ha zehn Enn vier O zwei."),  # subscript counts
+    ("Das CO2 steigt.", "Das Ze O zwei steigt."),
+    ("Die GmbH zahlt.", "Die Gesellschaft mit beschränkter Haftung zahlt."),  # not a formula
+    ("Er heißt Al.", "Er heißt Al."),  # one symbol and no count: a word
+])
+def test_chemical_formulas(text, expected):
+    assert normalize_text_de(text) == expected

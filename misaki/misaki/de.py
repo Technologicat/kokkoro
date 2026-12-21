@@ -17,6 +17,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from . import align
 from . import data
 from . import units
+from .chem import read_formulas
 from .digits import (join_grouped_thousands, plain_hyphens, read_arxiv_ids, read_phone_numbers, read_ranges,
                      sentence_dashes)
 from .token import MToken
@@ -173,6 +174,15 @@ def _currency_repl(sym, num):
     return _int_to_de(euros, standalone=False) + " " + word + " und " + _int_to_de(cents, standalone=False) + " Cent"
 
 
+# ── letters ──────────────────────────────────────────────────────────────────
+
+# The letters' names, as espeak reads them written as words: a formula's elements are spelled with them ("H2O": Ha
+# zwei O). "Enn", not "En", which espeak reads with a long vowel.
+_LETTER_NAMES = {"A": "A", "B": "Be", "C": "Ze", "D": "De", "E": "E", "F": "Eff", "G": "Ge", "H": "Ha", "I": "I",
+                 "J": "Jott", "K": "Ka", "L": "Ell", "M": "Emm", "N": "Enn", "O": "O", "P": "Pe", "Q": "Ku", "R": "Err",
+                 "S": "Ess", "T": "Te", "U": "U", "V": "Fau", "W": "We", "X": "Ix", "Y": "Ypsilon", "Z": "Zett"}
+
+
 # ── units ────────────────────────────────────────────────────────────────────
 
 # The words for the units misaki.units recognizes, by its names: (singular, plural). A noun of measure keeps its
@@ -292,6 +302,7 @@ def normalize_text_de(text):
     # 2. Non-breaking whitespace
     text = re.sub(r"[^\S \n]", " ", text)
     text = plain_hyphens(text)
+    text = read_formulas(text, lambda c: _LETTER_NAMES[c.upper()], _int_to_de)  # before the numbers
     text = join_grouped_thousands(text)  # before the phone numbers, which they would otherwise look like
 
     # 3. Abbreviations

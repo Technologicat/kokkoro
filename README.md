@@ -258,8 +258,8 @@ And in how misaki reads numbers:
 - **arXiv identifiers**, in every language Kokkoro reads numbers in, its year and month each as the language says a
   year: "2612.19433" is *twenty-six twelve dot one nine four three three*, *kaksi kuusi kaksitoista piste yksi yhdeksän
   neljä kolme kolme*, *sechsundzwanzig zwölf Punkt …*, *にじゅうろく じゅうに テン …*.
-- **Chemical formulas**, in English and Finnish, with their counts written as subscripts or as plain digits: "H₂O"
-  is *aitch two oh*, "C₈H₁₀N₄O₂" *see eight aitch ten en four oh two*; one without a count is recognized by its
+- **Chemical formulas**, in English, Finnish and German, with their counts written as subscripts or as plain digits: "H₂O"
+  is *aitch two oh*, in German *Ha zwei O*, "C₈H₁₀N₄O₂" *see eight aitch ten en four oh two*; one without a count is recognized by its
   symbols ("NaCl": *än-aa see-äl*).
 - **The sentence dash**, in Finnish and German, a spaced en-dash (*ajatusviiva*, *Gedankenstrich*) or a spaced
   hyphen between words, is written as the em-dash, which the model pauses at; espeak drops both.
