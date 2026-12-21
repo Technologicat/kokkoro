@@ -5,6 +5,15 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## A test text long enough to be chunked
+
+*Cluster: recipe · Cost: S · Gate: none · Filed: 2026-12-22*
+
+The Finnish guide's test texts (`recipes/fi_FI/README.md`, *The test texts*) all fit one chunk: the longest, the Lorentz
+sentence, is 390 phonemes of the model's 510. None tests the seam where the pipeline splits a long text, the end of
+one chunk heard against the start of the next. A passage from a scientific full text, long enough to be split, would:
+chosen, heard, and added to the guide with what it listens for.
+
 ## Measure spaCy's larger Finnish models, as an option
 
 *Cluster: misaki · Cost: M · Gate: none · Filed: 2026-12-22*
