@@ -276,7 +276,7 @@ Three texts, each listening for something a Finnish model can get wrong:
   - A speaker who has not learned length, human or model, blurs the pairs: foreigners learning Finnish often say both
     *tuli* and *tulli* with one and a half *l*'s.
 - **Sibilants**: *Kissa ja missi menivät messuille Essin kanssa.*
-  - "The cat and the beauty queen went to the fair with Essi."
+  - "The cat and the beauty queen went to the trade show with Essi."
   - A long *ss* in every word but two, ending in *kanssa*.
   - The warble the release's epochs were chosen against shows on *s*, and on the vowel after it.
 - **Long running speech**: *Koska yksikään koe ei havainnut liikettä eetterin läpi, Hendrik Lorentz alkoi vuodesta
