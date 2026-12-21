@@ -14,8 +14,11 @@ Kokoro TTS, now also in Finnish and German
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](http://makeapullrequest.com/)
 
 **An Apache-licensed Finnish TTS with 54 voices**: [Kokoro](https://github.com/hexgrad/kokoro) speaking Finnish, as
-well as English and German. Kokoro is a small, fast text-to-speech model (82M parameters); Kokkoro adds a Finnish
-model that speaks with all of Kokoro's voices, and German from [kikiri-tts](https://github.com/semidark/kikiri-tts).
+well as English, German and Japanese. Kokoro is a small, fast text-to-speech model (82M parameters); Kokkoro adds a
+Finnish model that speaks with all of Kokoro's voices, and German from [kikiri-tts](https://github.com/semidark/kikiri-tts).
+
+**Text read as it is said**: numbers, units, dates and names, in all four languages, Japanese's reading reworked; and
+word timestamps in all four, where Kokoro gives them in English only.
 
 **This repository is the whole stack**: the inference code, the training code and its scripts, and the recipe that
 trained the Finnish model, from the original dataset packages to the checkpoint. The checkpoint itself is on
