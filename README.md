@@ -11,10 +11,6 @@
 ![open issues](https://img.shields.io/github/issues/Technologicat/kokkoro)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](http://makeapullrequest.com/)
 
-For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
-
-We use [semantic versioning](https://semver.org/).
-
 **An Apache-licensed Finnish TTS with 54 voices**: [Kokoro](https://github.com/hexgrad/kokoro) speaking Finnish, as
 well as English and German. Kokoro is a small, fast text-to-speech model (82M parameters); Kokkoro adds a Finnish
 model that speaks with all of Kokoro's voices, and German from [kikiri-tts](https://github.com/semidark/kikiri-tts).
@@ -22,6 +18,10 @@ model that speaks with all of Kokoro's voices, and German from [kikiri-tts](http
 **This repository is the whole stack**: the inference code, the training code and its scripts, and the recipe that
 trained the Finnish model, from the original dataset packages to the checkpoint. The checkpoint itself is on
 Hugging Face, at [Technologicat/Kokkoro-82M](https://huggingface.co/Technologicat/Kokkoro-82M).
+
+For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
+
+We use [semantic versioning](https://semver.org/).
 
 ## Contents
 
