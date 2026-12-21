@@ -51,6 +51,15 @@ The plan, agreed 2026-12-21:
   respelling, is being corrected by the maintainer. Corrected so far: *njuu-joork*, *siättle*, *hjuuston*, *fiiniks*,
   *vošington* (or *wošington*: espeak reads *w* as *v*, so both give the same), *edinböörg*, *keimbridž*. People's
   names, brands and places beyond the US and UK can follow in the same table: Jakarta is *džakarta*.
+- **Beyond places: IT and gaming vocabulary** (the maintainer's examples, 2026-12-21, for the table and for discussion):
+  - **Already right**: *cache* as *kakhe* (*cachemissiltä*, *kakhemissiltä*: espeak's *ch* as *kh* is right here),
+    *Linux* *linuks*, *Nintendo*, a Japanese name, as written.
+  - **Rows**: *Windows* *windous* (now *vindovs*), *Mac* *mäk* and *macOS* *mäk-oo-äs* (now *mak*), *XBox* *äks-boks*
+    (now *äks-bee-oks*), *PlayStation* *pleisteisson*, a Finnish word since 1995 (now read letter by letter).
+  - **Tokens with a digit**, a different mechanism, nearer `fi_readings.tsv`'s reading and stem: *1UP-sienen* is
+    *wan-up -sienen*, the *one* in English and the *up* as written, which is how a Finn says it (now *yksi uu-pee*);
+    *1P* and *2P* are *ykköspelaaja* and *kakkospelaaja*, inflected (*1P:n vuoro*, *ykköspelaajan vuoro*; now
+    *yksi pee:än*, the colon left in the phonemes).
 - **espeak turns a word-final *-burg* into *-burj*** (`gettysburg` → `ɡˈetːysburj`, `pitsburg` too), though not
   inflected (`gettysburgissa`) and not *edinböörg*. Gettysburg and Pittsburgh need a way around it: a respelling that
   avoids it, or a row given in phonemes.
