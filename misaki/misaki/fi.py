@@ -97,8 +97,8 @@ In training, a speech recognizer's hearing picked among the readings a number al
 - Company forms after a name, `Oy`, `Oyj`, `Ky`, `Ay` and `ry`, in either capitalization, spelled as acronyms, as
   they are said (`Nokia Oyj:n`: *oo-yy-jiin*).
 
-**The sentence dash**, a spaced en-dash between words (*ajatusviiva*), is written as the em-dash, which Kokoro's
-vocabulary has: espeak drops the en-dash, and the model would not pause there.
+**The sentence dash**, a spaced en-dash between words (*ajatusviiva*), or a spaced hyphen as it is often typed, is
+written as the em-dash, which Kokoro's vocabulary has: espeak drops both, and the model would not pause there.
 
 **Stress**: espeak-ng stresses every part of a hyphenated word as primary (*ee-uu*). Finnish gives a compound's
 later parts a secondary stress, so every primary stress after the first is demoted.

@@ -411,7 +411,7 @@ class TestTokens:
     @pytest.mark.parametrize("text", [
         "Hinta on 12 € tänään, eikö?",
         "Se on 5 km:n päässä – noin 2-5 viikkoa.",  # a sentence dash
-        "Hän tuli - ja meni.",  # a spaced hyphen, which espeak drops
+        "Hän tuli - ja meni.",  # a spaced hyphen
         "1234.5678 ei ole arvo.",  # digits espeak reads as several words
         "Tulos oli 5K",
         "EU:n jäsenmaat (25 kpl) sanoivat: \"ei\".",
@@ -438,6 +438,8 @@ class TestTokens:
 
     def test_a_sentence_dash_is_an_em_dash(self, g2p):
         assert normalize_text_fi("Hän näki sen – huone oli tyhjä.") == "Hän näki sen \u2014 huone oli tyhjä."
+        assert normalize_text_fi("Hän näki sen - huone oli tyhjä.") == "Hän näki sen \u2014 huone oli tyhjä."
+        assert normalize_text_fi("12- ja 13-vuotiaita") == "kaksitoista- ja kolmetoistavuotiaita"  # not spaced
         assert normalize_text_fi("Sivut 12 – 15.") == "Sivut kaksitoista viiva viisitoista."  # a range's
         assert normalize_text_fi("– Tule tänne!") == "– Tule tänne!"  # a line of dialogue
         tokens = g2p("Hän tuli – ja meni.")[1]

@@ -106,14 +106,14 @@ def read_ranges(text, word):
     return _RANGE_RE.sub(read, text)
 
 
-# An en-dash with a space on either side and a word on either side of those: the sentence dash, as Finnish and German
-# write it.
-_SENTENCE_DASH_RE = re.compile(r"(?<=\S)( +)\u2013( +)(?=\S)")
+# An en-dash or a hyphen with a space on either side and a word on either side of those: the sentence dash, as Finnish
+# and German write it, or as it is typed.
+_SENTENCE_DASH_RE = re.compile(r"(?<=\S)( +)[-\u2013]( +)(?=\S)")
 
 
 def sentence_dashes(text):
-    """Write a sentence dash, a spaced en-dash between words, as the em-dash: espeak drops an en-dash, and Kokoro's
-    vocabulary has only the em-dash ("näki sen – huone" becomes "näki sen — huone").
+    """Write a sentence dash, a spaced en-dash or hyphen between words, as the em-dash: espeak drops both, and Kokoro's
+    vocabulary has only the em-dash ("näki sen – huone" and "näki sen - huone" become "näki sen — huone").
 
     Run `read_ranges` first, since a spaced dash between numbers is a range's.
     """
