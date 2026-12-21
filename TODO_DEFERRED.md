@@ -7,7 +7,7 @@ blocks it.
 
 ## Finnish: foreign names read by Finnish rules
 
-*Cluster: misaki · Cost: M · Gate: the listening check, and the corrected table · Filed: 2026-12-21*
+*Cluster: misaki · Cost: M · Gate: the corrected table · Filed: 2026-12-21*
 
 espeak's Finnish reads a foreign name letter by letter, by Finnish rules, and no dictionary comes before it as UniDic
 does for Japanese: "Jakarta" *jakarta*, "John" *john* with its *h*, "George" *ge-or-ge*, "Chicago" *khikago*.
@@ -22,14 +22,9 @@ nor the English pronunciation, but something between (the maintainer, 2026-12-21
 So the table holds a Finnish reading per name, borrowing an English sound only where Finns borrow it. An older speaker
 without English may approximate further, "Chicago" as *tsikago* or even *tsikako*; that is not the target.
 
-- **First, whether the Finnish model can say the English sounds at all.** Its training lists hold no `ʤ`, `ʧ` or `z`,
-  and `ʃ` 14 times in 10,965 clips. Kokoro-82M knew them from English; whether the fine-tuning kept them is for a
-  listening check: a few names given as phonemes (`ʤakarta`) through the workbench's `kokkoro-say.py --phonemes`,
-  against the Finnish reading.
-- **Then a table of foreign names**, in the model's phonemes if it says them, else in the nearest sounds Finnish has
-  (*ts*, *tš*, *dš*), spliced in as German's pronunciation overrides are. *ʧ* is preferred; if the model has lost it,
-  *ts* is fine for a first version ("Chicago" *tsikago*). Until then, "Jakarta" with a Finnish *j*
-  is acceptable; its *dʒ* would be nice to have.
+**The Finnish model still says *ʧ***, though its training lists hold none (by ear, 2026-12-21): *Tšikagoon*, respelled
+and read by espeak as `tʃ`, sounds right, as does a single `ʧ` given as phonemes; *Tsikagoon* sounds wrong, so *ts* is
+no fallback. *Springfiildiin* sounds better than espeak's reading. `ʤ`, `ʒ` and `z` are not checked yet.
 
 The plan, agreed 2026-12-21:
 
