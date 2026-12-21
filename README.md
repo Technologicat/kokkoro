@@ -287,9 +287,7 @@ The tables are in alphabetical order; [`misaki/misaki/data/README.md`](https://g
 ## Guidelines
 
 No voice recognizable as a real person is made into a usable voice, or shipped. The Finnish model speaks with the
-voices Kokoro published. Where training needs a voicepack made from one training speaker's clips, a **speaker
-voicepack**, it serves only to calibrate measurements, and is never shipped or published. The German voices are
-kikiri-tts's, published there.
+voices Kokoro published. The German voices are kikiri-tts's, published there.
 
 ## Etymology
 

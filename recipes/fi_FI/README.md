@@ -12,6 +12,7 @@ release used.
 ## Contents
 
 - [What it makes](#what-it-makes)
+- [What the training teaches](#what-the-training-teaches)
 - [What you need](#what-you-need)
 - [The data](#the-data)
 - [Guidelines](#guidelines)
@@ -37,6 +38,14 @@ release, Kokkoro-82M's `fi/kokkoro-fi-v1_0.safetensors`, is this recipe's Stage 
 The model starts from [kikiri-tts's German base](https://huggingface.co/kikiri-tts/kikiri-german-base-51speakers-synthetic),
 a StyleTTS 2 Stage 1 checkpoint that is Kokoro-82M's weights with the decoder and text encoder trained on German. Its
 PL-BERT and prosody predictor are Kokoro-82M's, unchanged.
+
+## What the training teaches
+
+Fine-tuning teaches the model Finnish, not the voices of the people in the data: how Finnish sounds are made, its
+vowels and consonants and the length contrast that tells *tuli*, fire, from *tulli*, customs; and how Finnish is
+spoken, its rhythm, pitch and stress. Who is speaking comes from the voicepack given at inference. So the speakers in
+the training data need not be evenly represented, and in the release they are not (three LibriVox readers hold half of
+each epoch), which turned out not to matter: `af_nova` trained this way still sounds like `af_nova`, speaking Finnish.
 
 ## What you need
 
@@ -188,8 +197,8 @@ How much of each speaker an epoch holds:
   speakers with few hours get more than their proportion, and those with many get less.
 
 `mix_table.py` prints the shares for several α; `mix_sample.py` draws the mix. The release: α = 0.7, no clip used more
-than three times. That evens out the sources too: LibriVox's three readers hold 59% of the set's hours, and 50% of an
-epoch's, Common Voice 21% and 33%. 15.6 hours an epoch,
+than three times. That evens out the sources too: LibriVox's three readers hold 59% of the set's hours, but 50% of each
+epoch's; Common Voice holds 21% of the hours, but 33% of each epoch's. 15.6 hours an epoch,
 of the set's 26.0.
 
 ### 7. StyleTTS 2's lists
@@ -204,7 +213,7 @@ set reads. They are for Stage 2's joint training: on half its steps, the model s
 no recording of its own. A discriminator built on a speech model (WavLM) hears that synthesized speech and the training
 set's real recordings, and gives each a verdict, real or fake; it learns to tell them apart, while the model learns to
 make its speech pass as real. That teaches the model to
-speak text unlike its training sentences as well as it reproduces the recordings. The
+generalize: to speak text unlike its training sentences as well as it reproduces the recordings. The
 release turned joint training off (below), so it did not use them; StyleTTS 2 still requires the file.
 
 ## Training
@@ -212,8 +221,22 @@ release turned joint training off (below), so it did not use them; StyleTTS 2 st
 Two stages, from the German base, with Kokkoro's StyleTTS 2, whose fixes are listed in the
 [README](../../README.md#what-differs-from-upstream); among them, the pitch extractor stays in eval mode, and the release
 was trained with that fix.
-`train_start.sh` starts a stage detached, `train_pause.sh` pauses it with a resume checkpoint, `train_resume.sh`
-continues it, and `stop_after_epoch.sh` stops a run after a given epoch.
+
+- **Stage 1 learns to reproduce a recording from its text**: the text encoder and the aligner that matches text to
+  sound, the decoder that makes the audio, and the style encoder that hears a voice in a clip.
+- **Stage 2 learns to speak from text alone**: PL-BERT and the prosody predictor, which choose each sound's duration,
+  pitch and energy, with the decoder and style encoder trained further.
+
+kikiri-tts's German recipe divides Stage 2 in two in turn: epochs 1–3 as above, then **joint training** from epoch 4.
+
+The scripts that run a stage, on the training machine:
+
+- `train_start.sh` starts a stage, detached.
+- `train_pause.sh` pauses it, saving a resume checkpoint.
+- `train_resume.sh` continues it from that checkpoint.
+- `stop_after_epoch.sh` stops a run after a given epoch.
+
+The release's settings:
 
 - **Stage 1**: 10 epochs at batch 4, from the German base (`configs/stage1.yml`).
 - **Stage 2**: 8 epochs at batch 3, saving every epoch, **without joint training**. StyleTTS 2's joint training is its
@@ -225,7 +248,11 @@ continues it, and `stop_after_epoch.sh` stops a run after a given epoch.
 - **Learning rates** as kikiri-tts's German fine-tune: 1e-4, PL-BERT 1e-5. No diffusion model (`lambda_diff: 0`),
   Kokoro having none.
 
-The release ran Stage 2 in resumed parts, epochs 1–3, 4, 5–7 and 8, with the same settings: one run of eight epochs.
+The release ran Stage 2 in parts. Epochs 1–3 ran first, as kikiri-tts runs them, ending where its joint training would
+start. From epoch 3's checkpoint several setups were tried, joint training at several settings among them, some with
+adversary configurations the code no longer has; saving every epoch and resuming made that cheap. The path without
+joint training continued in parts, epochs 4, 5–7 and 8, with the same settings throughout. One run of eight epochs with
+those settings is the same schedule.
 
 ## Choosing the epoch, and the model file
 
