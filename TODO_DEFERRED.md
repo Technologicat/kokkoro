@@ -5,6 +5,25 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## A demo page in the browser, through ONNX and kokoro.js
+
+*Cluster: inference · Cost: M (export), S-M (page) · Gate: after 1.1 · Filed: 2026-12-21*
+
+A page anyone can open to hear the voices speak Finnish, without installing a Python environment. `kokoro/kokoro.js`
+(hexgrad's `kokoro-js`) runs Kokoro in the browser: the model through transformers.js from an ONNX repository
+(`onnx-community/Kokoro-82M-v1.0-ONNX`), phonemization through the `phonemizer` npm package (espeak-ng compiled to
+WebAssembly), hard-wired to English.
+
+- **First, two checks**, before anything is built:
+  - Export the Finnish model to ONNX (`kokoro/examples/export.py`). The export goes through `disable_complex=True`,
+    which is `CustomSTFT`, the subject of the two xfailed tests (see *kokoro's CustomSTFT differs from
+    torch.stft*).
+  - Whether the `phonemizer` package's espeak-ng build has Finnish.
+- **Then**: the ONNX model in that repository's layout on Hugging Face, a small fork of the JavaScript glue taking
+  `fi`, and an `index.html`.
+- **The page reads Finnish as espeak does**, without Kokkoro's normalizer or stress rules: numbers as espeak reads
+  them, a primary stress on every word. It shows how the voices sound, not how Kokkoro reads, and says so.
+
 ## Numbers in Kokoro's other languages
 
 *Cluster: misaki · Cost: L (about M per language) · Gate: after v1 · Filed: 2026-12-21*
