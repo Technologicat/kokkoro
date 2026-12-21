@@ -206,7 +206,7 @@ Pythons).
     - A clock time after *kello on* (`Kello on 9.30`: *yhdeksän kolmekymmentä*).
   - **Stressed as a native speaker stresses it**, where espeak gives every word a primary stress:
     - A hyphenated word as a compound (*ˈee-ˌuu*).
-    - A unit after a number at a secondary stress (*kaksitoista kˌilometrin matka*).
+    - A unit after a number at a secondary stress (*kahdentoista kˌilometrin matka*).
     - Each part of a numeral with a stress of its own (*ˈyhdeksänsataa ˈyhdeksänkymmentä ˈseitsemän*).
     - A year's thousands part at a secondary one (*vuonna tˌuhat ˈyhdeksänsataa…*).
   - **Company forms spelled, as said** (`Nokia Oyj:n`: *oo-yy-jiin*).
