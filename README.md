@@ -250,6 +250,8 @@ And in how misaki reads numbers:
   In Japanese, each factor of a denominator comes after 毎, a length's square and cube take 平方 and 立方, and a
   counter is read with its number ("9.81m/s²": メートル毎秒毎秒; "3m²": 平方メートル; "3min": *sanpun*); a compass
   direction comes before the angle ("45° N": 北緯45度).
+  A lone `L` after a number is read as litres, except before another number, where it is a staircase
+  (`Kotikatu 5 L 12`). Which of the two `Kotikatu 5 L` is, is left to the reader.
 - **Compass directions after an angle**, and a comma between a latitude and its longitude: "60°10′N 24°56′E" is
   *sixty degrees ten arcminutes north, twenty-four degrees fifty-six arcminutes east*, and in Finnish *…pohjoista
   leveyttä, …itäistä pituutta*.
