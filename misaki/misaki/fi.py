@@ -119,14 +119,16 @@ import csv
 import functools
 import importlib.resources
 import re
-from typing import Tuple
+from typing import List, Tuple
 
 from num2words import num2words
 
+from . import align
 from . import data
 from . import units
 from .chem import read_formulas
 from .digits import join_grouped_thousands, plain_hyphens, read_arxiv_ids, read_phone_numbers, read_ranges
+from .token import MToken
 
 __all__ = ["normalize_text_fi", "FIG2P"]
 
@@ -912,24 +914,51 @@ class FIG2P:
     def _phonemize(self, text):
         return self.espeak(text)[0] if text.strip() else ""
 
-    def __call__(self, text) -> Tuple[str, None]:
-        text = _normalize(text).replace(_PART_MARK, " ")  # a numeral's parts, each a word to stress
-        words = text.split()
-        secondary = {k for k, w in enumerate(words) if _SECONDARY_MARK in w}  # before any punctuation after it
-        text = text.replace(_SECONDARY_MARK, "")
-        words = text.split()
-        compounds = {k for k, w in enumerate(words) if _COMPOUND_RE.search(w)}
-        if not (secondary or compounds):
-            return self._phonemize(text), None
+    def __call__(self, text) -> Tuple[str, List[MToken]]:
+        """The phonemes of `text`, and its word tokens: each a word as written, or a stretch the normalizer rewrote
+        (`12 €`), with the phonemes of what is said for it."""
+        normalized = _normalize(text)
+        # Each normalized word as the words espeak sees in it: a numeral's parts are words of their own, to stress.
+        pieces = [[p for p in w.split(_PART_MARK) if p] for w in normalized.split()]
+        plain = normalized.replace(_PART_MARK, " ").replace(_SECONDARY_MARK, "")
         # The whole text goes to espeak at once, which keeps what happens between words (*ärrän kanta*: -ŋ k-),
-        # and its words are paired with the text's to find the hyphenated ones and the ones marked secondary.
-        phonemes = self._phonemize(text).split(" ")
-        if len(words) == len(phonemes):
-            return " ".join(p.replace("ˈ", "ˌ") if k in secondary else _demoted(p) if k in compounds else p
-                            for k, p in enumerate(phonemes)), None
-        # espeak wrote a different number of words than the text has (a dash between two words, say), so they
-        # cannot be paired: each hyphenated word is phonemized alone instead, losing only what happens at its edges,
-        # and the marked words keep their stress.
+        # and its words are paired with the text's, to stress them and to cut the tokens.
+        phonemes = self._phonemize(plain)
+        if not phonemes:
+            return "", []
+        said = phonemes.split(" ")
+        counts = [len(p) for p in pieces]
+        if sum(counts) != len(said):
+            # espeak wrote a different number of words than the text has: a dash it drops, or digits it reads as
+            # several words. Each word alone says how many it writes for it.
+            counts = [len(self._phonemize(" ".join(p).replace(_SECONDARY_MARK, "")).split()) for p in pieces]
+        if sum(counts) != len(said):
+            # Still unpaired: each hyphenated word is phonemized alone instead, losing only what happens at its edges,
+            # and the whole text is one token.
+            if any(_SECONDARY_MARK in w or _COMPOUND_RE.search(w) for p in pieces for w in p):
+                phonemes = self._phonemize_apart(plain)
+            return phonemes, [MToken(text=text.strip(), tag="", whitespace="", phonemes=phonemes)]
+        per_word, k = [], 0
+        for word, count in zip(pieces, counts):
+            per_word.append(" ".join(self._stressed(word, said[k:k + count])))
+            k += count
+        words = [w.replace(_PART_MARK, "").replace(_SECONDARY_MARK, "") for w in normalized.split()]
+        return " ".join(p for p in per_word if p), align.tokens(text, words, per_word)
+
+    @staticmethod
+    def _stressed(word, said):
+        """`said`, espeak's words for the normalized word `word` (its pieces), with the stress fixed: a piece marked
+        for a secondary stress has only secondary ones, a hyphenated piece every primary after the first demoted.
+        Piece by piece when espeak wrote a word for each, else over the whole word."""
+        if len(said) != len(word):
+            word, said = ["".join(word)], [" ".join(said)] if said else []
+        return [p.replace("ˈ", "ˌ") if _SECONDARY_MARK in w else
+                _demoted(p) if _COMPOUND_RE.search(w.replace(_SECONDARY_MARK, "")) else p
+                for w, p in zip(word, said)]
+
+    def _phonemize_apart(self, text):
+        """`text` phonemized with each hyphenated word apart from the rest, its later parts given a secondary
+        stress, for when espeak's words for the whole text cannot be paired with the text's."""
         out, last = "", 0
         for m in _COMPOUND_RE.finditer(text):
             if text[last:m.start()].strip():
@@ -941,4 +970,4 @@ class FIG2P:
                 out += " "
         if text[last:].strip():
             out += self._phonemize(text[last:].strip())
-        return out.strip(), None
+        return out.strip()

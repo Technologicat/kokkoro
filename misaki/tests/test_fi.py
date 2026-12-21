@@ -405,3 +405,35 @@ def test_tables_are_sorted_without_duplicates(name):
     for before, after in zip(keys, keys[1:]):
         assert (before.casefold(), before) < (after.casefold(), after), \
             f"{name}: {after!r} is out of alphabetical order; it belongs before {before!r}"
+
+
+class TestTokens:
+    @pytest.mark.parametrize("text", [
+        "Hinta on 12 € tänään, eikö?",
+        "Se on 5 km:n päässä – noin 2-5 viikkoa.",  # a dash espeak drops
+        "Hän tuli – ja meni.",  # the same, without a number
+        "1234.5678 ei ole arvo.",  # digits espeak reads as several words
+        "Tulos oli 5K",
+        "EU:n jäsenmaat (25 kpl) sanoivat: \"ei\".",
+        "Vuonna 1995 hän oli 11-vuotias.",
+        "Esim. KD:n ja SDP:n kannatus, klo 12.15.",
+        "ärrän kanta",
+    ])
+    def test_tokens_join_back_to_the_phonemes_and_the_text(self, g2p, text):
+        phonemes, tokens = g2p(text)
+        assert "".join(t.phonemes + (" " if t.whitespace else "") for t in tokens).strip() == phonemes
+        assert "".join(t.text + t.whitespace for t in tokens).split() == text.split()
+
+    def test_a_rewritten_stretch_is_one_token_as_written(self, g2p):
+        tokens = g2p("Hinta on 12 € tänään.")[1]
+        assert [t.text for t in tokens] == ["Hinta", "on", "12 €", "tänään", "."]
+        assert tokens[2].phonemes == "kˈaksɪtˌoista ˌeuroa"
+
+    def test_a_dash_espeak_drops_leaves_the_rest_stressed_as_without_it(self, g2p):
+        # espeak writes nothing for a spaced en-dash, so its words are one fewer than the text's; each word is then
+        # counted alone, and the unit and the range's dash keep their secondary stress.
+        assert g2p("Se on 5 km:n päässä – noin 2-5 viikkoa.")[0] == g2p("Se on 5 km:n päässä noin 2-5 viikkoa.")[0]
+        assert [t.text for t in g2p("Hän tuli – ja meni.")[1]] == ["Hän", "tuli –", "ja", "meni", "."]
+
+    def test_nothing_said_is_no_tokens(self, g2p):
+        assert g2p("–") == ("", [])

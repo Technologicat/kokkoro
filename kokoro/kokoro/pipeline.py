@@ -438,11 +438,12 @@ class KPipeline:
             if not graphemes.strip():  # Skip empty segments
                 continue
                 
-            # English processing (unchanged)
-            if self.lang_code in 'ab':
-                logger.debug(f"Processing English text: {graphemes[:50]}{'...' if len(graphemes) > 50 else ''}")
-                _, tokens = self.g2p(graphemes)
-                for gs, ps, tks in self.en_tokenize(tokens):
+            # A G2P that returns word tokens (English's, Finnish's) is given the whole segment, and its tokens are
+            # chunked at punctuation to fit the model's 510 phonemes. The others are chunked by sentence first.
+            whole_ps, maybe_tokens = self.g2p(graphemes)
+            if maybe_tokens is not None:
+                logger.debug(f"Processing text by tokens: {graphemes[:50]}{'...' if len(graphemes) > 50 else ''}")
+                for gs, ps, tks in self.en_tokenize(maybe_tokens):
                     if not ps:
                         continue
                     elif len(ps) > 510:
@@ -453,7 +454,7 @@ class KPipeline:
                         KPipeline.join_timestamps(tks, output.pred_dur)
                     yield self.Result(graphemes=gs, phonemes=ps, tokens=tks, output=output, text_index=graphemes_index)
             
-            # Non-English processing with chunking
+            # Without tokens: chunked by sentence, each chunk phonemized on its own
             else:
                 # Split long text into smaller chunks (roughly 400 characters each)
                 # Using sentence boundaries when possible
@@ -489,7 +490,7 @@ class KPipeline:
                     if not chunk.strip():
                         continue
                         
-                    ps, _ = self.g2p(chunk)
+                    ps = whole_ps if chunk == graphemes else self.g2p(chunk)[0]  # one chunk: already phonemized
                     if not ps:
                         continue
                     elif len(ps) > 510:

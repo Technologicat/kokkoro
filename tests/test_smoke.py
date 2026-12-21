@@ -22,3 +22,26 @@ def test_g2p(lang_code, text):
     pipeline = KPipeline(lang_code=lang_code, model=False, repo_id="hexgrad/Kokoro-82M")
     phonemes = [result.phonemes for result in pipeline(text)]
     assert phonemes and all(phonemes), f"no phonemes for lang_code={lang_code!r}"
+
+
+def test_finnish_yields_word_tokens():
+    pipeline = KPipeline(lang_code="fi", model=False, repo_id="hexgrad/Kokoro-82M")
+    (result,) = pipeline("Hinta on 12 € tänään.")
+    assert [t.text for t in result.tokens] == ["Hinta", "on", "12 €", "tänään", "."]
+
+
+def test_a_language_without_tokens_still_yields_none():
+    # Spanish goes straight through espeak, whose G2P returns no tokens: the pipeline chunks it by sentence.
+    pipeline = KPipeline(lang_code="es", model=False, repo_id="hexgrad/Kokoro-82M")
+    (result,) = pipeline("Buenos días, ¿cómo está?")
+    assert result.phonemes and result.tokens is None
+
+
+def test_long_finnish_text_is_chunked_at_sentence_ends_within_the_model_limit():
+    sentence = "Tämä on pitkä lause, jossa on monta sanaa ja numero 1234 sekä yksikkö 5 km."
+    pipeline = KPipeline(lang_code="fi", model=False, repo_id="hexgrad/Kokoro-82M")
+    results = list(pipeline(" ".join([sentence] * 12)))
+    assert len(results) > 1, "the text fits one chunk, so this cannot tell how it is chunked"
+    for result in results:
+        assert len(result.phonemes) <= 510
+        assert result.graphemes.endswith("km."), result.graphemes[-30:]

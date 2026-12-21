@@ -27,7 +27,7 @@ and modules inside the vendored packages:
 
 - `kokoro/kokoro/`: `catalogue.py` (which model and voicepack each voice speaks with, per language), `weights.py`
   (safetensors, strict loading).
-- `misaki/misaki/`: `fi.py`, `digits.py`, `units.py`, `chem.py`, and the Finnish tables in `data/`.
+- `misaki/misaki/`: `fi.py`, `align.py`, `digits.py`, `units.py`, `chem.py`, and the Finnish tables in `data/`.
 - `StyleTTS2/netfile.py`.
 
 The wheel holds `kokoro` and `misaki`, installed under their upstream names so that code written for Kokoro runs
