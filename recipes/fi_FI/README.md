@@ -27,6 +27,7 @@ release used.
   - [7. StyleTTS 2's lists](#7-styletts-2s-lists)
 - [Training](#training)
 - [Choosing the epoch, and the model file](#choosing-the-epoch-and-the-model-file)
+  - [The test texts](#the-test-texts)
 - [Voices](#voices)
 
 ## What it makes
@@ -258,7 +259,32 @@ those settings is the same schedule.
 
 `styletts_to_kokoro.py` converts a Stage 2 checkpoint into a Kokoro model file. Which epoch to ship is decided by ear,
 voice by voice: each voice reads the same test texts at each candidate epoch, and is heard for clarity, for a metallic
-or warbly sound, and for pacing. The release takes epoch 6 for most voices, and epoch 8 for two; Kokkoro's voice catalogue (`kokoro/kokoro/catalogue.py`) records which.
+or warbly sound, and for pacing. The release takes epoch 6 for most voices, and epoch 8 for two; Kokkoro's voice
+catalogue (`kokoro/kokoro/catalogue.py`) records which.
+
+### The test texts
+
+Three texts, each listening for something a Finnish model can get wrong:
+
+- **Length**: *Tuuli tuli tulliin. Kansa, kanssa. Mutta muta hidasti matkaa.* ("Tuuli came to customs. The nation's
+  people did, too. But the mud slowed the journey.") Finnish tells words apart by how long a sound is held: a vowel
+  (*tuli*, fire; *Tuuli*, a name), a consonant (*tuli*; *tulliin*, to customs; *kansa*, a people; *kanssa*, with).
+  *Mutta* and *muta*, but and mud, are the pair whose long consonant is a stop, *tt*: a longer silence before the
+  release, rather than a sound held longer. A model that has not learned length says *tuli* for *tulli*.
+- **Sibilants**: *Essi meni missin kanssa kissaa etsimään.* ("Essi went looking for the cat with the beauty queen.") A
+  long *ss* in nearly every word, beside the short *s* of *etsimään*. The warble the release's epochs were chosen
+  against shows on *s*, and on the vowel after it.
+- **Long running speech**: *Koska yksikään koe ei havainnut liikettä eetterin läpi, Hendrik Lorentz alkoi vuodesta
+  tuhatkahdeksansataayhdeksänkymmentäkaksi kehittää sähködynamiikan teoriaa, joka perustui liikkumattomaan
+  eetteriin, fysikaaliseen pituuskontraktioon ja "paikalliseen aikaan", jossa Maxwellin yhtälöt säilyttävät
+  muotonsa kaikissa inertiaalikoordinaatistoissa.* ("Since no experiment detected motion through the aether, Hendrik
+  Lorentz began in 1892 to develop a theory of electrodynamics based on an immobile aether, physical length
+  contraction and "local time", in which Maxwell's equations keep their form in every inertial frame.") Prosody held
+  across a long sentence, long compounds, foreign names.
+
+**What the release was heard on**, for transparency, should it make a difference: these texts were settled after it. Its
+epochs were heard on an earlier length test, *Tuli, tuuli, tulli. Muta, mutta. Kansa, kanssa. Tuuli tuli tulliin.*,
+in every comparison from Stage 2's first epochs to the release candidates, and the long sentence above in two.
 
 ## Voices
 
