@@ -56,7 +56,7 @@ The plan, agreed 2026-12-21:
     *Linux* *linuks*, *Nintendo*, a Japanese name, as written.
   - **Rows**: *Windows* *windous* (now *vindovs*), *Mac* *mäk* and *macOS* *mäk-oo-äs* (now *mak*), *XBox* *äks-boks*
     (now *äks-bee-oks*), *PlayStation* *pleisteisson*, a Finnish word since 1995 (now read letter by letter); *PS5* *pleisteisson viisi*,
-    *PS5 Pro* *pleisteisson viisi proo*.
+    *PS5 Pro* *pleisteisson viisi proo*, *iPhone* *aifoun*, as in English (now *ii phone*).
   - ***Pro* is *proo***, with a long *o*, as a word of its own anywhere: in any product name, and in *pro gradu*
     (*proo gradu*). espeak's Finnish reads it short (`prˈo`). A word rather than a name, so a row matched as a
     whole word, with its case endings, not as the start of one (*profiili*).
