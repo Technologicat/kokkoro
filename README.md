@@ -208,7 +208,8 @@ Pythons).
     - A hyphenated word as a compound (*ˈee-ˌuu*).
     - A unit after a number at a secondary stress (*kahdentoista kˌilometrin matka*).
     - Each part of a numeral with a stress of its own (*ˈyhdeksänsataa ˈyhdeksänkymmentä ˈseitsemän*).
-    - A year's thousands part at a secondary one (*vuonna tˌuhat ˈyhdeksänsataa…*).
+    - A year's thousands part at a secondary one, after *vuosi* in any of its cases (*vuonna tˌuhat ˈyhdeksänsataa…*,
+      *vuodesta*, *vuosina*), and in the second year of a pair (*vuosina 1990–1995*).
   - **Company forms spelled, as said** (`Nokia Oyj:n`: *oo-yy-jiin*).
   - **Word tokens with timestamps**, as English has them (`Result.tokens`): a token is a word as written, or a
     stretch the normalizer rewrote (`12 €`), with the phonemes of what is said for it (`misaki/align.py`). The
@@ -233,25 +234,27 @@ Pythons).
 And in how misaki reads numbers:
 
 - **Thousands written with spaces** ("25 000", the SI style), including the narrow no-break space typography uses,
-  are read as one number, in English and German.
+  are read as one number, in English, German and Finnish.
 - **Phone numbers are read digit by digit** ("040 123456", "+44 20 7946 0958", "555-123-4567"), by one reader that
   English, German and Finnish share. Ranges and dates ("1990-1995", "2026-12-19") are left alone.
 - **Ranges are read with the language's word**: "12-15" is *twelve to fifteen* and *zwölf bis fünfzehn*. Time spans
   too: "12:30-13:00" is *twelve thirty to thirteen hundred*, and *zwölf Uhr dreißig bis dreizehn Uhr*.
 - **English reads clock times as they are spoken**: "12:15" *twelve fifteen*, "9:05" *nine oh five*, "9:00" *nine
   o'clock*, "13:00" *thirteen hundred*.
-- **Units are read in words** in English, German, Finnish and Japanese, through a parser the languages share: SI units with their
-  prefixes, and composite units ("9.81 m/s²", *nine point eight one meters per second squared*). A four-digit number
-  before a unit is a quantity, not a year ("1013 hPa": *one thousand thirteen hectopascals*). Angles in any notation (degrees, minutes and seconds), temperatures (°C, °F,
-  kelvins), imperial units, *mph* and *kph*, and feet and inches written with primes ("6'3\"": *six feet three
-  inches*) too. In German, a unit's parts join as one word, as German compounds do ("30 N·m": *dreißig
-  Newtonmeter*; "5 kWh/m²": *fünf Kilowattstunden pro Quadratmeter*), and one is *ein* or *eine* by its gender
-  ("1 h": *eine Stunde*).
-  In Japanese, each factor of a denominator comes after 毎, a length's square and cube take 平方 and 立方, and a
-  counter is read with its number ("9.81m/s²": メートル毎秒毎秒; "3m²": 平方メートル; "3min": *sanpun*); a compass
-  direction comes before the angle ("45° N": 北緯45度).
-  A lone `L` after a number is read as litres, except before another number, where it is a staircase
-  (`Kotikatu 5 L 12`). Which of the two `Kotikatu 5 L` is, is left to the reader.
+- **Units are read in words** in English, German, Finnish and Japanese, through a parser the languages share.
+  - **What it reads**: SI units with their prefixes, and composite units ("9.81 m/s²", *nine point eight one meters per
+    second squared*); angles in any notation (degrees, minutes and seconds); temperatures (°C, °F, kelvins); imperial
+    units, *mph* and *kph*, and feet and inches written with primes ("6'3\"": *six feet three inches*).
+  - **A four-digit number before a unit is a quantity**, not a year ("1013 hPa": *one thousand thirteen
+    hectopascals*).
+  - **In German**, a unit's parts join as one word, as German compounds do ("30 N·m": *dreißig Newtonmeter*; "5
+    kWh/m²": *fünf Kilowattstunden pro Quadratmeter*), and one is *ein* or *eine* by its gender ("1 h": *eine
+    Stunde*).
+  - **In Japanese**, each factor of a denominator comes after 毎, a length's square and cube take 平方 and 立方, and a
+    counter is read with its number ("9.81m/s²": メートル毎秒毎秒; "3m²": 平方メートル; "3min": *sanpun*); a compass
+    direction comes before the angle ("45° N": 北緯45度).
+  - **A lone `L` after a number is read as litres**, except before another number, where it is a staircase
+    (`Kotikatu 5 L 12`). Which of the two `Kotikatu 5 L` is, is left to the reader.
 - **Compass directions after an angle**, and a comma between a latitude and its longitude: "60°10′N 24°56′E" is
   *sixty degrees ten arcminutes north, twenty-four degrees fifty-six arcminutes east*, and in Finnish *…pohjoista
   leveyttä, …itäistä pituutta*.
@@ -296,9 +299,9 @@ voices Kokoro published. The German voices are kikiri-tts's, published there.
 
 ## Etymology
 
-*Kokkoro* is [one edit](https://en.wikipedia.org/wiki/Edit_distance) away from *Kokoro*. The doubled consonant is Finnish's length contrast, the one that tells
-*tuli*, fire, from *tulli*, customs. Inside the name is
-*kokko*, the bonfire of Finnish midsummer.
+*Kokkoro* is [one edit](https://en.wikipedia.org/wiki/Edit_distance) away from *Kokoro*. The doubled consonant is
+Finnish's length contrast, the one that tells *tuli*, fire, from *tulli*, customs. Inside the name is *kokko*, the
+bonfire of Finnish midsummer.
 
 Kokoro and its G2P, misaki, are named after anime characters, as their documentation says. *Kokkoro* is an anime
 character's name too, which keeps the family's convention.

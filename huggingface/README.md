@@ -48,9 +48,10 @@ for result in pipeline("Hyvää huomenta! Kello on 9.30.", voice="af_heart"):
     audio = result.audio  # 24 kHz
 ```
 
-Kokkoro writes numbers out before they are spoken, in English, German, Finnish and Japanese: clock times, ranges and
-phone numbers among them, units in English and Finnish, and counters in Japanese. In Finnish, dates and common
-abbreviations too, and all of it in the case the sentence needs.
+Kokkoro writes numbers out before they are spoken, in English, German, Finnish and Japanese: clock times, ranges,
+phone numbers, units and chemical formulas among them, and counters in Japanese. In Finnish, dates and common
+abbreviations too, and all of it in the case the sentence needs. In all four, it gives word tokens with timestamps
+(`Result.tokens`), as Kokoro does in English.
 
 The models and voices download when first used; to fetch everything some languages need in one go, say at install
 time:
