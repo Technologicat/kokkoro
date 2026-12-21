@@ -37,7 +37,7 @@ converted, tensor for tensor.
 ## Usage
 
 ```bash
-pip install "kokkoro @ git+https://github.com/Technologicat/kokkoro"
+pip install kokkoro
 ```
 
 ```python

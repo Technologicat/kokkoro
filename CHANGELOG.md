@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (in progress)
+
+*No user-visible changes yet.*
+
 ## 1.0.0 — *[Mieleni minun tekevi](https://en.wikipedia.org/wiki/Kalevala)* — 2026-12-21
 
 First release. What it changes against Kokoro 0.9.4 and misaki 0.9.4, part by part, is in the README, under [What differs from upstream](https://github.com/Technologicat/kokkoro#what-differs-from-upstream).
