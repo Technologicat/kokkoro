@@ -85,6 +85,17 @@ unchanged; their `__version__` is Kokkoro's.
 - **Moving the workbench's scripts here** (the recipe, the fine-tuning tools) passes them through that filter
   first: hard-coded paths become arguments, and the dataset release (Common Voice 27.0) becomes a config value.
 
+## A feature reaches every language it makes sense in
+
+**Kokkoro's official languages are Finnish, English, German and Japanese**, and a feature that reads text covers each
+of them where it makes sense there (the maintainer, 2026-12-21). arXiv identifiers, units and chemical formulas are
+read in all four; the sentence dash only in Finnish and German, where a spaced en-dash is how it is written.
+
+- **A feature added in one language is a question about the other three**, asked when it is added, not found later as
+  an asymmetry in the README.
+- **The maintainer listens to all four.** More languages may come (Swedish is the one the maintainer also knows); in
+  the others, the checks are the agent's knowledge, sources and proxies, labelled as such.
+
 ## Listening is the maintainer's
 
 Whether Finnish speech sounds right is judged by ear, by a native speaker. A change to how Finnish is read or
@@ -108,6 +119,9 @@ joint footer `—*Technologicat & Claude Opus 5.5*`. No link to the Claude Code 
    - **It still wants the test sentences** (the maintainer, 2026-12-21): the texts each epoch and voice were heard on
      ("Tuuli tuli tulliin.", "Essi meni missin kanssa kissaa etsimään.", from the workbench's
      `refs/texts.json` and its listening sets), each with what it tests and why it is a good test.
+2. **Chemical formulas in Japanese**: letter names in katakana, and the counts read as Japanese reads them, which is to
+   be checked against a source first (English numerals, *eichi tsū ō* for H₂O, as remembered, unverified). German's
+   came 2026-12-21.
 
 Word tokens (`Result.tokens`) are done for English, Finnish, German and Japanese, the languages the maintainer can
 listen to. Raven needs them: lipsync takes their phonemes and times, and subtitle timing matches their text. Spanish,
