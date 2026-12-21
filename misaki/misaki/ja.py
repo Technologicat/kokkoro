@@ -1,4 +1,5 @@
 from . import align
+from . import units
 from .digits import read_arxiv_ids
 from .num2kana import Convert
 from .token import MToken
@@ -277,6 +278,69 @@ _JA_LENGTHENING_RE = re.compile("(?<=[\u3041-\u30fa\u30fc])[\u301c\uff5e]+")
 _JA_DIGIT_WORDS = ("ぜろ", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう")
 
 
+# The words for the units misaki.units recognizes, by its names: katakana, or kanji where Japanese writes the unit so
+# (秒, 分, 時間, 度). An hour after 毎 is 時 (キロメートル毎時).
+_JA_UNIT_WORDS = {
+    "meter": "メートル", "gram": "グラム", "second": "秒", "ampere": "アンペア", "kelvin": "ケルビン", "mole": "モル",
+    "candela": "カンデラ", "hertz": "ヘルツ", "newton": "ニュートン", "pascal": "パスカル", "joule": "ジュール",
+    "watt": "ワット", "coulomb": "クーロン", "volt": "ボルト", "farad": "ファラド", "ohm": "オーム",
+    "siemens": "ジーメンス", "weber": "ウェーバ", "tesla": "テスラ", "henry": "ヘンリー", "lumen": "ルーメン",
+    "lux": "ルクス", "becquerel": "ベクレル", "gray": "グレイ", "sievert": "シーベルト", "liter": "リットル",
+    "watt-hour": "ワットジ",  # キロワット時, read kirowattoji; written 時, MeCab reads it toki "electronvolt": "電子ボルト", "byte": "バイト", "bit": "ビット", "calorie": "カロリー",
+    "bar": "バール", "hour": "時間", "minute": "分", "hectare": "ヘクタール", "decibel": "デシベル", "degree": "度",
+    "arcminute": "分", "arcsecond": "秒", "degree-celsius": "度", "degree-fahrenheit": "度",
+    "foot": "フィート", "yard": "ヤード", "mile": "マイル", "ounce": "オンス", "pound": "ポンド", "gallon": "ガロン",
+    "inch": "インチ",
+}
+_JA_UNIT_WORDS_PER = {"hour": "時"}
+_JA_UNIT_PREFIXES = {
+    "quetta": "クエタ", "ronna": "ロナ", "yotta": "ヨタ", "zetta": "ゼタ", "exa": "エクサ", "peta": "ペタ", "tera": "テラ",
+    "giga": "ギガ", "mega": "メガ", "kilo": "キロ", "hecto": "ヘクト", "deca": "デカ", "deci": "デシ", "centi": "センチ",
+    "milli": "ミリ", "micro": "マイクロ", "nano": "ナノ", "pico": "ピコ", "femto": "フェムト", "atto": "アト",
+    "zepto": "ゼプト", "yocto": "ヨクト", "ronto": "ロント", "quecto": "クエクト",
+    "kibi": "キビ", "mebi": "メビ", "gibi": "ギビ", "tebi": "テビ", "pebi": "ペビ", "exbi": "エクスビ", "zebi": "ゼビ",
+    "yobi": "ヨビ", "robi": "ロビ", "quebi": "クエビ",
+}
+# A length's square and cube, before it (平方メートル); any other power after the unit (アンペア二乗).
+_JA_LENGTH_POWER_WORDS = {2: "平方", 3: "立方"}
+# A compass direction after an angle ("45° N", "60°10′N"), which Japanese says before it: 北緯45度.
+_JA_DIRECTIONS = {"N": "北緯", "S": "南緯", "E": "東経", "W": "西経"}
+_JA_DIRECTION_RE = re.compile("(?<![0-9.])(\\d+(?:\\.\\d+)?\u00b0(?: ?\\d+(?:\\.\\d+)?\u2032)?(?: ?\\d+(?:\\.\\d+)?\u2033)?) ?([NSEW])(?![A-Za-z])")
+# Counters pyopenjtalk reads together with the number before them, with their sound changes (3分: さんぷん).
+_JA_COUNTER_UNITS_RE = re.compile("時間|秒|分|度")
+# A number and a unit expression after it: not after another digit or a decimal point, and not followed by a Latin
+# letter or a digit, the next character in Japanese text being usually kana or kanji ("5kmです").
+_JA_SUPERSCRIPTS = "\u2070\u00b9\u00b2\u00b3\u2074-\u2079"
+_JA_MEASURE_RE = re.compile(rf"(?<![0-9.,])(\d+(?:,\d{{3}})*(?:\.\d+)?) ?({units.EXPRESSION})"
+                            rf"(?![A-Za-z0-9\u207b{_JA_SUPERSCRIPTS}/\u00b7*\u22c5^])")
+
+
+def _ja_unit_factor(factor, *, per=False):
+    """One factor of a unit in Japanese: its prefix and name, with the power of a length before it and any other power
+    after it."""
+    name = (_JA_UNIT_WORDS_PER if per else {}).get(factor.base) or _JA_UNIT_WORDS[factor.base]
+    word = _JA_UNIT_PREFIXES.get(factor.prefix, "") + name
+    if factor.base in units.LENGTHS and factor.exponent in _JA_LENGTH_POWER_WORDS:
+        return _JA_LENGTH_POWER_WORDS[factor.exponent] + word
+    if factor.exponent == 1:
+        return word
+    if per and factor.exponent == 2:
+        return word + _ja_per(word)  # m/s²: メートル毎秒毎秒, as the SI's Japanese names have it
+    return word + ("二乗" if factor.exponent == 2 else f"{Convert(factor.exponent)}乗")
+
+
+def _ja_per(word):
+    """`word` after "per": 毎 before a kanji (毎秒, read as one word), まい before katakana, where 毎 would be read goto."""
+    return ("毎" if "\u4e00" <= word[0] <= "\u9fff" else "まい") + word
+
+
+def _ja_unit_words(unit):
+    """A unit expression in Japanese: its numerator's factors joined (ニュートンメートル), then each factor of the
+    denominator after "per" (ジュールまいモルまいケルビン, ジュール毎モル毎ケルビン as written)."""
+    return "".join(_ja_unit_factor(f) for f in unit.numerator) + "".join(
+        _ja_per(_ja_unit_factor(f, per=True)) for f in unit.denominator)
+
+
 def read_numbers_ja(text):
     """Numbers, with their counters and units, written as pyopenjtalk reads them, in hiragana: "12月19日" as
     じゅーにがつ じゅー く にち, "12時15分" as じゅー に じ じゅー ご ふん, "1,000円" as せん えん, "9.81" as
@@ -311,8 +375,27 @@ def read_numbers_ja(text):
         # reads は in "送料はさん" as ha, part of a word, where it is wa.
         return reading if m.start() == 0 or m.string[m.start() - 1].isspace() else " " + reading
 
+    def reading(written):
+        return " ".join(word(w) for w in pyopenjtalk.run_frontend(written.replace(" ", "")))
+
     def read(m):
-        return apart(m, " ".join(word(w) for w in pyopenjtalk.run_frontend(m.group(0).replace(" ", ""))))
+        return apart(m, reading(m.group(0)))
+
+    def measure(m):
+        # A unit, in words from the parser the languages share; a counter right after the number (秒, 分, 時間, 度) read
+        # with it, by pyopenjtalk, the rest of the words left for cutlet.
+        number, expression = m.groups()
+        maybe_unit, used = units.parse_longest(expression, spaced=m.string[m.start(2) - 1] == " ")
+        if maybe_unit is None:
+            return m.group(0)
+        words = _ja_unit_words(maybe_unit)
+        counter = _JA_COUNTER_UNITS_RE.match(words)
+        head = counter.group(0) if counter else ""
+        said = reading(number.replace(",", "") + head)
+        if maybe_unit.numerator and maybe_unit.numerator[-1].base == "degree-fahrenheit":
+            said = "かし " + said  # 華氏, before the number
+        rest = words[len(head):]
+        return apart(m, said) + (" " + rest if rest else "") + expression[used:]
 
     def phone(m):
         # A semicolon between the groups, for a pause at each hyphen. With a comma, Kokoro's Japanese voices paused at
@@ -326,6 +409,13 @@ def read_numbers_ja(text):
                           _JA_DIGIT_WORDS, point="テン", version=lambda n: f"ブイ {Convert(n)}")
     text = _JA_PHONE_NUMBER_RE.sub(phone, text)
     text = _JA_RANGE_RE.sub("から", text)
+    def direction(m):
+        # A latitude followed by its longitude gets a comma, for the pause between them, as the other languages have it.
+        pause = "、" if re.match(r"\s+\d", m.string[m.end():]) else ""
+        return _JA_DIRECTIONS[m.group(2)] + m.group(1) + pause
+
+    text = _JA_DIRECTION_RE.sub(direction, units.normalize(text))
+    text = _JA_MEASURE_RE.sub(measure, text)
     return _JA_NUMBER_SPAN_RE.sub(read, text)
 
 

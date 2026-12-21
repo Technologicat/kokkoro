@@ -116,3 +116,22 @@ def test_a_number_keeps_its_counter_joined(g2p):
     # The に of じゅー に じ is tagged a particle too, but has a space before it: a reading's own, joined as before.
     assert "ʥɨː ɲiʥi" in g2p("12時15分です。")[0]
     assert "ɡoɲiɴ" in g2p("3〜5人が来た。")[0]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("9.81m/s²です。", "きゅー テン はち いち メートル毎秒毎秒です。"),  # each denominator factor after 毎
+    ("100km/hで走る。", "ひゃく キロメートル毎時で走る。"),  # an hour after 毎 is 時
+    ("75J/(mol K)", "なな じゅー ご ジュールまいモルまいケルビン"),  # まい before katakana, which 毎 would make goto
+    ("3m²の部屋", "さん 平方メートルの部屋"),  # a length's square before it
+    ("1000kg/m³", "せん キログラム毎立方メートル"),
+    ("30N·m", "さん じゅー ニュートンメートル"),  # a product joined; N alone was read as "normal"
+    ("5A² s", "ご アンペア二乗秒"),
+    ("5 kWh", "ご キロワットジ"),
+    ("3minかかる", "さん ぷんかかる"),  # a counter read with its number: sanpun
+    ("1hの会議", "いち じかんの会議"),
+    ("70°Fです", "かし なな じゅー どです"),  # 華氏 before the number
+    ("60°10′N 24°56′E", "北緯 ろく じゅー ど じゅっ ぷん、 東経 に じゅー よん ど ご じゅー ろっ ぷん"),
+    ("5kmです。", "ご キロメートルです。"),  # as it was
+])
+def test_units(text, expected):
+    assert ja.read_numbers_ja(text) == expected
