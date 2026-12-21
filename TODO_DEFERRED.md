@@ -35,6 +35,11 @@ The plan, agreed 2026-12-21:
 
 - **The table is in Finnish respelling**, as `data/fi_readings.tsv` is for abbreviations: `Chicago` *tšikago*. espeak's
   Finnish reads *tš*, *š* and *dž* as `tʃ`, `ʃ` and `dʒ`, so the respelling reaches the English sounds.
+  - **The table may write *sh* and *zh* for *š* and *ž***, which a Finnish keyboard lacks; the loader converts them
+    before espeak reads the respelling. espeak alone reads *sh* as `ʃ` only word-initially and after a consonant
+    (*sheffiild*, *bursh*), and as *s* + *h* between vowels (*näshvil* `nˈæshvɪl`).
+  - **The conversion applies to the table's respellings only, never to running text.** In a Finnish word *s* and *h*
+    meet across a compound boundary (*kurssihinta*), and converting there would mispronounce it.
   - **Rows only where espeak goes wrong.** Boston, Dallas and Denver read correctly as written.
   - **Neither English G2P nor rules.** misaki's English lexicon has Chicago as *shikaago*, which is not the target. A
     rule like *ie* → *ii* would hit Finnish words (*tie*, *mies*).
