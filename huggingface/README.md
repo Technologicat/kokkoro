@@ -154,7 +154,9 @@ fine-tune from. To train a Finnish model of your own from the datasets instead, 
 
 ## Training data
 
-The Finnish model is trained on:
+The Finnish model starts from [kikiri-tts's German base](https://huggingface.co/kikiri-tts/kikiri-german-base-51speakers-synthetic),
+a StyleTTS 2 Stage 1 checkpoint that kikiri-tts built from Kokoro-82M's weights, so it is fine-tuned from Kokoro-82M by
+way of German. It is trained on:
 
 - **[Common Voice](https://commonvoice.mozilla.org/) Scripted Speech 27.0, Finnish** (`cv-corpus-27.0-2026-09-11`),
   CC0-1.0. Its terms forbid attempting to determine the identity of its speakers, and re-hosting or re-sharing it.
