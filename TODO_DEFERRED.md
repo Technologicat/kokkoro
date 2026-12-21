@@ -30,7 +30,8 @@ no fallback. *Springfiildiin* sounds better than espeak's reading. The same chec
 - **`ʒ`: *ž*** (*Brežnev*, *Žukov*, as a Finnish text writes them), read by espeak as `ʒ`.
 - **`z`: the model says it, but espeak's Finnish turns every *z* into *ts*** (*zoo* `tsˈoː`), so no respelling reaches
   it. A row needing `z` (*Arizona*, where *aritsona* is wrong, though some Finns say it) needs another way in: a row
-  given in phonemes, or a respelling letter the loader turns into `z` after espeak.
+  given in phonemes, or a respelling letter the loader turns into `z` after espeak. Per row only: in Finnish's own
+  loanwords *ts* is right (*zoo* is *tsoo*, as in Ähtäri Zoo).
 
 The plan, agreed 2026-12-21:
 
