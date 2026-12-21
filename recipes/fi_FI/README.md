@@ -266,25 +266,32 @@ catalogue (`kokoro/kokoro/catalogue.py`) records which.
 
 Three texts, each listening for something a Finnish model can get wrong:
 
-- **Length**: *Tuuli tuli tulliin. Kansa, kanssa. Mutta muta hidasti matkaa.* ("Tuuli came to customs. The nation's
-  people did, too. But the mud slowed the journey.") Finnish tells words apart by how long a sound is held: a vowel
-  (*tuli*, fire; *Tuuli*, a name), a consonant (*tuli*; *tulliin*, to customs; *kansa*, a people; *kanssa*, with).
-  *Mutta* and *muta*, but and mud, are the pair whose long consonant is a stop, *tt*: a longer silence before the
-  release, rather than a sound held longer. A model that has not learned length says *tuli* for *tulli*.
-- **Sibilants**: *Essi meni missin kanssa kissaa etsimään.* ("Essi went looking for the cat with the beauty queen.") A
-  long *ss* in nearly every word, beside the short *s* of *etsimään*. The warble the release's epochs were chosen
-  against shows on *s*, and on the vowel after it.
+- **Length**: *Tuuli tuli tulliin. Kansa, kanssa. Mutta muta hidasti matkaa.*
+  - "Tuuli came to customs. The nation's people did, too. But the mud slowed the journey."
+  - Finnish tells words apart by how long a sound is held:
+    - a vowel: *tuli*, fire; *Tuuli*, a name;
+    - a consonant: *tuli*; *tulliin*, to customs; *kansa*, a people; *kanssa*, with;
+    - a stop, *tt*: *mutta*, but; *muta*, mud. Its length is a longer silence before the release, rather than a sound
+      held longer.
+  - A speaker who has not learned length, human or model, blurs the pairs: foreigners learning Finnish often say both
+    *tuli* and *tulli* with one and a half *l*'s.
+- **Sibilants**: *Essi meni missin kanssa kissaa etsimään.*
+  - "Essi went looking for the cat with the beauty queen."
+  - A long *ss* in nearly every word, beside the short *s* of *etsimään*.
+  - The warble the release's epochs were chosen against shows on *s*, and on the vowel after it.
 - **Long running speech**: *Koska yksikään koe ei havainnut liikettä eetterin läpi, Hendrik Lorentz alkoi vuodesta
   tuhatkahdeksansataayhdeksänkymmentäkaksi kehittää sähködynamiikan teoriaa, joka perustui liikkumattomaan
   eetteriin, fysikaaliseen pituuskontraktioon ja "paikalliseen aikaan", jossa Maxwellin yhtälöt säilyttävät
-  muotonsa kaikissa inertiaalikoordinaatistoissa.* The Finnish of a sentence from Wikipedia's
-  [History of special relativity](https://en.wikipedia.org/wiki/History_of_special_relativity): "The failure of any
-  experiment to detect motion through the aether led Hendrik Lorentz, starting in 1892, to develop a theory of
-  electrodynamics based on an immobile luminiferous aether, physical length contraction, and a "local time" in which
-  Maxwell's equations retain their form in all inertial frames of reference." Prosody held across a long sentence,
-  long compounds, foreign names. Its year is written out, as the lab wrote it, so that the G2P's number rules stay out of
-  what is heard: from digits (*vuodesta 1892*), Kokkoro reads the same words, but stresses each part of the numeral and
-  gives the thousand a secondary stress, as it does for any year.
+  muotonsa kaikissa inertiaalikoordinaatistoissa.*
+  - The Finnish of a sentence from Wikipedia's
+    [History of special relativity](https://en.wikipedia.org/wiki/History_of_special_relativity): "The failure of any
+    experiment to detect motion through the aether led Hendrik Lorentz, starting in 1892, to develop a theory of
+    electrodynamics based on an immobile luminiferous aether, physical length contraction, and a "local time" in which
+    Maxwell's equations retain their form in all inertial frames of reference."
+  - Prosody held across a long sentence, long compounds, foreign names.
+  - Its year is written out, as the lab wrote it, so that the G2P's number rules stay out of what is heard. From
+    digits (*vuodesta 1892*), Kokkoro reads the same words, but stresses each part of the numeral, and gives the
+    thousand a secondary stress, as it does for any year.
 
 **What the release was heard on**, for transparency, should it make a difference: these texts were settled after it. Its
 epochs were heard on an earlier length test, *Tuli, tuuli, tulli. Muta, mutta. Kansa, kanssa. Tuuli tuli tulliin.*,
