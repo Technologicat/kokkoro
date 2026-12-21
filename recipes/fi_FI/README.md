@@ -269,7 +269,7 @@ Three texts, each listening for something a Finnish model can get wrong:
 - **Length**: *Tuuli tuli tulliin. Kansa, kanssa. Mutta muta hidasti matkaa.*
   - "Tuuli came to customs. The nation's people did, too. But the mud slowed the journey."
   - Finnish tells words apart by how long a sound is held:
-    - a vowel: *tuli*, fire; *Tuuli*, a name;
+    - a vowel: *tuli*, fire; *tuuli*, wind, and also a name;
     - a consonant: *tuli*; *tulliin*, to customs; *kansa*, a people; *kanssa*, with;
     - a stop, *tt*: *mutta*, but; *muta*, mud. Its length is a longer silence before the release, rather than a sound
       held longer.
@@ -293,9 +293,15 @@ Three texts, each listening for something a Finnish model can get wrong:
     digits (*vuodesta 1892*), Kokkoro reads the same words, but stresses each part of the numeral, and gives the
     thousand a secondary stress, as it does for any year.
 
-**What the release was heard on**, for transparency, should it make a difference: these texts were settled after it. Its
-epochs were heard on an earlier length test, *Tuli, tuuli, tulli. Muta, mutta. Kansa, kanssa. Tuuli tuli tulliin.*,
-in every comparison from Stage 2's first epochs to the release candidates, and the long sentence above in two.
+**What the release was heard on**, for transparency, should it make a difference: these texts were settled after it.
+
+- **An earlier length test**, *Tuli, tuuli, tulli. Muta, mutta. Kansa, kanssa. Tuuli tuli tulliin.*, in every
+  comparison from Stage 2's first epochs to the release candidates.
+- **The long sentence above**, in two.
+- **An earlier sibilant test**, *Kissa ja missi menivät messuille Essin kanssa.* ("The cat and the beauty queen went
+  to the fair with Essi."): all 54 of Kokoro's voices read it on the release candidate, each kept or dropped by ear.
+- **Three sentences with *kanssa*** in them, heard for one voice's echo on that word: *Kävin torilla Essin kanssa, ja
+  sitten menimme kotiin.*, *Lähdin isän kanssa kalaan aamulla.*, *Tulin kotiin ystäväni kanssa.*
 
 ## Voices
 
