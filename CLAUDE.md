@@ -101,22 +101,11 @@ joint footer `—*Technologicat & Claude Opus 5.5*`. No link to the Claude Code 
 
 ## What is next
 
-1. **Word tokens beyond English, as 1.1.0: Finnish, German, and Japanese if it is reasonable.** Word timestamps and
-   per-word phonemes are what defines Kokoro (the maintainer, 2026-12-21); these three are the languages the
-   maintainer can listen to. Only English yields per-word
-   tokens today (`Result.tokens`, each with its text, phonemes and timestamps; the `lang_code in 'ab'` branch of `KPipeline.__call__`); every other language
-   yields one phoneme string per chunk. Raven needs the tokens: lipsync takes their phonemes and times, and subtitle
-   timing matches their text against the subtitle, and with word metadata requested Raven raises on a result
-   without tokens. So `FIG2P` returns misaki `MToken`s, as English's G2P does, and Finnish takes the token path:
-   - **A token's text is the word as written, its phonemes those of what is said**, English's convention: "12" is
-     one token, with the phonemes of *kaksitoista*, and an abbreviation likewise.
-   - **The pipeline's non-English branch discards what the G2P returns** (`ps, _ = self.g2p(chunk)`), so a language
-     needs both its G2P and that branch fixed.
-   - **Finnish and German** run our normalizer before espeak, so the text is word by word before it is phonemized.
-     German's `DEG2P` returns no tokens yet.
-   - **Japanese**: misaki's `pyopenjtalk` path builds tokens; the `cutlet` path Kokkoro uses has a `TODO` for them.
-   - Spanish, French, Hindi, Italian and Brazilian Portuguese go straight through `EspeakG2P`; Chinese returns no
-     tokens either. Later, if at all.
-2. **The recipe.** The Finnish recipe, `recipes/fi_FI/`, and the workbench's fine-tuning tools as a package, with
+1. **The recipe.** The Finnish recipe, `recipes/fi_FI/`, and the workbench's fine-tuning tools as a package, with
    example configs and a manual for each. The plan, with the scripts sorted into recipe, tools and workbench-only, is
    in the workbench's `briefs/monorepo.md`; read it first.
+
+Word tokens (`Result.tokens`) are done for English, Finnish, German and Japanese, the languages the maintainer can
+listen to. Raven needs them: lipsync takes their phonemes and times, and subtitle timing matches their text. Spanish,
+French, Hindi, Italian and Brazilian Portuguese go straight through `EspeakG2P`, and Chinese's G2P returns no tokens
+either: later, if at all. A G2P that returns tokens takes the pipeline's token path, with no change to the pipeline.
