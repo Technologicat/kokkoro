@@ -3,6 +3,7 @@
 ## 1.1.1 (in progress)
 
 - **`kokoro --download ja` also fetches unidic's dictionary**, which Japanese needs (about 770 MB), so that fetching everything ahead of time is one command for every language.
+- **An accent: one language read with another's models**, as `KPipeline(lang_code="a", accent="fi")` or `kokoro -l a --accent F`: English with a Finnish accent.
 
 ## 1.1.0 — *[Kielelleni kerkiävät](https://fi.wikisource.org/wiki/Kalevala_-_Ensimm%C3%A4inen_runo)* — 2026-12-21
 

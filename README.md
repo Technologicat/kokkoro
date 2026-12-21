@@ -93,6 +93,9 @@ for result in pipeline("Hello there, how are you?", voice="af_heart"):
 For Finnish, `lang_code="fi"`, with any of Kokoro's voices. For German, `lang_code="de"`, with
 `df_victoria` or `dm_martin`.
 
+A pipeline can read one language with another's models: `KPipeline(lang_code="a", accent="fi")` speaks English with a
+Finnish accent.
+
 Models and voices download when they are first used. To fetch everything some languages can need in one go, say at
 install time, rather than when a voice is first heard:
 
@@ -194,6 +197,8 @@ Pythons).
   - **Every model and voicepack comes from [Kokkoro-82M](https://huggingface.co/Technologicat/Kokkoro-82M)**, as
     safetensors, Kokoro's own languages from its mirror of Kokoro-82M. A pipeline given another repository
     (`repo_id='hexgrad/Kokoro-82M-v1.1-zh'`) loads from that repository, as upstream does.
+  - **An accent**: `KPipeline(lang_code='a', accent='fi')` reads English with the Finnish models, as `--accent F` does
+    in the CLI.
 - **Weights in safetensors as well as PyTorch's pickles**, model files and voicepacks alike (`kokoro/weights.py`,
   which also converts a `.pth` or `.pt` to safetensors). A model file now loads strictly, and kikiri-tts's files load
   too: Kokoro's loader fell back to skipping whatever tensor did not match, which would have left those layers

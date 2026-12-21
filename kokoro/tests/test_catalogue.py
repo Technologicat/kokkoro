@@ -263,3 +263,49 @@ def test_download_without_the_ja_extra_goes_on(monkeypatch):
     import sys
     monkeypatch.setitem(sys.modules, "unidic", None)  # importing it raises ImportError, as when it is not installed
     assert catalogue._unidic() is None
+
+
+def test_an_accent_speaks_with_that_languages_models(hub):
+    downloads, states = hub
+    pipeline = KPipeline(lang_code="es", repo_id=catalogue.KOKORO_REPO, device="cpu", accent="fi")
+    assert pipeline.lang_code == "e" and pipeline.accent == "F"
+    finnish = (catalogue.KOKKORO_REPO, "fi/kokkoro-fi-v1_0.safetensors")
+    assert same(pipeline.model, states[finnish])
+    assert pipeline.model_for("af_heart") is pipeline.model
+    assert same(pipeline.model_for("am_michael"), states[(catalogue.KOKKORO_REPO, "fi/kokkoro-fi-v1_0-ep8.safetensors")])
+    assert (catalogue.KOKKORO_REPO, "kokoro/kokoro-v1_0.safetensors") not in downloads
+    # German's voices, which only German's catalogue lists, load in another language's pipeline with a German accent.
+    german = KPipeline(lang_code="es", repo_id=catalogue.KOKORO_REPO, device="cpu", accent="de")
+    assert same(german.model_for("dm_martin"), states[(catalogue.KOKKORO_REPO, "de/kikiri-german-martin-ep10.safetensors")])
+    german.load_voice("dm_martin")
+    assert (catalogue.KOKKORO_REPO, "voices/dm_martin.safetensors") in downloads
+
+
+def test_no_language_mismatch_warning_for_the_accents_voices(hub, monkeypatch):
+    warnings = []
+    monkeypatch.setattr("kokoro.pipeline.logger.warning", lambda message, *args, **kwargs: warnings.append(message))
+    plain = KPipeline(lang_code="es", repo_id=catalogue.KOKORO_REPO, device="cpu")
+    plain.load_voice("af_heart")
+    assert [w for w in warnings if "mismatch" in str(w)], \
+        "an American voice in a Spanish pipeline did not warn, so this fixture cannot show the accent's silence"
+    warnings.clear()
+    for accent in ("fi", "en-us"):
+        KPipeline(lang_code="es", repo_id=catalogue.KOKORO_REPO, device="cpu", accent=accent).load_voice("af_heart")
+    assert not [w for w in warnings if "mismatch" in str(w)], warnings
+
+
+def test_cli_accent(monkeypatch, tmp_path):
+    import sys
+    from kokoro import __main__ as cli
+    made = []
+
+    class Pipeline:
+        def __init__(self, *, lang_code, accent):
+            made.append((lang_code, accent))
+
+        def __call__(self, *args, **kwargs):
+            return iter(())
+    monkeypatch.setattr("kokoro.KPipeline", Pipeline)
+    monkeypatch.setattr(sys, "argv", ["kokoro", "-l", "a", "--accent", "F", "-t", "Hello.", "-o", str(tmp_path / "x.wav")])
+    cli.main()
+    assert made == [("a", "F")]

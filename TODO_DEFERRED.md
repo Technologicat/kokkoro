@@ -5,19 +5,6 @@ blocks it.
 
 <!-- New items go below this line. -->
 
-## An option to speak a language with another language's model
-
-*Cluster: catalogue · Cost: S · Gate: none · Filed: 2026-12-21*
-
-English text through the Finnish model gives Finnish-accented English, *rallienglanti*, as Kokoro itself does when
-`ff_siwis` is made to speak English. The API can already do it, per call: an English pipeline's `__call__` takes
-`model=`, and a Finnish pipeline's `model_for(voice)` gives the voice's Finnish model, epoch 8 for `am_echo` and
-`am_michael` included. The voicepacks are the same files in both languages, so they match. Checked 2026-12-21 with
-`af_heart` and `am_michael`, and not listened to yet.
-
-What is missing is a way to ask for it without knowing that: a `KPipeline` argument naming the language whose
-catalogue picks the model (an `accent='F'`, say), and the CLI option for it. German's models, being single-speaker,
-would work the same way for their own two voices.
 ## Finnish: foreign names read by Finnish rules
 
 *Cluster: misaki · Cost: M · Gate: a listening check first · Filed: 2026-12-21*

@@ -39,18 +39,18 @@ if TYPE_CHECKING:
 
 
 def generate_audio(
-    text: str, kokoro_language: str, voice: str, speed=1
+    text: str, kokoro_language: str, voice: str, speed=1, accent=None
 ) -> Generator["KPipeline.Result", None, None]:
     from kokoro import KPipeline
 
     if not voice.startswith(kokoro_language):
         logger.warning(f"Voice {voice} is not made for language {kokoro_language}")
-    pipeline = KPipeline(lang_code=kokoro_language)
+    pipeline = KPipeline(lang_code=kokoro_language, accent=accent)
     yield from pipeline(text, voice=voice, speed=speed, split_pattern=r"\n+")
 
 
 def generate_and_save_audio(
-    output_file: Path, text: str, kokoro_language: str, voice: str, speed=1
+    output_file: Path, text: str, kokoro_language: str, voice: str, speed=1, accent=None
 ) -> None:
     with wave.open(str(output_file.resolve()), "wb") as wav_file:
         wav_file.setnchannels(1)  # Mono audio
@@ -58,7 +58,7 @@ def generate_and_save_audio(
         wav_file.setframerate(24000)  # Sample rate
 
         for result in generate_audio(
-            text, kokoro_language=kokoro_language, voice=voice, speed=speed
+            text, kokoro_language=kokoro_language, voice=voice, speed=speed, accent=accent
         ):
             logger.debug(result.phonemes)
             if result.audio is None:
@@ -79,6 +79,12 @@ def main() -> None:
         "-l",
         "--language",
         help="Language to use (defaults to the one corresponding to the voice)",
+        choices=languages,
+    )
+    parser.add_argument(
+        "--accent",
+        help="Language whose model reads the text, if not the text's own "
+        "(e.g. -l a --accent F: English with a Finnish accent)",
         choices=languages,
     )
     parser.add_argument(
@@ -156,6 +162,7 @@ def main() -> None:
         kokoro_language=lang,
         voice=args.voice,
         speed=args.speed,
+        accent=args.accent,
     )
 
 

@@ -74,7 +74,8 @@ class KPipeline:
         model: Union[KModel, bool] = True,
         trf: bool = False,
         en_callable: Optional[Callable[[str], str]] = None,
-        device: Optional[str] = None
+        device: Optional[str] = None,
+        accent: Optional[str] = None
     ):
         """Initialize a KPipeline.
         
@@ -85,6 +86,10 @@ class KPipeline:
             device: Override default device selection ('cuda' or 'cpu', or None for auto)
                    If None, will auto-select cuda if available
                    If 'cuda' and not available, will explicitly raise an error
+            accent: The language whose models and voicepacks the voices load, if not `lang_code`'s: English
+                   text read by the Finnish model (`lang_code='a', accent='fi'`) has a Finnish accent. Finnish and
+                   German have models of their own, and Kokoro's own languages share one, so among them it changes
+                   nothing.
         """
         if repo_id is None:
             repo_id = 'hexgrad/Kokoro-82M'
@@ -97,6 +102,7 @@ class KPipeline:
             lang_code = lang_code.lower()
         assert lang_code in LANG_CODES, (lang_code, LANG_CODES)
         self.lang_code = lang_code
+        self.accent = catalogue._code(accent) if accent is not None else lang_code
         self.model = None
         # With `model=True`, each voice speaks with the model the catalogue gives it (`self.model` being the default
         # voice's), loaded on first use and kept here, by (repository, file); with a KModel given, every voice speaks
@@ -122,7 +128,7 @@ class KPipeline:
                     device = 'cpu'
             self.device = device
             try:
-                maybe_entry = catalogue.default_entry(lang_code, repo_id=repo_id)
+                maybe_entry = catalogue.default_entry(self.accent, repo_id=repo_id)
                 if maybe_entry is not None:
                     self.model = self._load_model(maybe_entry)
                 else:
@@ -188,7 +194,7 @@ class KPipeline:
         model if they share one, else with the pipeline's."""
         if not self._per_voice or not isinstance(voice, str):
             return self.model
-        entries = {catalogue.lookup(self.lang_code, v, repo_id=self.repo_id) for v in voice.split(',')}
+        entries = {catalogue.lookup(self.accent, v, repo_id=self.repo_id) for v in voice.split(',')}
         if len(entries) != 1 or None in entries:
             return self.model
         return self._load_model(entries.pop())
@@ -197,7 +203,7 @@ class KPipeline:
         voice = catalogue.canonical(voice)
         if voice in self.voices:
             return self.voices[voice]
-        maybe_entry = catalogue.lookup(self.lang_code, voice, repo_id=self.repo_id)
+        maybe_entry = catalogue.lookup(self.accent, voice, repo_id=self.repo_id)
         if voice.endswith(('.pt', '.safetensors')):
             f = voice
         else:
@@ -205,10 +211,11 @@ class KPipeline:
                 f = hf_hub_download(repo_id=maybe_entry.repo_id, filename=maybe_entry.voice)
             else:
                 f = hf_hub_download(repo_id=self.repo_id, filename=f'voices/{voice}.pt')
-            # Every voice the catalogue lists for a language whose models it chooses per voice speaks that language;
-            # elsewhere a voice's own language is the one its name begins with.
-            own = maybe_entry is not None and self.lang_code in catalogue.DEFAULT_VOICES
-            if not own and not voice.startswith(self.lang_code):
+            # Quiet for a voice of the pipeline's language or of its accent's. A voice's language is the one its name
+            # begins with; and every voice the catalogue lists for a language whose models it chooses per voice
+            # speaks that language.
+            own = maybe_entry is not None and self.accent in catalogue.DEFAULT_VOICES
+            if not own and not voice.startswith((self.lang_code, self.accent)):
                 v = LANG_CODES.get(voice, voice)
                 p = LANG_CODES.get(self.lang_code, self.lang_code)
                 logger.warning(f'Language mismatch, loading {v} voice into {p} pipeline.')
