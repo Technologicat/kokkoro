@@ -571,3 +571,30 @@ def test_a_sentence_dash_is_an_em_dash():
     assert normalize_text_de("Er sah es \u2013 das Zimmer war leer.") == "Er sah es \u2014 das Zimmer war leer."
     assert normalize_text_de("Er sah es - das Zimmer war leer.") == "Er sah es \u2014 das Zimmer war leer."
     assert normalize_text_de("Seiten 12 \u2013 15") == "Seiten zwölf bis fünfzehn"  # a range's
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Es sind 5 km.", "Es sind fünf Kilometer."),
+    ("1 km weit", "ein Kilometer weit"),
+    ("1 h", "eine Stunde"),  # a feminine one
+    ("1 kWh", "eine Kilowattstunde"),
+    ("30 s", "dreißig Sekunden"),  # a feminine one's plural
+    ("9,81 m/s²", "neun Komma acht eins Meter pro Sekunde zum Quadrat"),
+    ("100 km/h", "einhundert Kilometer pro Stunde"),
+    ("60 mph", "sechzig Meilen pro Stunde"),
+    ("Es hat 20 °C.", "Es hat zwanzig Grad Celsius."),
+    ("Das sind 3 m²", "Das sind drei Quadratmeter"),
+    ("5 kWh/m²", "fünf Kilowattstunden pro Quadratmeter"),
+    ("30 N·m", "dreißig Newtonmeter"),  # a product is one compound
+    ("75 J/(mol K)", "fünfundsiebzig Joule pro Molkelvin"),
+    ("5 A² s", "fünf Ampere zum Quadrat Sekunden"),
+    ("1500 kg", "eintausendfünfhundert Kilogramm"),  # a quantity, not a year
+    ("1.000 km", "eintausend Kilometer"),
+    ("52° N, 13° O", "zweiundfünfzig Grad nördlicher Breite, dreizehn Grad östlicher Länge"),
+    ("6'3\"", "sechs Fuß drei Zoll"),
+    ("Die Datei hat 2 GB.", "Die Datei hat zwei Gigabyte."),
+    ("die 3 am besten", "die drei am besten"),  # "am" after a number is a word
+    ("Hausnummer 5 A", "Hausnummer fünf A"),  # a bare A is no ampere
+])
+def test_units(text, expected):
+    assert normalize_text_de(text) == expected

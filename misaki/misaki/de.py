@@ -16,6 +16,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from . import align
 from . import data
+from . import units
 from .digits import (join_grouped_thousands, plain_hyphens, read_arxiv_ids, read_phone_numbers, read_ranges,
                      sentence_dashes)
 from .token import MToken
@@ -172,6 +173,101 @@ def _currency_repl(sym, num):
     return _int_to_de(euros, standalone=False) + " " + word + " und " + _int_to_de(cents, standalone=False) + " Cent"
 
 
+# ── units ────────────────────────────────────────────────────────────────────
+
+# The words for the units misaki.units recognizes, by its names: (singular, plural). A noun of measure keeps its
+# singular after a number ("fünf Meter", "zwei Grad"), so most plurals are the singular.
+_UNIT_WORDS = {
+    "meter": ("Meter", "Meter"), "gram": ("Gramm", "Gramm"), "second": ("Sekunde", "Sekunden"),
+    "ampere": ("Ampere", "Ampere"), "kelvin": ("Kelvin", "Kelvin"), "mole": ("Mol", "Mol"),
+    "candela": ("Candela", "Candela"), "hertz": ("Hertz", "Hertz"), "newton": ("Newton", "Newton"),
+    "pascal": ("Pascal", "Pascal"), "joule": ("Joule", "Joule"), "watt": ("Watt", "Watt"),
+    "coulomb": ("Coulomb", "Coulomb"), "volt": ("Volt", "Volt"), "farad": ("Farad", "Farad"), "ohm": ("Ohm", "Ohm"),
+    "siemens": ("Siemens", "Siemens"), "weber": ("Weber", "Weber"), "tesla": ("Tesla", "Tesla"),
+    "henry": ("Henry", "Henry"), "lumen": ("Lumen", "Lumen"), "lux": ("Lux", "Lux"),
+    "becquerel": ("Becquerel", "Becquerel"), "gray": ("Gray", "Gray"), "sievert": ("Sievert", "Sievert"),
+    "liter": ("Liter", "Liter"), "watt-hour": ("Wattstunde", "Wattstunden"),
+    "electronvolt": ("Elektronenvolt", "Elektronenvolt"), "byte": ("Byte", "Byte"), "bit": ("Bit", "Bit"),
+    "calorie": ("Kalorie", "Kalorien"), "bar": ("Bar", "Bar"), "hour": ("Stunde", "Stunden"),
+    "minute": ("Minute", "Minuten"), "hectare": ("Hektar", "Hektar"), "decibel": ("Dezibel", "Dezibel"),
+    "degree": ("Grad", "Grad"), "arcminute": ("Bogenminute", "Bogenminuten"),
+    "arcsecond": ("Bogensekunde", "Bogensekunden"),
+    "degree-celsius": ("Grad Celsius", "Grad Celsius"), "degree-fahrenheit": ("Grad Fahrenheit", "Grad Fahrenheit"),
+    "foot": ("Fuß", "Fuß"), "yard": ("Yard", "Yards"), "mile": ("Meile", "Meilen"), "ounce": ("Unze", "Unzen"),
+    "pound": ("Pfund", "Pfund"), "gallon": ("Gallone", "Gallonen"), "inch": ("Zoll", "Zoll"),
+}
+# The feminine ones, whose "one" is "eine" ("eine Stunde", "eine Kilowattstunde").
+_FEMININE_UNITS = {"second", "watt-hour", "calorie", "hour", "minute", "arcminute", "arcsecond", "mile", "ounce",
+                   "gallon", "candela"}
+_UNIT_PREFIXES = {
+    "quetta": "Quetta", "ronna": "Ronna", "yotta": "Yotta", "zetta": "Zetta", "exa": "Exa", "peta": "Peta",
+    "tera": "Tera", "giga": "Giga", "mega": "Mega", "kilo": "Kilo", "hecto": "Hekto", "deca": "Deka", "deci": "Dezi",
+    "centi": "Zenti", "milli": "Milli", "micro": "Mikro", "nano": "Nano", "pico": "Piko", "femto": "Femto",
+    "atto": "Atto", "zepto": "Zepto", "yocto": "Yokto", "ronto": "Ronto", "quecto": "Quekto",
+    "kibi": "Kibi", "mebi": "Mebi", "gibi": "Gibi", "tebi": "Tebi", "pebi": "Pebi", "exbi": "Exbi", "zebi": "Zebi",
+    "yobi": "Yobi", "robi": "Robi", "quebi": "Quebi",
+}
+# A length's square and cube, joined before it (Quadratmeter); any other power after the word (Sekunde zum Quadrat).
+_LENGTH_POWER_WORDS = {2: "Quadrat", 3: "Kubik"}
+_DIRECTIONS = {"N": "nördlicher Breite", "S": "südlicher Breite", "E": "östlicher Länge", "O": "östlicher Länge",
+               "W": "westlicher Länge"}
+
+# A number and a unit expression after it: the number as German writes it ("1.000", "9,81"). Not after a currency
+# sign, and not "am" (an dem: "die 3 am besten") nor "as", which are words after a number before they are attometers
+# and attoseconds.
+_UNIT_MEASURE_RE = re.compile(rf"(?<![\w.,$£€¥])(\d{{1,3}}(?:\.\d{{3}})+(?:,\d+)?|\d+(?:,\d+)?) ?(?!(?:am|as)\b)"
+                              rf"({units.EXPRESSION})" + units.EXPRESSION_END)
+
+
+def _joined(word, after):
+    """`after` joined to `word` as the next part of a compound: "Kilo" and "Meter" make "Kilometer"."""
+    return word + after[0].lower() + after[1:] if word else after
+
+
+def _power_words(exponent):
+    return "zum Quadrat" if exponent == 2 else f"hoch {_int_to_de(exponent)}"
+
+
+def _unit_words(factors, *, plural):
+    """The words of a unit's numerator or denominator, `factors`: their names as one compound, the last in the plural
+    if `plural` ("Newtonmeter", "Kilowattstunden"). A power other than a length's square or cube is read after its
+    word, and ends the compound there ("Ampere zum Quadrat Sekunden")."""
+    words, current = [], ""
+    for k, factor in enumerate(factors):
+        singular, plural_word = _UNIT_WORDS[factor.base]
+        word = plural_word if plural and k == len(factors) - 1 else singular
+        prefix = _UNIT_PREFIXES.get(factor.prefix, "")
+        length_power = factor.base in units.LENGTHS and factor.exponent in _LENGTH_POWER_WORDS
+        if length_power:
+            prefix = _LENGTH_POWER_WORDS[factor.exponent] + prefix.lower()  # "Quadratkilo"
+        current = _joined(current, _joined(prefix, word))
+        if factor.exponent != 1 and not length_power:
+            words.append(f"{current} {_power_words(factor.exponent)}")
+            current = ""
+    return " ".join([*words, current] if current else words)
+
+
+def _read_units(text):
+    """Write out a unit after a number in words, and the number with it if it is a whole one ("5 km": "fünf
+    Kilometer", "1 h": "eine Stunde", "9,81 m/s²": "9,81 Meter pro Sekunde zum Quadrat", the decimal left for the
+    number rules). The unit is plural unless the number is exactly 1."""
+    def read(match):
+        number, expression = match.groups()
+        maybe_unit, used = units.parse_longest(expression, spaced=match.string[match.start(2) - 1] == " ")
+        if maybe_unit is None:
+            return match.group(0)
+        rest = expression[used:]  # "5 m ist", the unit is "m"
+        words = _unit_words(maybe_unit.numerator, plural=number != "1")
+        if maybe_unit.denominator:
+            words += " pro " + _unit_words(maybe_unit.denominator, plural=False)
+        if number == "1":
+            number = "eine" if maybe_unit.numerator[-1].base in _FEMININE_UNITS else "ein"
+        elif "," not in number:
+            number = _int_to_de(int(number.replace(".", "")))  # a four-digit one is a quantity, not a year
+        return f"{number} {words}{rest}"
+    return _UNIT_MEASURE_RE.sub(read, units.read_directions(units.normalize(text), _DIRECTIONS))
+
+
 def _render_full_date(day, month, year, suffix):
     if day < 1 or day > 31 or month < 1 or month > 12:
         return None
@@ -268,6 +364,9 @@ def normalize_text_de(text):
         lambda m: _currency_repl(m.group(2), m.group(1)),
         text,
     )
+
+    # 4a. Units after a number, the number written out with them where it is whole
+    text = _read_units(text)
 
     # 5. Times (HH:MM)
     def _time_repl(m):

@@ -2,6 +2,7 @@
 
 ## 1.0.1 (in progress)
 
+- **German reads units in words**, which 1.0.0 claimed and left as symbols: "5 km" is *fünf Kilometer*, "9,81 m/s²" *neun Komma acht eins Meter pro Sekunde zum Quadrat*.
 - **Finnish and German yield word tokens**, with their phonemes and timestamps, as English does (`Result.tokens`).
   - A token is a word as written, or a stretch read out in words, such as `12 €` or `5 km:n`, with the phonemes of what is said for it.
   - Long Finnish and German text is chunked as English is, at sentence ends within the model's limit.

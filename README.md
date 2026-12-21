@@ -231,11 +231,13 @@ And in how misaki reads numbers:
   too: "12:30-13:00" is *twelve thirty to thirteen hundred*, and *zwölf Uhr dreißig bis dreizehn Uhr*.
 - **English reads clock times as they are spoken**: "12:15" *twelve fifteen*, "9:05" *nine oh five*, "9:00" *nine
   o'clock*, "13:00" *thirteen hundred*.
-- **Units are read in words** in English and Finnish, through a parser the languages share: SI units with their
+- **Units are read in words** in English, German and Finnish, through a parser the languages share: SI units with their
   prefixes, and composite units ("9.81 m/s²", *nine point eight one meters per second squared*). A four-digit number
   before a unit is a quantity, not a year ("1013 hPa": *one thousand thirteen hectopascals*). Angles in any notation (degrees, minutes and seconds), temperatures (°C, °F,
   kelvins), imperial units, *mph* and *kph*, and feet and inches written with primes ("6'3\"": *six feet three
-  inches*) too.
+  inches*) too. In German, a unit's parts join as one word, as German compounds do ("30 N·m": *dreißig
+  Newtonmeter*; "5 kWh/m²": *fünf Kilowattstunden pro Quadratmeter*), and one is *ein* or *eine* by its gender
+  ("1 h": *eine Stunde*).
 - **Compass directions after an angle**, and a comma between a latitude and its longitude: "60°10′N 24°56′E" is
   *sixty degrees ten arcminutes north, twenty-four degrees fifty-six arcminutes east*, and in Finnish *…pohjoista
   leveyttä, …itäistä pituutta*.
