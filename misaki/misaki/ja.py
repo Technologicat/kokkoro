@@ -1,7 +1,7 @@
 from . import align
 from . import units
 from .chem import read_formulas
-from .digits import read_arxiv_ids
+from .digits import join_grouped_thousands, read_arxiv_ids
 from .num2kana import Convert
 from .token import MToken
 from typing import List, Optional, Tuple
@@ -385,6 +385,7 @@ def read_numbers_ja(text):
     """
     # Before the numbers. A two-letter symbol's names run together, as katakana do (エヌエー), a hyphen being no pause.
     text = read_formulas(text, lambda c: _JA_LETTER_NAMES[c.upper()], _ja_english_number, joiner="")
+    text = join_grouped_thousands(text)  # "25 000円", thousands written with spaces, as one number
 
     def iso(m):
         return f"{int(m.group(1))}年{int(m.group(2))}月{int(m.group(3))}日"
@@ -454,6 +455,19 @@ def read_numbers_ja(text):
     return _JA_NUMBER_SPAN_RE.sub(read, text)
 
 
+# Latin capitals ("EU", "NHK", "Aさん"), not part of a mixed-case word ("iPhone"): spelled by the letters' names,
+# run together as katakana are (イーユー). A few acronyms are read as words in Japanese (NATO, ナトー), and are spelled
+# too, for want of a table of them.
+# TODO: a mixed-case Latin word ("iPhone") reaches the phonemes as it is written; reading it needs its English
+# pronunciation in katakana.
+_JA_CAPITALS_RE = re.compile("(?<![A-Za-z])[A-Z]+(?![a-z])")
+
+
+def spell_capitals_ja(text):
+    """`text` with each run of Latin capitals spelled by the letters' names in katakana: "EU" as イーユー."""
+    return _JA_CAPITALS_RE.sub(lambda m: "".join(_JA_LETTER_NAMES[c] for c in m.group(0)), text)
+
+
 class JAG2P:
     def __init__(self, version='cutlet', unk='❓'):
         assert version in ('cutlet', 'pyopenjtalk'), version
@@ -480,7 +494,9 @@ class JAG2P:
         if self.cutlet:
             # Word tokens: each a stretch of the text as written, with the phonemes of what is said for it, a number
             # with its counter one token ("12時"); the whole text one token where the words cannot be placed.
-            normalized, ps, words = self.cutlet.phonemize(_JA_LENGTHENING_RE.sub("ー", read_numbers_ja(text)))
+            # The capitals after the numbers, whose readers have taken the units ("2GB": ギガバイト).
+            normalized, ps, words = self.cutlet.phonemize(
+                _JA_LENGTHENING_RE.sub("ー", spell_capitals_ja(read_numbers_ja(text))))
             tokens = align.tokens_by_characters(text, normalized, words) if words else None
             if tokens is None or "".join(t.phonemes + t.whitespace for t in tokens).strip() != ps:
                 tokens = [MToken(text=text.strip(), tag="", whitespace="", phonemes=ps)] if ps else []

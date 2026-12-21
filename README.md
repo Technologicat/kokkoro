@@ -226,6 +226,8 @@ Pythons).
     it was cut every 400 characters.
   - **A particle before a number stays a particle** ("気圧は1013hPa": *wa*, then the number): cutlet's dictionary
     lookup no longer joins it to the number's reading across the space the number reader puts there.
+  - **Latin capitals spelled by their letters' names** in katakana ("EU": イーユー, "NHK": エヌエイチケー). A mixed-case
+    word ("iPhone") is not read yet.
   - **Wave dashes after a kana**, however many ("うわあ〜〜〜"), as one long vowel.
   - **A number read with its counter**, through pyopenjtalk: "12時15分" is *jūni-ji jūgo-fun*, "12月1日"
     *jūni-gatsu tsuitachi*. Thousands commas, decimal points, units, ISO dates, clock times and phone numbers too, and
@@ -234,7 +236,7 @@ Pythons).
 And in how misaki reads numbers:
 
 - **Thousands written with spaces** ("25 000", the SI style), including the narrow no-break space typography uses,
-  are read as one number, in English, German and Finnish.
+  are read as one number, in English, German, Finnish and Japanese.
 - **Phone numbers are read digit by digit** ("040 123456", "+44 20 7946 0958", "555-123-4567"), by one reader that
   English, German and Finnish share. Ranges and dates ("1990-1995", "2026-12-19") are left alone.
 - **Ranges are read with the language's word**: "12-15" is *twelve to fifteen* and *zwölf bis fünfzehn*. Time spans

@@ -2,6 +2,7 @@
 
 ## 1.1.0 (in progress)
 
+- **Japanese spells Latin capitals** by their letters' names ("EU": イーユー), where they reached the phonemes as Latin letters; and reads thousands written with spaces ("25 000円") as one number.
 - **German and Japanese read chemical formulas**, as English and Finnish do: "H2O" is *Ha zwei O*, and エイチツーオー, its counts in English as a Japanese study guide reads them (counts of ten and more by extension; a native speaker's correction is welcome).
 - **The litre's `L` is read**, as `l` was, in every language that reads units ("1.5L", "250 mL"); a lone `L` before a number stays a staircase letter ("Kotikatu 5 L 12").
 - **Japanese reads composite units and powers**, which it misread: "m²" is 平方メートル, "9.81m/s²" メートル毎秒毎秒, and "N·m" ニュートンメートル, where "N" alone was read as *normal*.

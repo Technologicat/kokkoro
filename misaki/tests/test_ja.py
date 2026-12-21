@@ -148,3 +148,21 @@ def test_units(text, expected):
 ])
 def test_chemical_formulas(text, expected):
     assert ja.read_numbers_ja(text) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("例えばEUです。", "例えばイーユーです。"),
+    ("NHKのニュース", "エヌエイチケーのニュース"),
+    ("AさんとBさん", "エーさんとビーさん"),
+    ("iPhoneを買った。", "iPhoneを買った。"),  # a mixed-case word is not spelled
+])
+def test_capitals_are_spelled(text, expected):
+    assert ja.spell_capitals_ja(text) == expected
+
+
+def test_thousands_written_with_spaces_are_one_number():
+    assert ja.read_numbers_ja("25 000円です。") == "に まん ご せん えんです。"
+
+
+def test_a_unit_is_read_before_capitals_are_spelled(g2p):
+    assert g2p("容量は2GBです。")[0] == g2p("容量は2ギガバイトです。")[0]
