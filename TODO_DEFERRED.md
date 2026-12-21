@@ -57,6 +57,9 @@ The plan, agreed 2026-12-21:
   - **Rows**: *Windows* *windous* (now *vindovs*), *Mac* *mäk* and *macOS* *mäk-oo-äs* (now *mak*), *XBox* *äks-boks*
     (now *äks-bee-oks*), *PlayStation* *pleisteisson*, a Finnish word since 1995 (now read letter by letter), and
     *PlayStation 5 Pro* *pleisteisson viisi proo*; *iPhone* *aifoun*, as in English (now *ii phone*).
+  - **Apple's lowercase *i* is *ai***, a rule rather than rows: a word of a lowercase *i* and then a capital (*iPhone*
+    *aifoun*, *iMac* *aimäk*). No Finnish word is written so. The rest of the word is read as it would be alone, so
+    *Mac* is *mäk* in both, and *Phone* needs a row of its own.
   - ***PS5 Pro* is *pee-äs viisi proo***, the abbreviation read as letters: espeak already reads *PS5* so, and *Pro*
     is the rule below.
   - ***Pro* is *proo***, with a long *o*, as a word of its own anywhere: in any product name, and in *pro gradu*
