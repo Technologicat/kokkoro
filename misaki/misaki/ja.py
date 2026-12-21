@@ -455,17 +455,30 @@ def read_numbers_ja(text):
     return _JA_NUMBER_SPAN_RE.sub(read, text)
 
 
-# Latin capitals ("EU", "NHK", "Aさん"), not part of a mixed-case word ("iPhone"): spelled by the letters' names,
-# run together as katakana are (イーユー). A few acronyms are read as words in Japanese (NATO, ナトー), and are spelled
-# too, for want of a table of them.
-# TODO: a mixed-case Latin word ("iPhone") reaches the phonemes as it is written; reading it needs its English
-# pronunciation in katakana.
+# Latin capitals ("EU", "NHK", "Aさん") that no dictionary knows as a word, not part of a mixed-case word ("iPhone"):
+# spelled by the letters' names, run together as katakana are (イーユー).
 _JA_CAPITALS_RE = re.compile("(?<![A-Za-z])[A-Z]+(?![a-z])")
 
 
 def spell_capitals_ja(text):
     """`text` with each run of Latin capitals spelled by the letters' names in katakana: "EU" as イーユー."""
     return _JA_CAPITALS_RE.sub(lambda m: "".join(_JA_LETTER_NAMES[c] for c in m.group(0)), text)
+
+
+_JA_LATIN_WORD_RE = re.compile("(?<![A-Za-z])[A-Za-z]+(?![A-Za-z])")
+
+
+def _ja_dictionary_reading(word, tagger):
+    """The katakana a Japanese dictionary gives a Latin word ("Google": グーグル, "NATO": ナトー), or None: UniDic's,
+    through cutlet's tagger, else pyopenjtalk's (its accent mark ’ removed). A word either reads as several words, or
+    pyopenjtalk as filler (its letters spelled out), is not known."""
+    nodes = list(tagger(word))
+    if len(nodes) == 1 and not nodes[0].is_unk and nodes[0].feature.pron:
+        return nodes[0].feature.pron
+    words = pyopenjtalk.run_frontend(word)
+    if len(words) == 1 and words[0]["pos"] != "フィラー" and words[0]["pron"]:
+        return words[0]["pron"].replace("\u2019", "")
+    return None
 
 
 class JAG2P:
@@ -494,9 +507,13 @@ class JAG2P:
         if self.cutlet:
             # Word tokens: each a stretch of the text as written, with the phonemes of what is said for it, a number
             # with its counter one token ("12時"); the whole text one token where the words cannot be placed.
-            # The capitals after the numbers, whose readers have taken the units ("2GB": ギガバイト).
-            normalized, ps, words = self.cutlet.phonemize(
-                _JA_LENGTHENING_RE.sub("ー", spell_capitals_ja(read_numbers_ja(text))))
+            # Latin words after the numbers, whose readers have taken the units ("2GB": ギガバイト): a word a dictionary
+            # knows in its katakana ("iPhone": アイフォーン, "NATO": ナトー), then the capitals left spelled.
+            # TODO: a mixed-case word no dictionary knows ("Python") reaches the phonemes as it is written; reading it
+            # needs its English pronunciation in katakana.
+            latin = _JA_LATIN_WORD_RE.sub(
+                lambda m: _ja_dictionary_reading(m.group(0), self.cutlet.tagger) or m.group(0), read_numbers_ja(text))
+            normalized, ps, words = self.cutlet.phonemize(_JA_LENGTHENING_RE.sub("ー", spell_capitals_ja(latin)))
             tokens = align.tokens_by_characters(text, normalized, words) if words else None
             if tokens is None or "".join(t.phonemes + t.whitespace for t in tokens).strip() != ps:
                 tokens = [MToken(text=text.strip(), tag="", whitespace="", phonemes=ps)] if ps else []

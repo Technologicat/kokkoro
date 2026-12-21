@@ -227,8 +227,9 @@ Pythons).
     it was cut every 400 characters.
   - **A particle before a number stays a particle** ("気圧は1013hPa": *wa*, then the number): cutlet's dictionary
     lookup no longer joins it to the number's reading across the space the number reader puts there.
-  - **Latin capitals spelled by their letters' names** in katakana ("EU": イーユー, "NHK": エヌエイチケー). A mixed-case
-    word ("iPhone") is not read yet.
+  - **Latin words read as Japanese reads them**: in the katakana a dictionary gives (UniDic's or pyopenjtalk's:
+    "iPhone": アイフォーン, "NATO": ナトー), else capitals spelled by their letters' names ("COVID": シーオーブイアイディー).
+    A mixed-case word no dictionary knows ("Python") is not read yet.
   - **Wave dashes after a kana**, however many ("うわあ〜〜〜"), as one long vowel.
   - **A number read with its counter**, through pyopenjtalk: "12時15分" is *jūni-ji jūgo-fun*, "12月1日"
     *jūni-gatsu tsuitachi*. Thousands commas, decimal points, units, ISO dates, clock times and phone numbers too, and

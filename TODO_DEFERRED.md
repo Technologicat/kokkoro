@@ -5,6 +5,19 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## Japanese: a Latin word no dictionary knows
+
+*Cluster: misaki · Cost: M · Gate: a dependency decision · Filed: 2026-12-22*
+
+Japanese reads a Latin word in the katakana UniDic or pyopenjtalk gives it ("iPhone": アイフォーン), and spells capitals
+neither knows; a mixed-case word neither knows ("Python", "Raven") reaches the phonemes as written, a `TODO` in
+`misaki/ja.py`'s `JAG2P`. Reading it needs its English pronunciation in katakana, as Japanese would say it.
+
+- **Look at existing tools first**: packages for English-to-katakana conversion exist (`alkana`, a dictionary, and
+  `e2k`, a small model, as remembered and unchecked); try them on real words, and weigh their licences and size.
+- **A rule set over English phonemes** (misaki's English G2P, then vowels inserted after final consonants, and so on)
+  is the fallback if neither serves.
+
 ## A test text long enough to be chunked
 
 *Cluster: recipe · Cost: S · Gate: none · Filed: 2026-12-22*
