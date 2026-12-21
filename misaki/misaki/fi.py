@@ -658,9 +658,10 @@ _ELIDED_RE = re.compile(r"- (?:ja|tai) ")  # "12- ja 13-vuotiaita"
 _DECADE_RE = re.compile(r"-lu[kv]u")  # "1990-luvulla", "1800-luku"
 # A number after "vuosi" in any of its cases, singular or plural, is a year: "vuonna 1995", "vuodesta 1892", "vuoden
 # 2026 alussa", "vuosina 1990". Read as a year only changes a stress, for 1000 and up, so a small number after it
-# ("vuoden 3 ensimmäisen kuukauden") is read as before. "Vuosi" is also the past tense of "vuotaa", to leak ("säiliö
-# vuosi 1000 litraa"), which this takes for a year too, giving the thousand a secondary stress; spaCy's small Finnish
-# model tags that "vuosi" as the noun as well, so its parse cannot tell them apart.
+# ("vuoden 3 ensimmäisen kuukauden") is read as before.
+# TODO: "vuosi" is also the past tense of "vuotaa", to leak ("säiliö vuosi 1000 litraa"), which this takes for a year
+# too, giving the thousand a secondary stress. spaCy's small Finnish model tags that "vuosi" as the noun as well, so
+# its parse cannot tell them apart; whether a larger or newer parser can is open.
 _YEAR_BEFORE_RE = re.compile(r"\b[Vv]uo(?:si|den|tta|nna|dessa|desta|teen|della|delta|delle|deksi"
                              r"|det|sien|sia|sina|sissa|sista|siin|silla|silta|sille|siksi) $")
 # What joins a second year to the first: a range's dash, "ja" or "tai" ("vuosina 1990 viiva 1995", "vuosien 1990 ja
