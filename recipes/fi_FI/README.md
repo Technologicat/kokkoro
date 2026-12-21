@@ -277,10 +277,12 @@ Three texts, each listening for something a Finnish model can get wrong:
 - **Long running speech**: *Koska yksikään koe ei havainnut liikettä eetterin läpi, Hendrik Lorentz alkoi vuodesta
   tuhatkahdeksansataayhdeksänkymmentäkaksi kehittää sähködynamiikan teoriaa, joka perustui liikkumattomaan
   eetteriin, fysikaaliseen pituuskontraktioon ja "paikalliseen aikaan", jossa Maxwellin yhtälöt säilyttävät
-  muotonsa kaikissa inertiaalikoordinaatistoissa.* ("Since no experiment detected motion through the aether, Hendrik
-  Lorentz began in 1892 to develop a theory of electrodynamics based on an immobile aether, physical length
-  contraction and "local time", in which Maxwell's equations keep their form in every inertial frame.") Prosody held
-  across a long sentence, long compounds, foreign names.
+  muotonsa kaikissa inertiaalikoordinaatistoissa.* The Finnish of a sentence from Wikipedia's
+  [History of special relativity](https://en.wikipedia.org/wiki/History_of_special_relativity): "The failure of any
+  experiment to detect motion through the aether led Hendrik Lorentz, starting in 1892, to develop a theory of
+  electrodynamics based on an immobile luminiferous aether, physical length contraction, and a "local time" in which
+  Maxwell's equations retain their form in all inertial frames of reference." Prosody held across a long sentence,
+  long compounds, foreign names.
 
 **What the release was heard on**, for transparency, should it make a difference: these texts were settled after it. Its
 epochs were heard on an earlier length test, *Tuli, tuuli, tulli. Muta, mutta. Kansa, kanssa. Tuuli tuli tulliin.*,
