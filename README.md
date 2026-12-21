@@ -249,7 +249,7 @@ And in how misaki reads numbers:
     British**, and Kokkoro reads it in the pipeline's variant: *May twelfth* with `en-us`, *the fifth of December*
     with `en-gb`. The text cannot tell them apart, so text written in the other variant's order is read as the wrong
     date. Where the first number cannot be a month (19/12/2026 in American text), it is the day, in either variant.
-    ISO's 2026-12-19 is unambiguous, and read the same way in both; German reads it too.
+    ISO's 2026-12-19 is unambiguous, and read the same way in both; Finnish, German and Japanese read it too.
   - **Only with a four-digit year**: "19/12/26" and "12/19" are left alone, as likely scores or fractions.
 - **English reads clock times as they are spoken**: "12:15" *twelve fifteen*, "9:05" *nine oh five*, "9:00" *nine
   o'clock*, "13:00" *thirteen hundred*.
