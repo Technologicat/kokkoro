@@ -253,7 +253,8 @@ def _read_units(text):
     number rules). The unit is plural unless the number is exactly 1."""
     def read(match):
         number, expression = match.groups()
-        maybe_unit, used = units.parse_longest(expression, spaced=match.string[match.start(2) - 1] == " ")
+        maybe_unit, used = units.parse_longest(expression, spaced=match.string[match.start(2) - 1] == " ",
+                                               after=match.string[match.end():])
         if maybe_unit is None:
             return match.group(0)
         rest = expression[used:]  # "5 m ist", the unit is "m"

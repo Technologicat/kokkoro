@@ -149,3 +149,15 @@ def test_every_language_has_words_for_every_unit(language, bases, prefixes):
     assert set(units.BASES.values()) <= set(getattr(module, bases))
     if prefixes:
         assert set(units.PREFIXES.values()) | set(units.BINARY_PREFIXES.values()) <= set(getattr(module, prefixes))
+
+
+@pytest.mark.parametrize("expression, after, read", [
+    ("L", "", True),
+    ("L", " maitoa", True),
+    ("L/min", "", True),
+    ("mL", " 12", True),  # with a prefix, a unit whatever follows
+    ("L", " 12", False),  # a staircase and its flat: "Kotikatu 5 L 12"
+])
+def test_the_litres_l_is_a_staircase_before_a_number(expression, after, read):
+    maybe_unit, _ = units.parse_longest(expression, spaced=True, after=after)
+    assert (maybe_unit is not None) == read

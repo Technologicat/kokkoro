@@ -447,3 +447,8 @@ class TestTokens:
 
     def test_nothing_said_is_no_tokens(self, g2p):
         assert g2p("–") == ("", [])
+
+
+def test_litres_as_l_and_a_staircase_l():
+    check("Ostin 1,5 L maitoa.", "Ostin yksi pilkku viisi litraa maitoa.")
+    check("Kotikatu 5 L 12", "Kotikatu viisi L kaksitoista")

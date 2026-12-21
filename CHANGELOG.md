@@ -2,6 +2,7 @@
 
 ## 1.1.0 (in progress)
 
+- **The litre's `L` is read**, as `l` was, in every language that reads units ("1.5L", "250 mL"); a lone `L` before a number stays a staircase letter ("Kotikatu 5 L 12").
 - **Japanese reads composite units and powers**, which it misread: "m²" is 平方メートル, "9.81m/s²" メートル毎秒毎秒, and "N·m" ニュートンメートル, where "N" alone was read as *normal*.
 - **German reads units in words**, which 1.0.0 claimed and left as symbols: "5 km" is *fünf Kilometer*, "9,81 m/s²" *neun Komma acht eins Meter pro Sekunde zum Quadrat*.
 - **Finnish, German and Japanese yield word tokens**, with their phonemes and timestamps, as English does (`Result.tokens`).

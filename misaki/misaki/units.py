@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass
 
 __all__ = ["BASES", "ALIASES", "WORDLIKE", "ANGLES", "PREFIXES", "BINARY_PREFIXES", "BINARY", "UNPREFIXED", "LENGTHS",
-           "PREFIXED_ONLY", "SPACED_ALONE",
+           "PREFIXED_ONLY", "SPACED_ALONE", "LETTER_BEFORE_NUMBER",
            "Factor", "Unit",
            "EXPRESSION", "EXPRESSION_END", "expand_aliases", "normalize", "read_directions", "parse", "parse_longest"]
 
@@ -22,7 +22,7 @@ BASES = {
     "F": "farad", "Ω": "ohm", "S": "siemens", "Wb": "weber", "T": "tesla", "H": "henry", "lm": "lumen", "lx": "lux",
     "Bq": "becquerel", "Gy": "gray", "Sv": "sievert",
     # outside the SI, in use with it
-    "l": "liter", "Wh": "watt-hour", "eV": "electronvolt", "B": "byte", "bit": "bit", "cal": "calorie", "bar": "bar",
+    "l": "liter", "L": "liter", "Wh": "watt-hour", "eV": "electronvolt", "B": "byte", "bit": "bit", "cal": "calorie", "bar": "bar",
     "h": "hour", "min": "minute", "ha": "hectare", "dB": "decibel",
     # angles
     "\u00b0": "degree", "\u2032": "arcminute", "\u2033": "arcsecond",  # °, ′ (prime), ″ (double prime)
@@ -65,6 +65,9 @@ PREFIXED_ONLY = {"A", "B", "C", "F", "H", "J", "K", "N"}
 # Of those, the ones read alone after all when written apart from the number, as SI writes a unit ("300 K", kelvins),
 # and not solid with it ("5K", thousands).
 SPACED_ALONE = {"K"}
+# Bases read alone, the litre's L being as common solid with its number as apart ("1.5L", "2 L"), but not before a
+# number, where the letter is a staircase with its flat ("Kotikatu 5 L 12").
+LETTER_BEFORE_NUMBER = {"L"}
 
 
 @dataclass(frozen=True)
@@ -214,10 +217,11 @@ def parse(expression, *, spaced=False, before_noun=False):
     return unit
 
 
-def parse_longest(expression, *, spaced=False, before_noun=False):
+def parse_longest(expression, *, spaced=False, before_noun=False, after=""):
     """The `Unit` of the longest front part of `expression` that `parse` accepts, dropping symbols joined by a space
     from the end, and the length of that part; (None, 0) if none. A repeated symbol declines it whole: "ha ha ha" is
-    laughter, not hectares followed by laughter."""
+    laughter, not hectares followed by laughter. `after` is the text after `expression`: a base in
+    `LETTER_BEFORE_NUMBER` alone, before a number, is declined too."""
     symbols = expression.split(" ")
     if len(symbols) > 1 and len(set(symbols)) < len(symbols):
         return None, 0
@@ -225,5 +229,7 @@ def parse_longest(expression, *, spaced=False, before_noun=False):
         part = " ".join(symbols[:n])
         maybe_unit = parse(part, spaced=spaced, before_noun=before_noun)
         if maybe_unit is not None:
+            if part in LETTER_BEFORE_NUMBER and re.match(r"\s*\d", expression[len(part):] + after):
+                return None, 0
             return maybe_unit, len(part)
     return None, 0

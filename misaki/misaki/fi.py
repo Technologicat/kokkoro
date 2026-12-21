@@ -587,7 +587,7 @@ def _read_measures(text):
         maybe_range_start, whole, decimals, expression, ending = m.groups()
         spaced = m.string[m.start(4) - 1] == " "
         maybe_unit, used = (None, 0) if expression in UNITS else units.parse_longest(
-            expression, spaced=spaced, before_noun=_before_noun(m))
+            expression, spaced=spaced, before_noun=_before_noun(m), after=m.string[m.end():])
         if maybe_unit is None:
             return m.group(0)
         if used < len(expression):  # "5 m as well": the unit is "m", and the rest is text

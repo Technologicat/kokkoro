@@ -386,7 +386,7 @@ def read_numbers_ja(text):
         # A unit, in words from the parser the languages share; a counter right after the number (秒, 分, 時間, 度) read
         # with it, by pyopenjtalk, the rest of the words left for cutlet.
         number, expression = m.groups()
-        maybe_unit, used = units.parse_longest(expression, spaced=m.string[m.start(2) - 1] == " ")
+        maybe_unit, used = units.parse_longest(expression, spaced=m.string[m.start(2) - 1] == " ", after=m.string[m.end():])
         if maybe_unit is None:
             return m.group(0)
         words = _ja_unit_words(maybe_unit)
