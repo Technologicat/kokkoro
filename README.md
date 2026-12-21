@@ -15,9 +15,9 @@ For my stance on AI contributions, see the [collaboration guidelines](https://gi
 
 We use [semantic versioning](https://semver.org/).
 
-**Kokoro TTS speaking Finnish**, as well as English and German. [Kokoro](https://github.com/hexgrad/kokoro) is a
-small, fast text-to-speech model (82M parameters); Kokkoro adds a Finnish model that speaks with all 54 of Kokoro's
-voices, and German from [kikiri-tts](https://github.com/semidark/kikiri-tts).
+**An Apache-licensed Finnish TTS with 54 voices**: [Kokoro](https://github.com/hexgrad/kokoro) speaking Finnish, as
+well as English and German. Kokoro is a small, fast text-to-speech model (82M parameters); Kokkoro adds a Finnish
+model that speaks with all of Kokoro's voices, and German from [kikiri-tts](https://github.com/semidark/kikiri-tts).
 
 **This repository is the whole stack**: the inference code, the training code and its scripts, and the recipe that
 trained the Finnish model, from the original dataset packages to the checkpoint. The checkpoint itself is on

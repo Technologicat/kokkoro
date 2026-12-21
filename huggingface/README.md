@@ -22,9 +22,9 @@ base_model: hexgrad/Kokoro-82M
 
 # Kokkoro-82M
 
-**[Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) speaking Finnish**, as well as English and German: the model
-weights of [Kokkoro](https://github.com/Technologicat/kokkoro), which downloads them from here as a voice first needs
-them.
+**An Apache-licensed Finnish TTS with 54 voices**: [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) speaking
+Finnish, as well as English and German. These are the model weights of [Kokkoro](https://github.com/Technologicat/kokkoro),
+which downloads them from here as a voice first needs them.
 
 - **Finnish**: all 54 of Kokoro's voices, through a Finnish model fine-tuned from Kokoro-82M. A voice keeps its name in
   every language: `af_heart` speaking Finnish is still Heart.
