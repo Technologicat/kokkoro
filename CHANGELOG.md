@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (in progress)
+
+*No user-visible changes yet.*
+
 ## 1.1.0 — *[Kielelleni kerkiävät](https://fi.wikisource.org/wiki/Kalevala_-_Ensimm%C3%A4inen_runo)* — 2026-12-22
 
 - **Finnish, German and Japanese yield word tokens**, with their phonemes and timestamps, as English does (`Result.tokens`).
