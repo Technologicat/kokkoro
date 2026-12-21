@@ -132,6 +132,7 @@ def test_a_number_keeps_its_counter_joined(g2p):
     ("70°Fです", "かし なな じゅー どです"),  # 華氏 before the number
     ("60°10′N 24°56′E", "北緯 ろく じゅー ど じゅっ ぷん、 東経 に じゅー よん ど ご じゅー ろっ ぷん"),
     ("5kmです。", "ご キロメートルです。"),  # as it was
+    ("2GBのファイル", "に ギガバイトのファイル"),
 ])
 def test_units(text, expected):
     assert ja.read_numbers_ja(text) == expected

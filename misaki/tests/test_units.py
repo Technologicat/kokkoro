@@ -4,6 +4,7 @@ import re
 
 import pytest
 
+from misaki import units
 from misaki.units import EXPRESSION, EXPRESSION_END, Factor, Unit, parse
 
 MEASURE = re.compile(rf"\d+ ?({EXPRESSION}){EXPRESSION_END}")
@@ -133,3 +134,19 @@ def test_a_latitude_before_a_longitude_ends_in_a_comma():
     assert read_directions("at 60° N 24° E.", words) == "at 60° north, 24° east."
     assert read_directions("at 60° N.", words) == "at 60° north."            # alone: no pause to make
     assert read_directions("at 60° N and more", words) == "at 60° north and more"
+
+
+@pytest.mark.parametrize("language, bases, prefixes", [
+    ("en", "UNIT_WORDS", None),
+    ("fi", "BASE_FORMS", "PREFIX_WORDS"),
+    ("de", "_UNIT_WORDS", "_UNIT_PREFIXES"),
+    ("ja", "_JA_UNIT_WORDS", "_JA_UNIT_PREFIXES"),
+])
+def test_every_language_has_words_for_every_unit(language, bases, prefixes):
+    # A unit or prefix the parser knows and a language's table lacks is a KeyError when it is read, so the tables are
+    # checked whole rather than unit by unit. English's prefixes are its names as they are (kilo, milli).
+    module = pytest.importorskip(f"misaki.{language}")
+    assert set(units.BASES.values()) <= set(getattr(module, bases))
+    if prefixes:
+        assert set(units.PREFIXES.values()) | set(units.BINARY_PREFIXES.values()) <= set(getattr(module, prefixes))
+

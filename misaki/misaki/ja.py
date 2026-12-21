@@ -286,7 +286,8 @@ _JA_UNIT_WORDS = {
     "watt": "ワット", "coulomb": "クーロン", "volt": "ボルト", "farad": "ファラド", "ohm": "オーム",
     "siemens": "ジーメンス", "weber": "ウェーバ", "tesla": "テスラ", "henry": "ヘンリー", "lumen": "ルーメン",
     "lux": "ルクス", "becquerel": "ベクレル", "gray": "グレイ", "sievert": "シーベルト", "liter": "リットル",
-    "watt-hour": "ワットジ",  # キロワット時, read kirowattoji; written 時, MeCab reads it toki "electronvolt": "電子ボルト", "byte": "バイト", "bit": "ビット", "calorie": "カロリー",
+    "electronvolt": "電子ボルト", "byte": "バイト", "bit": "ビット", "calorie": "カロリー",
+    "watt-hour": "ワットジ",  # キロワット時, read kirowattoji; written 時, MeCab reads it toki
     "bar": "バール", "hour": "時間", "minute": "分", "hectare": "ヘクタール", "decibel": "デシベル", "degree": "度",
     "arcminute": "分", "arcsecond": "秒", "degree-celsius": "度", "degree-fahrenheit": "度",
     "foot": "フィート", "yard": "ヤード", "mile": "マイル", "ounce": "オンス", "pound": "ポンド", "gallon": "ガロン",
