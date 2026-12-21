@@ -302,6 +302,11 @@ def normalize_text_de(text):
     # 2. Non-breaking whitespace
     text = re.sub(r"[^\S \n]", " ", text)
     text = plain_hyphens(text)
+    # An ISO date (2026-12-19) as German writes one (19.12.2026), for the date rules below, before the ranges and the
+    # phone numbers would take its numbers.
+    text = re.sub(r"(?<![\d-])(\d{4})-(\d{2})-(\d{2})(?![\d-])",
+                  lambda m: f"{int(m.group(3))}.{int(m.group(2))}.{m.group(1)}"
+                  if 1 <= int(m.group(2)) <= 12 and 1 <= int(m.group(3)) <= 31 else m.group(0), text)
     text = read_formulas(text, lambda c: _LETTER_NAMES[c.upper()], _int_to_de)  # before the numbers
     text = join_grouped_thousands(text)  # before the phone numbers, which they would otherwise look like
 

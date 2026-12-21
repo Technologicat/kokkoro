@@ -68,6 +68,35 @@ def _year_words(digits):
 # of a longer time ("1:30:00", usually a duration), a decimal or a token.
 CLOCK_TIME_RE = re.compile(r"(?<![\w:.])([01]?\d|2[0-3]|24(?=:00)):([0-5]\d)(?![\w:]|[.,]\d)")
 
+MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+               "November", "December")
+# A date with a four-digit year: ISO's (2026-12-19), or two numbers and the year joined by slashes or periods
+# (12/19/2026, 19.12.2026). Without a year, or with two digits of one, it is left alone, as likely a score or a
+# fraction.
+ISO_DATE_RE = re.compile(r"(?<![\d-])(\d{4})-(\d{2})-(\d{2})(?![\d-])")
+NUMERIC_DATE_RE = re.compile(r"(?<![\d./])(\d{1,2})([./])(\d{1,2})\2(\d{4})(?![\d/]|\.\d)")
+
+def read_dates(text, *, british):
+    """Write out dates as they are spoken: "December nineteenth, 2026" in American English, "the nineteenth of
+    December 2026" in British, the year left to the G2P, which reads it as a year. Two numbers and a year are month
+    first in American English (12/19/2026) and day first in British (19/12/2026), as each writes them; where the
+    first cannot be a month, it is the day, in either. An impossible date is left alone."""
+    def spoken(year, month, day):
+        if not (1 <= month <= 12 and 1 <= day <= 31):
+            return None
+        ordinal = num2words(day, to="ordinal")
+        name = MONTH_NAMES[month - 1]
+        return f"the {ordinal} of {name} {year}" if british else f"{name} {ordinal}, {year}"
+    def iso(m):
+        return spoken(m.group(1), int(m.group(2)), int(m.group(3))) or m.group(0)
+    def numeric(m):
+        first, second, year = int(m.group(1)), int(m.group(3)), m.group(4)
+        month, day = (second, first) if british else (first, second)
+        if month > 12 and day <= 12:
+            month, day = day, month
+        return spoken(year, month, day) or m.group(0)
+    return NUMERIC_DATE_RE.sub(numeric, ISO_DATE_RE.sub(iso, text))
+
 def read_clock_times(text):
     """Write out clock times as they are spoken: "12:15" is "twelve fifteen", "9:05" "nine oh five", "9:00" "nine
     o'clock", and a full hour past twelve, as a 24-hour time is read, "thirteen hundred"."""
@@ -792,7 +821,10 @@ class G2P:
             tokens[i].phonemes = apply_stress(tokens[i].phonemes, -0.5)
 
     def __call__(self, text: str, preprocess=True) -> Tuple[str, List[MToken]]:
-        preprocess = G2P.preprocess if preprocess == True else preprocess
+        # The default preprocessing reads dates first, in the variant's order (month or day first), which only the G2P
+        # knows; before the ranges and phone numbers, which would take a date's numbers.
+        preprocess = ((lambda t: G2P.preprocess(read_dates(t, british=self.british))) if preprocess == True
+                      else preprocess)
         text, tokens, features = preprocess(text) if preprocess else (text, [], {})
         tokens = self.tokenize(text, tokens, features)
         tokens = self.fold_left(tokens)

@@ -2,6 +2,8 @@
 
 ## 1.1.0 (in progress)
 
+- **English reads dates**, in each variant's order: "12/19/2026" is *December nineteenth, twenty twenty-six* in American English, "19/12/2026" *the nineteenth of December* in British.
+- **German reads ISO dates** ("2026-12-19") as it reads "19.12.2026".
 - **Finnish reads a price as it is said**: "12,50 €" is *kaksitoista euroa viisikymmentä senttiä*, where it was read as a decimal.
 - **Japanese spells Latin capitals** by their letters' names ("EU": イーユー), where they reached the phonemes as Latin letters.
 - **Japanese reads thousands written with spaces** ("25 000円") as one number, as English, German and Finnish do.

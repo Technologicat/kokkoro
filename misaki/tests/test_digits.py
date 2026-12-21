@@ -180,3 +180,21 @@ class TestArxivIdentifiers:
 
     def test_english(self, g2p):
         assert g2p("It is 2612.19433 now.")[0] == g2p("It is twenty-six twelve dot one nine four three three now.")[0]
+
+
+@pytest.mark.parametrize("text, american, british", [
+    ("2026-12-19", "December nineteenth, 2026", "the nineteenth of December 2026"),  # ISO, in both
+    ("12/19/2026", "December nineteenth, 2026", "the nineteenth of December 2026"),  # 19 can be no month
+    ("19.12.2026", "December nineteenth, 2026", "the nineteenth of December 2026"),
+    ("12/11/2026", "December eleventh, 2026", "the twelfth of November 2026"),  # the variant's order decides
+])
+def test_english_dates_in_each_variants_order(text, american, british):
+    from misaki.en import read_dates
+    assert read_dates(f"It was {text}.", british=False) == f"It was {american}."
+    assert read_dates(f"It was {text}.", british=True) == f"It was {british}."
+
+
+@pytest.mark.parametrize("text", ["Score 19/12/26.", "Pages 12/19.", "It was 13/13/2026.", "Call 555-123-4567."])
+def test_english_leaves_numbers_without_a_four_digit_year_alone(text):
+    from misaki.en import read_dates
+    assert read_dates(text, british=False) == text == read_dates(text, british=True)

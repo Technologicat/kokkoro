@@ -242,6 +242,12 @@ And in how misaki reads numbers:
   English, German and Finnish share. Ranges and dates ("1990-1995", "2026-12-19") are left alone.
 - **Ranges are read with the language's word**: "12-15" is *twelve to fifteen* and *zwölf bis fünfzehn*. Time spans
   too: "12:30-13:00" is *twelve thirty to thirteen hundred*, and *zwölf Uhr dreißig bis dreizehn Uhr*.
+- **English reads dates as they are spoken**, each variant in its own order: "12/19/2026" is *December nineteenth,
+  twenty twenty-six* in American English, and "19/12/2026" *the nineteenth of December twenty twenty-six* in British.
+  - **The order is the variant's**: American English writes the month first (12/19/2026, also with periods), British
+    the day first, as most of the world does. Where the first number cannot be a month (19/12/2026 in American text),
+    it is the day. ISO's 2026-12-19 is read the same way, in either; German reads it too.
+  - **Only with a four-digit year**: "19/12/26" and "12/19" are left alone, as likely scores or fractions.
 - **English reads clock times as they are spoken**: "12:15" *twelve fifteen*, "9:05" *nine oh five*, "9:00" *nine
   o'clock*, "13:00" *thirteen hundred*.
 - **Units are read in words** in English, German, Finnish and Japanese, through a parser the languages share.

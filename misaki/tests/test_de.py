@@ -610,3 +610,8 @@ def test_units(text, expected):
 ])
 def test_chemical_formulas(text, expected):
     assert normalize_text_de(text) == expected
+
+
+def test_an_iso_date_is_read_as_a_date():
+    assert normalize_text_de("Es war 2026-12-19.") == normalize_text_de("Es war 19.12.2026.")
+    assert normalize_text_de("Es war 1990-1995.") == "Es war neunzehnhundertneunzig bis neunzehnhundertfünfundneunzig."
