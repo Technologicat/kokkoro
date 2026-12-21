@@ -119,9 +119,6 @@ joint footer `—*Technologicat & Claude Opus 5.5*`. No link to the Claude Code 
    - **It still wants the test sentences** (the maintainer, 2026-12-21): the texts each epoch and voice were heard on
      ("Tuuli tuli tulliin.", "Essi meni missin kanssa kissaa etsimään.", from the workbench's
      `refs/texts.json` and its listening sets), each with what it tests and why it is a good test.
-2. **Chemical formulas in Japanese**: letter names in katakana, and the counts read as Japanese reads them, which is to
-   be checked against a source first (English numerals, *eichi tsū ō* for H₂O, as remembered, unverified). German's
-   came 2026-12-21.
 
 Word tokens (`Result.tokens`) are done for English, Finnish, German and Japanese, the languages the maintainer can
 listen to. Raven needs them: lipsync takes their phonemes and times, and subtitle timing matches their text. Spanish,

@@ -136,3 +136,15 @@ def test_a_number_keeps_its_counter_joined(g2p):
 ])
 def test_units(text, expected):
     assert ja.read_numbers_ja(text) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("水はH2Oです。", "水はエイチ ツー オーです。"),  # beside kana: a formula all the same
+    ("二酸化炭素はCO2です。", "二酸化炭素はシー オー ツーです。"),
+    ("食塩はNaClです。", "食塩はエヌエー シーエルです。"),  # a two-letter symbol's names run together
+    ("カフェインはC₈H₁₀N₄O₂です。", "カフェインはシー エイト エイチ テン エヌ フォー オー ツーです。"),  # subscripts
+    ("ブドウ糖はC6H12O6です。", "ブドウ糖はシー シックス エイチ トゥエルブ オー シックスです。"),
+    ("COVIDとNaN", "COVIDとNaN"),  # words, not formulas
+])
+def test_chemical_formulas(text, expected):
+    assert ja.read_numbers_ja(text) == expected

@@ -23,13 +23,18 @@ ELEMENTS = (
 _SUBSCRIPTS = str.maketrans("\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089", "0123456789")
 _SYMBOL = "|".join(sorted(ELEMENTS, key=len, reverse=True))  # two letters first: Co before C
 _COUNT = "[0-9\u2080-\u2089]+"
-_FORMULA_RE = re.compile(rf"(?<![\w\u2080-\u2089])(?:(?:{_SYMBOL})(?:{_COUNT})?)+(?![\w\u2080-\u2089])")
+# What a formula may not touch: a Latin letter (accented ones too: "äH2O" is no formula), a digit, an underscore or a
+# subscript. Not any word character, which would take Japanese kana and kanji for letters of the same word: "水はH2Oです"
+# has a formula in it.
+_WORD_EDGE = "A-Za-z\u00c0-\u024f0-9_\u2080-\u2089"
+_FORMULA_RE = re.compile(rf"(?<![{_WORD_EDGE}])(?:(?:{_SYMBOL})(?:{_COUNT})?)+(?![{_WORD_EDGE}])")
 _PART_RE = re.compile(rf"({_SYMBOL})({_COUNT})?")
 
 
-def read_formulas(text, letter_word, number_words, *, before_period=""):
+def read_formulas(text, letter_word, number_words, *, before_period="", joiner="-"):
     """Write out chemical formulas: each element's letters by `letter_word` (a letter -> its name), a two-letter
-    symbol's names joined by a hyphen, and each count by `number_words` (an int -> words), all separated by spaces.
+    symbol's names joined by `joiner` (a hyphen, by default), and each count by `number_words` (an int -> words), all
+    separated by spaces.
 
     `before_period` goes between a formula ending in a letter and a period right after it: a space, for a G2P that
     would take the letter and the period for an initial and swallow the period ("H two O." in English).
@@ -42,7 +47,7 @@ def read_formulas(text, letter_word, number_words, *, before_period=""):
             return formula
         words = []
         for symbol, maybe_count in _PART_RE.findall(formula):
-            words.append("-".join(letter_word(c) for c in symbol))
+            words.append(joiner.join(letter_word(c) for c in symbol))
             if maybe_count:
                 words.append(number_words(int(maybe_count.translate(_SUBSCRIPTS))))
         spoken = " ".join(words)

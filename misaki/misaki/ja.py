@@ -1,5 +1,6 @@
 from . import align
 from . import units
+from .chem import read_formulas
 from .digits import read_arxiv_ids
 from .num2kana import Convert
 from .token import MToken
@@ -344,6 +345,34 @@ def _ja_unit_words(unit):
         _ja_per(_ja_unit_factor(f, per=True)) for f in unit.denominator)
 
 
+# A chemical formula is read letters and numbers as they stand, in English: H₂O エイチツーオー, CO₂ シーオーツー, as a
+# study guide for Japanese schoolchildren has it ("化学式はアルファベットと数字をそのまま読むこともあります"). The letters'
+# names, and the counts as English numerals; a count of ten or more follows by extension, no source found giving one.
+_JA_LETTER_NAMES = {
+    "A": "エー", "B": "ビー", "C": "シー", "D": "ディー", "E": "イー", "F": "エフ", "G": "ジー", "H": "エイチ", "I": "アイ",
+    "J": "ジェー", "K": "ケー", "L": "エル", "M": "エム", "N": "エヌ", "O": "オー", "P": "ピー", "Q": "キュー", "R": "アール",
+    "S": "エス", "T": "ティー", "U": "ユー", "V": "ブイ", "W": "ダブリュー", "X": "エックス", "Y": "ワイ", "Z": "ゼット",
+}
+_JA_ENGLISH_ONES = ("", "ワン", "ツー", "スリー", "フォー", "ファイブ", "シックス", "セブン", "エイト", "ナイン")
+_JA_ENGLISH_TEENS = ("テン", "イレブン", "トゥエルブ", "サーティーン", "フォーティーン", "フィフティーン", "シックスティーン",
+                     "セブンティーン", "エイティーン", "ナインティーン")
+_JA_ENGLISH_TENS = ("", "", "トゥエンティ", "サーティ", "フォーティ", "フィフティ", "シックスティ", "セブンティ", "エイティ",
+                    "ナインティ")
+
+
+def _ja_english_number(n):
+    """`n`, from 1 to 999, as an English numeral in katakana (トゥエンティワン); larger, as Japanese reads it."""
+    if n >= 1000:
+        return Convert(n)
+    hundreds, rest = divmod(n, 100)
+    words = _JA_ENGLISH_ONES[hundreds] + "ハンドレッド" if hundreds else ""
+    if 10 <= rest < 20:
+        words += _JA_ENGLISH_TEENS[rest - 10]
+    elif rest:
+        words += _JA_ENGLISH_TENS[rest // 10] + _JA_ENGLISH_ONES[rest % 10]
+    return words
+
+
 def read_numbers_ja(text):
     """Numbers, with their counters and units, written as pyopenjtalk reads them, in hiragana: "12月19日" as
     じゅーにがつ じゅー く にち, "12時15分" as じゅー に じ じゅー ご ふん, "1,000円" as せん えん, "9.81" as
@@ -354,6 +383,9 @@ def read_numbers_ja(text):
     own phonemes. An ISO date is first written as a Japanese one, a clock time with 時 and 分, and ℃ as 度; a phone
     number is read digit by digit, and a range's mark between numbers as から ("3〜5人": さん から ご にん).
     """
+    # Before the numbers. A two-letter symbol's names run together, as katakana do (エヌエー), a hyphen being no pause.
+    text = read_formulas(text, lambda c: _JA_LETTER_NAMES[c.upper()], _ja_english_number, joiner="")
+
     def iso(m):
         return f"{int(m.group(1))}年{int(m.group(2))}月{int(m.group(3))}日"
 
