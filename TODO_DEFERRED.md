@@ -7,7 +7,7 @@ blocks it.
 
 ## Finnish: foreign names read by Finnish rules
 
-*Cluster: misaki · Cost: M · Gate: a listening check first · Filed: 2026-12-21*
+*Cluster: misaki · Cost: M · Gate: the listening check, and the corrected table · Filed: 2026-12-21*
 
 espeak's Finnish reads a foreign name letter by letter, by Finnish rules, and no dictionary comes before it as UniDic
 does for Japanese: "Jakarta" *jakarta*, "John" *john* with its *h*, "George" *ge-or-ge*, "Chicago" *khikago*.
@@ -30,6 +30,23 @@ without English may approximate further, "Chicago" as *tsikago* or even *tsikako
   (*ts*, *tš*, *dš*), spliced in as German's pronunciation overrides are. *ʧ* is preferred; if the model has lost it,
   *ts* is fine for a first version ("Chicago" *tsikago*). Until then, "Jakarta" with a Finnish *j*
   is acceptable; its *dʒ* would be nice to have.
+
+The plan, agreed 2026-12-21:
+
+- **The table is in Finnish respelling**, as `data/fi_readings.tsv` is for abbreviations: `Chicago` *tšikago*. espeak's
+  Finnish reads *tš*, *š* and *dž* as `tʃ`, `ʃ` and `dʒ`, so the respelling reaches the English sounds.
+  - **Rows only where espeak goes wrong.** Boston, Dallas and Denver read correctly as written.
+  - **Neither English G2P nor rules.** misaki's English lexicon has Chicago as *shikaago*, which is not the target. A
+    rule like *ie* → *ii* would hit Finnish words (*tie*, *mies*).
+- **The new code is the match with a case ending**: a name takes its ending directly, with no colon (*Chicagoon*,
+  *Bostonissa*), so the name is matched at the start of a word, and espeak reads the ending.
+- **The first block is the largest US and UK cities.** A draft, with espeak's reading beside each proposed
+  respelling, is being corrected by the maintainer. Corrected so far: *njuu-joork*, *siättle*, *hjuuston*, *fiiniks*,
+  *vošington* (or *wošington*: espeak reads *w* as *v*, so both give the same), *edinböörg*. People's names and brands
+  can follow in the same table.
+- **espeak turns a word-final *-burg* into *-burj*** (`gettysburg` → `ɡˈetːysburj`, `pitsburg` too), though not
+  inflected (`gettysburgissa`) and not *edinböörg*. Gettysburg and Pittsburgh need a way around it: a respelling that
+  avoids it, or a row given in phonemes.
 
 ## A test text long enough to be chunked
 
