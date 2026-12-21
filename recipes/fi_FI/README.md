@@ -70,30 +70,39 @@ hours: LibriVox 3 readers and 15.3 h, VoxPopuli 13 speakers and 5.1 h, Common Vo
 
 ## Guidelines
 
-Kokkoro's [guidelines](../../README.md#guidelines) apply to anything trained with this recipe: no voice recognizable as
-a real person is made into a usable voice, or shipped. The model speaks with Kokoro's published voices. A voicepack made
-from one training speaker's clips, a **speaker voicepack**, is made only to calibrate measurements (a ceiling to
-compare the voices against), and is never shipped or published.
+Kokkoro's [guidelines](../../README.md#guidelines) apply to anything trained with this recipe. The model speaks with
+Kokoro's published voices.
 
 ## Choosing the speakers
 
 Which speakers train the model is decided by ear, and kept in a table, `configs/training_speakers.ods`, with one row
 per speaker: `source`, `speaker` (the dataset's own id), `gender`, `register`, `weight`, `hours`, `hours_basis`, and a
-`note`. The recipe ships it empty; fill it in for your data.
+`note`. The recipe ships it empty. For the release, the maintainer listened and an AI agent did the rest; the same
+split works for anyone, and the steps below are written so that an agent can follow them with its user.
 
-- **Find the candidates**, one clip each to listen to:
-  - Common Voice: every speaker with at least five minutes of validated clips.
-  - VoxPopuli: every speaker, by the clip that is clearest by a rough signal-to-noise estimate
-    (`voxpopuli_extract.py`).
-  - LibriVox: every reader, one clip **per book**: style follows the book as well as the reader.
-- **Listen for**:
-  - **Gender**, by ear: the datasets' labels are missing for some speakers and wrong for others, and VoxPopuli labels
-    each clip, not each speaker.
-  - **Register**: natural speech, reading aloud, or oratory. The release took speakers of a natural register or one
-    in between, none of the loud oratory.
-  - **Recording quality**: reverb, noise, pops, a chain that sounds too bright.
-- **Weigh** each chosen speaker (`weight`): how much more or less of them the mix should hold than their hours alone
-  would give. The release's weights were set by ear, from 0.5 to 1.5.
+The verdicts are the listener's. The agent makes the listening sets, records each verdict in the listener's own words
+(a notes file per source), turns the verdicts into the table by the rules below, and shows the table back for a check.
+
+1. **The candidates**, one clip each, as a listening set per source:
+   - **Common Voice**: every speaker with at least five minutes of validated clips (`cv_listen.py`).
+   - **VoxPopuli**: every speaker, by their clearest clip by a rough signal-to-noise estimate (`voxpopuli_extract.py`).
+   - **LibriVox**: every reader, one excerpt **per book**, since style follows the book as well as the reader
+     (`librivox_excerpts.py`).
+2. **The listener says, for each clip**:
+   - **Gender**, by ear. The datasets' labels are missing for some speakers and wrong for others, and VoxPopuli labels
+     each clip rather than each speaker.
+   - **Register**: natural, in between, or a loud oratory one.
+   - **Anything wrong with the recording**: reverb, noise, pops, clipping, a chain that sounds too bright.
+3. **The table**: a speaker goes in when its register is natural or in between, and nothing heard rules it out. The
+   release had no loud oratory. `hours` is the speaker's hours after the clip filter (stage 2 below) for LibriVox and
+   VoxPopuli, and Common Voice's validated hours, which `hours_basis` records.
+4. **The weights**, once the training set exists (stage 5): `speaker_listen.py` makes a set of one clip per speaker at
+   the set's common level, and the listener's verdicts become each speaker's `weight`:
+   - **1.5**: great audio and a nice voice.
+   - **0.5**: reverb, poor audio, or a loud oratory sample.
+   - **1** otherwise.
+
+   A weight says how much more or less of a speaker the mix (stage 6) holds than their hours alone would give.
 
 ## The stages
 
@@ -132,8 +141,10 @@ VoxPopuli needs two more steps, its transcripts being edited rather than verbati
 
 - **Its text is chosen** (`text_referee.py`) between the official transcript and Whisper's, whichever is closer to what
   wav2vec2 heard; a tie keeps the official one.
-- **Clips whose last word is cut off** are dropped (`edge_check.py`, then `clip_filter.py --last-word-logp -4.5`): every
-  last word that fit the audio worse than −7 was cut off by the clip's end, half of those between −4 and −7, none above.
+- **Clips whose last word is cut off** are dropped. `edge_check.py` scores how well each clip's last word fits the
+  audio, as a log-probability, and `clip_filter.py --last-word-logp -4.5` drops every clip scoring below −4.5. The
+  cutoff was set by listening to VoxPopuli clips across the range of scores: every clip scoring below −7 had its last
+  word cut off by the clip's end; between −4 and −7, one of the two heard; above −4, none.
 
 ### 3. Trimming
 
@@ -162,23 +173,38 @@ The text each clip is phonemized from, as Kokkoro's Finnish G2P reads at inferen
   clip), which evens out microphones while keeping the rise and fall between sentences of one reading; peaks kept below
   −1 dB full scale.
 - **With a high shelf** for a speaker whose recording chain sounds too bright: `eq_match.py` fits the shelf against the
-  other speakers and makes a blind A/B set to hear it, and `configs/speaker_eq.json` lists it. The release had two.
+  other speakers and makes a blind A/B set to hear it, and `configs/speaker_eq.json` lists it. Two of the release's
+  speakers needed one.
 
 ### 6. The mix
 
-How much of each speaker an epoch holds, by temperature sampling within each gender: speaker *i* gets the share
-*w<sub>i</sub> h<sub>i</sub><sup>α</sup>* / Σ *w<sub>j</sub> h<sub>j</sub><sup>α</sup>* of the gender's time, *h*
-being its hours and *w* its weight, each gender the smaller gender's total. `mix_table.py` prints the shares for
-several α; `mix_sample.py` draws the mix. The release: α = 0.7, no clip used more than three times; 15.6 hours an epoch,
+How much of each speaker an epoch holds:
+
+- **The genders get equal time.** Each epoch holds as many hours of women as of men: as many as the gender with fewer
+  hours has in all. The other gender's clips are subsampled.
+- **Within a gender, by temperature sampling**: speaker *i* gets the share
+  *w<sub>i</sub> h<sub>i</sub><sup>α</sup>* / Σ *w<sub>j</sub> h<sub>j</sub><sup>α</sup>* of the gender's time, *h*
+  being its hours and *w* its weight. With α = 1 each speaker gets time in proportion to their hours; below 1, the
+  speakers with few hours get more than their proportion, and those with many get less.
+
+`mix_table.py` prints the shares for several α; `mix_sample.py` draws the mix. The release: α = 0.7, no clip used more
+than three times. That evens out the sources too: LibriVox's three readers hold 59% of the set's hours, and 50% of an
+epoch's, Common Voice 21% and 33%. 15.6 hours an epoch,
 of the set's 26.0.
 
 ### 7. StyleTTS 2's lists
 
 `styletts_lists.py` phonemizes the training text with espeak-ng's Finnish, a hyphenated word stressed as a compound,
-and writes the training and validation lists (two clips per speaker held back), and the out-of-distribution texts
-Stage 2 reads (`ood_texts.py`: Common Voice sentences no clip of the set reads). On text whose numbers are already
+and writes the training and validation lists (two clips per speaker held back). On text whose numbers are already
 written out, as the training text's are, this is what Kokkoro's Finnish G2P writes. *(To be checked when the script
 moves.)*
+
+It also writes the **out-of-distribution (OOD) texts**, from `ood_texts.py`: Common Voice sentences that no clip of the
+set reads. They are for Stage 2's joint training: on half its steps, the model speaks one of these sentences, which has
+no recording of its own, and a discriminator built on a speech model (WavLM) learns to tell that synthesized speech
+from the training set's real recordings, while the model learns to make it indistinguishable. That teaches the model to
+speak text unlike its training sentences as well as it reproduces the recordings. The
+release turned joint training off (below), so it did not use them; StyleTTS 2 still requires the file.
 
 ## Training
 
@@ -189,14 +215,16 @@ was trained with that fix.
 continues it, and `stop_after_epoch.sh` stops a run after a given epoch.
 
 - **Stage 1**: 10 epochs at batch 4, from the German base (`configs/stage1.yml`).
-- **Stage 2**: 8 epochs at batch 3, saving every epoch, **without joint training** (`configs/stage2.yml`:
-  `joint_epoch` past the last epoch). StyleTTS 2's joint training, with the speech-language-model adversary, made the
-  voices metallic or warbly every time it was tried, at several settings; without it the voices stayed clean.
+- **Stage 2**: 8 epochs at batch 3, saving every epoch, **without joint training**. StyleTTS 2's joint training is its
+  adversarial part: the waveform discriminators, and the speech-model discriminator that reads the OOD texts. It made
+  the voices metallic or warbly every time it was tried, at several settings; without it the voices stayed clean, and
+  Stage 2 trains on the reconstruction losses alone (mel spectrogram, speech-model features, duration, pitch, energy).
+  - **`joint_epoch`** in the config is the Stage 2 epoch, counted from 0, from which joint training runs. The release
+    sets it to 999, past any epoch the run reaches, so it never starts (`configs/stage2.yml`).
 - **Learning rates** as kikiri-tts's German fine-tune: 1e-4, PL-BERT 1e-5. No diffusion model (`lambda_diff: 0`),
   Kokoro having none.
 
-The release ran Stage 2 in resumed parts, epochs 1–3, 4, 5–7 and 8, with the same settings; one run of eight epochs is
-the same schedule, though not bit for bit the same run.
+The release ran Stage 2 in resumed parts, epochs 1–3, 4, 5–7 and 8, with the same settings: one run of eight epochs.
 
 ## Choosing the epoch, and the model file
 
@@ -209,7 +237,6 @@ or warbly sound, and for pacing. The release takes epoch 6 for most voices, and 
 - **Kokoro's voices** need nothing done: their voicepacks load unchanged with the Finnish model, which inherits
   Kokoro-82M's style space by way of the German base.
 - **A voicepack from clips**: `tools/extract_voicepack.py` (kikiri-tts's) runs the style encoders over a set of clips
-  and averages them. Within the [guidelines](#guidelines): a voicepack of a training speaker is a speaker voicepack,
-  for calibration only.
+  and averages them, within the [guidelines](#guidelines).
 - **Blends**: a voicepack averaged over clips of several speakers of one gender (`blend_clips.py`) is a voice of no
   one in particular. The release tried them; they were warbly at every epoch heard, and none is shipped.
