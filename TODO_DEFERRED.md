@@ -74,6 +74,16 @@ The plan, agreed 2026-12-21:
     *wan-ap -sienen*, as in English (now *yksi uu-pee*; *wan-up* is heard too, but English needs no special case);
     *1P* and *2P* are *ykköspelaaja* and *kakkospelaaja*, inflected (*1P:n vuoro*, *ykköspelaajan vuoro*; now
     *yksi pee:än*, the colon left in the phonemes).
+- **A rule for *ch***, proposed 2026-12-23 and being reviewed: espeak's Finnish reads every *ch* as *kh*, which is right
+  for almost nothing. Checked against the 112 *ch* lemmas of Kotus's *Nykysuomen sanalista* (CC BY 4.0) and the 56 *ch*
+  tokens of Common Voice's Finnish sentences:
+  - ***tš* by default**, anywhere in a word: *chili*, *chips*, *ketchup*, *sandwich*, *nacho*, and names (*Chile*,
+    *Chicago*, *Chávez*).
+  - **By spelling**: *cch* → *kk* (*gnocchi*, *zucchini*), *chr* → *kr* (*Christer*), *sch* → *š* (*kitsch*,
+    *schäfer*), *tech* → *tek* (*hi-tech* *haitek*).
+  - **Rows for the rest**, most of them French with *š* (*chanson*, *charmi*, *chic*, *quiche*, *crème fraîche* *kreem
+    freiš*, *château-* *šatoo-*), and *chianti*, *Machiavelli* with *k*, *sacher* *dzahher*, *chorizo* *khoridzo*,
+    *voucher* *vouššer*. A row taken from Kotus's list carries its attribution.
 - **espeak turns a word-final *-burg* into *-burj*** (`gettysburg` → `ɡˈetːysburj`, `pitsburg` too), though not
   inflected (`gettysburgissa`) and not *edinböörg*. Gettysburg and Pittsburgh need a way around it: a respelling that
   avoids it, or a row given in phonemes.
