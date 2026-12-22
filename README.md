@@ -94,7 +94,8 @@ For Finnish, `lang_code="fi"`, with any of Kokoro's voices. For German, `lang_co
 `df_victoria` or `dm_martin`.
 
 A pipeline can read one language with another's models: `KPipeline(lang_code="a", accent="fi")` speaks English with a
-Finnish accent.
+Finnish accent. The Finnish models read English fast; `speed=0.9` in the call (`-s 0.9` in the CLI) sounds best, and
+slower sounds artificial.
 
 Models and voices download when they are first used. To fetch everything some languages can need in one go, say at
 install time, rather than when a voice is first heard:
