@@ -71,7 +71,7 @@ The plan, agreed 2026-12-21:
     (*proo gradu*). espeak's Finnish reads it short (`prˈo`). A word rather than a name, so a row matched as a
     whole word, with its case endings, not as the start of one (*profiili*).
   - **Tokens with a digit**, a different mechanism, nearer `fi_readings.tsv`'s reading and stem: *1UP-sienen* is
-    *wan-up -sienen*, the *one* in English and the *up* as written, which is how a Finn says it (now *yksi uu-pee*);
+    *wan-ap -sienen*, as in English (now *yksi uu-pee*; *wan-up* is heard too, but English needs no special case);
     *1P* and *2P* are *ykköspelaaja* and *kakkospelaaja*, inflected (*1P:n vuoro*, *ykköspelaajan vuoro*; now
     *yksi pee:än*, the colon left in the phonemes).
 - **espeak turns a word-final *-burg* into *-burj*** (`gettysburg` → `ɡˈetːysburj`, `pitsburg` too), though not
