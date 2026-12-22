@@ -50,7 +50,8 @@ The plan, agreed 2026-12-21:
 - **The first block is the largest US and UK cities**, 88 of them, reviewed by the maintainer (2026-12-23): *nyy-joork*,
   *siättle*, *hjuuston*, *fiiniks*, *vošington* (or *wošington*: espeak reads *w* as *v*), *edinböörg*, *keimbridž*,
   *pittsböörg*, *haliwuud*, *njyykäsl* (*njyy*, less Finnish-ized than New York's *nyy*), and so on. A British name
-  read unlike its spelling is approximated from the British reading: *lester*, *noritš*. Open: Gettysburg's
+  read unlike its spelling is approximated from the British reading: *lester*, *noritš*, *grenitš*, *worik*, *gloster*,
+  *wuster*. Open: Gettysburg's
   respelling. People's names, brands and places beyond the US and UK can follow in the same table: Jakarta is
   *džakarta*.
   - **A *-ville* is read as written, with no silent end** (*džäksonville*, *näšville*, *luuisville*): a rule, not rows.
