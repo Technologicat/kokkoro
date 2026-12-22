@@ -93,8 +93,10 @@ The plan, agreed 2026-12-21:
     freiš*, *château-* *šatoo-*), and *chianti*, *Machiavelli* with *k*, *sacher* *dzahher*, *chorizo* *khoridzo*
     (a real `z`, as in Arizona), *voucher* *vouššer*. A row taken from Kotus's list carries its attribution.
   - **German names borrow German's *ch***, `x` and `ç` (*Bach*, *Sacher*, *Kirchhoff*, *Heinrich*; the maintainer,
-    2026-12-23), and *Sacher* takes the `z` route too. Neither sound is reached by respelling; whether the model says
-    them is for a listen.
+    2026-12-23), and *Sacher* takes the `z` route too. By ear: `x`, given as phonemes, is clearer than a respelled
+    *h* (*Bach*); `ç` is not worth it, the respelled *h* serving (*Kirchhoff*, *Heinrich*) where `ç` after *r* grows a
+    vowel (*kirihoffin*). Two prosody findings from the same listen, not yet looked into: *sacherkakkua* is stressed
+    as if *zach HERKAKKUA*, and a name ending in *h* runs into a following *h* (*Heinrich Heine*, *hainrihaine*).
 - **espeak turns a word-final *-burg* into *-burj*** (`gettysburg` → `ɡˈetːysburj`, `pitsburg` too), though not
   inflected (`gettysburgissa`) and not after a long vowel (*edinböörg*, *pittsböörg*). Gettysburg, read as written,
   needs a way around it: a respelling that avoids it, or a row given in phonemes.
