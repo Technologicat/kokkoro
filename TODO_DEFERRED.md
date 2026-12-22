@@ -47,10 +47,15 @@ The plan, agreed 2026-12-21:
     rule like *ie* → *ii* would hit Finnish words (*tie*, *mies*).
 - **The new code is the match with a case ending**: a name takes its ending directly, with no colon (*Chicagoon*,
   *Bostonissa*), so the name is matched at the start of a word, and espeak reads the ending.
-- **The first block is the largest US and UK cities.** A draft, with espeak's reading beside each proposed
-  respelling, is being corrected by the maintainer. Corrected so far: *njuu-joork*, *siättle*, *hjuuston*, *fiiniks*,
-  *vošington* (or *wošington*: espeak reads *w* as *v*, so both give the same), *edinböörg*, *keimbridž*. People's
-  names, brands and places beyond the US and UK can follow in the same table: Jakarta is *džakarta*.
+- **The first block is the largest US and UK cities**, 88 of them, reviewed by the maintainer (2026-12-23): *nyy-joork*,
+  *siättle*, *hjuuston*, *fiiniks*, *vošington* (or *wošington*: espeak reads *w* as *v*), *edinböörg*, *keimbridž*,
+  *pittsböörg*, *haliwuud*, *njyykäsl* (*njyy*, less Finnish-ized than New York's *nyy*), and so on. Open: Gettysburg's
+  respelling, and Norwich, whose British reading the maintainer is not sure of. People's names, brands and places
+  beyond the US and UK can follow in the same table: Jakarta is *džakarta*.
+  - **A *-ville* is read as written, with no silent end** (*džäksonville*, *näšville*, *luuisville*): a rule, not rows.
+  - **The English *th* (`θ`) is kept in some names** (*plimöth*, *portsmauth*, *baath*), and espeak's Finnish reads
+    *th* as *t* and *h*, so `θ` needs the same way past espeak as `z`. The model's vocabulary has both; whether it
+    still says `θ` is for a listen.
 - **Beyond places: IT and gaming vocabulary** (the maintainer's examples, 2026-12-21, for the table and for discussion):
   - **Already right**: *cache* as *kakhe* (*cachemissiltä*, *kakhemissiltä*: espeak's *ch* as *kh* is right here),
     *Linux* *linuks*, *Nintendo*, a Japanese name, as written.
@@ -85,8 +90,8 @@ The plan, agreed 2026-12-21:
     freiš*, *château-* *šatoo-*), and *chianti*, *Machiavelli* with *k*, *sacher* *dzahher*, *chorizo* *khoridzo*,
     *voucher* *vouššer*. A row taken from Kotus's list carries its attribution.
 - **espeak turns a word-final *-burg* into *-burj*** (`gettysburg` → `ɡˈetːysburj`, `pitsburg` too), though not
-  inflected (`gettysburgissa`) and not *edinböörg*. Gettysburg and Pittsburgh need a way around it: a respelling that
-  avoids it, or a row given in phonemes.
+  inflected (`gettysburgissa`) and not after a long vowel (*edinböörg*, *pittsböörg*). Gettysburg, read as written,
+  needs a way around it: a respelling that avoids it, or a row given in phonemes.
 
 ## A test text long enough to be chunked
 
