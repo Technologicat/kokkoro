@@ -82,9 +82,12 @@ The plan, agreed 2026-12-21:
     *wan-ap -sienen*, as in English (now *yksi uu-pee*; *wan-up* is heard too, but English needs no special case);
     *1P* and *2P* are *ykköspelaaja* and *kakkospelaaja*, inflected (*1P:n vuoro*, *ykköspelaajan vuoro*; now
     *yksi pee:än*, the colon left in the phonemes).
-- **A rule for *ch***, proposed 2026-12-23 and being reviewed: espeak's Finnish reads every *ch* as *kh*, which is right
-  for almost nothing. Checked against the 112 *ch* lemmas of Kotus's *Nykysuomen sanalista* (CC BY 4.0) and the 56 *ch*
-  tokens of Common Voice's Finnish sentences:
+- **A rule for *ch***, agreed 2026-12-23: espeak's Finnish reads every *ch* as *kh*, which is right for almost
+  nothing. Checked against the 112 *ch* lemmas of Kotus's *Nykysuomen sanalista* (CC BY 4.0), each reviewed by the
+  maintainer, and the 56 *ch* tokens of Common Voice's Finnish sentences. The rule gives the right *ch*; many words
+  still want a row for their vowels (*chat* *tšät*, *sandwich* *sändwitš*, *franchising* *fräntšaising*, *zucchini*
+  *zukkiini*, *Chile* *tšiile*), and seven are words the maintainer does not know (*abachi*, *chia*, *cherimoya*…):
+  those stay with the rule.
   - ***tš* by default**, anywhere in a word: *chili*, *chips*, *ketchup*, *sandwich*, *nacho*, and names (*Chile*,
     *Chicago*, *Chávez*).
   - **By spelling**: *cch* → *kk* (*gnocchi*, *zucchini*), *chr* → *kr* (*Christer*), *sch* → *š* (*kitsch*,
