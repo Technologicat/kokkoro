@@ -54,6 +54,10 @@ The plan, agreed 2026-12-21:
   *wuster*. Open: Gettysburg's
   respelling. People's names, brands and places beyond the US and UK can follow in the same table: Jakarta is
   *džakarta*.
+  - **Country names**, from CLDR's Finnish names, reviewed by the maintainer (2026-12-23): most are Finnish words and
+    read right; the rest want rows, mostly long vowels (*fäärsaaret*, *gröönlanti*, *martiniik*), *gu* as *g*
+    (*ginea*), and a real `z` (*kazakstan*, *uzbekistan*, *ažerbaidžan*). Some keep a Finnish reading of the letters,
+    *h* and all (*bhutan*, *lesotho*, *thaimaa*), as espeak already gives them.
   - **A *-ville* is read as written, with no silent end** (*džäksonville*, *näšville*, *luuisville*): a rule, not rows.
   - **The English *th* (`θ`) is kept in some names, by row**: espeak's Finnish reads *th* as *t* and *h*, so `θ`
     takes the same way past espeak as `z`. By ear (2026-12-23), the model says it: Bath needs it (*baath* loses its
