@@ -55,9 +55,10 @@ The plan, agreed 2026-12-21:
   respelling. People's names, brands and places beyond the US and UK can follow in the same table: Jakarta is
   *džakarta*.
   - **A *-ville* is read as written, with no silent end** (*džäksonville*, *näšville*, *luuisville*): a rule, not rows.
-  - **The English *th* (`θ`) is kept in some names** (*plimöth*, *portsmauth*, *baath*), and espeak's Finnish reads
-    *th* as *t* and *h*, so `θ` needs the same way past espeak as `z`. The model's vocabulary has both; whether it
-    still says `θ` is for a listen.
+  - **The English *th* (`θ`) is kept in some names, by row**: espeak's Finnish reads *th* as *t* and *h*, so `θ`
+    takes the same way past espeak as `z`. By ear (2026-12-23), the model says it: Bath needs it (*baath* loses its
+    *h*), Portsmouth is better with it, and Plymouth is better as *plimöth*, read by espeak.
+  - **`w` is not needed**: espeak reads a respelling's *w* as *v*, which sounds as natural (*haliwuud*, by ear).
 - **Beyond places: IT and gaming vocabulary** (the maintainer's examples, 2026-12-21, for the table and for discussion):
   - **Already right**: *cache* as *kakhe* (*cachemissiltä*, *kakhemissiltä*: espeak's *ch* as *kh* is right here),
     *Linux* *linuks*, *Nintendo*, a Japanese name, as written.
