@@ -91,6 +91,9 @@ The plan, agreed 2026-12-21:
   - **Rows for the rest**, most of them French with *š* (*chanson*, *charmi*, *chic*, *quiche*, *crème fraîche* *kreem
     freiš*, *château-* *šatoo-*), and *chianti*, *Machiavelli* with *k*, *sacher* *dzahher*, *chorizo* *khoridzo*
     (a real `z`, as in Arizona), *voucher* *vouššer*. A row taken from Kotus's list carries its attribution.
+  - **German names borrow German's *ch***, `x` and `ç` (*Bach*, *Sacher*, *Kirchhoff*, *Heinrich*; the maintainer,
+    2026-12-23), and *Sacher* takes the `z` route too. Neither sound is reached by respelling; whether the model says
+    them is for a listen.
 - **espeak turns a word-final *-burg* into *-burj*** (`gettysburg` → `ɡˈetːysburj`, `pitsburg` too), though not
   inflected (`gettysburgissa`) and not after a long vowel (*edinböörg*, *pittsböörg*). Gettysburg, read as written,
   needs a way around it: a respelling that avoids it, or a row given in phonemes.
