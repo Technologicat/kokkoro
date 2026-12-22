@@ -89,7 +89,7 @@ The plan, agreed 2026-12-21:
   - **By spelling**: *cch* → *kk* (*gnocchi*, *zucchini*), *chr* → *kr* (*Christer*), *sch* → *š* (*kitsch*,
     *schäfer*), *tech* → *tek* (*hi-tech* *haitek*).
   - **Rows for the rest**, most of them French with *š* (*chanson*, *charmi*, *chic*, *quiche*, *crème fraîche* *kreem
-    freiš*, *château-* *šatoo-*), and *chianti*, *Machiavelli* with *k*, *sacher* *dzahher*, *chorizo* *khoridzo*,
+    freiš*, *château-* *šatoo-*), and *chianti*, *Machiavelli* with *k*, *sacher* *dzahher*, *chorizo* *khoridžo*,
     *voucher* *vouššer*. A row taken from Kotus's list carries its attribution.
 - **espeak turns a word-final *-burg* into *-burj*** (`gettysburg` → `ɡˈetːysburj`, `pitsburg` too), though not
   inflected (`gettysburgissa`) and not after a long vowel (*edinböörg*, *pittsböörg*). Gettysburg, read as written,
