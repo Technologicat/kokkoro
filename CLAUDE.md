@@ -117,6 +117,8 @@ joint footer `—*Technologicat & Claude Opus 5.5*`. No link to the Claude Code 
    example configs and a manual for each. The plan, with the scripts sorted into recipe, tools and workbench-only, is
    in the workbench's `briefs/monorepo.md`; read it first.
    - **The guide is drafted**: `recipes/fi_FI/README.md` (2026-12-21), the scripts named as they will be.
+   - **The scripts are not published yet**: paused for 1.2.0, and resumed after it (2026-12-23), beside 1.3.0's
+     work.
 
 Word tokens (`Result.tokens`) are done for English, Finnish, German and Japanese, the languages the maintainer can
 listen to. Raven needs them: lipsync takes their phonemes and times, and subtitle timing matches their text. Spanish,

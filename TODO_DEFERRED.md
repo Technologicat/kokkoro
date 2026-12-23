@@ -30,6 +30,11 @@ The maintainer's, 2026-12-23:
 
 *Cluster: misaki · Cost: M · Gate: after 1.2.0; for 1.3.0 · Filed: 2026-12-23*
 
+**Start with a survey, not a format** (the maintainer, 2026-12-23): whether one format makes sense at all, given what
+is known so far. Languages differ in structure, so their tables may want different columns: Finnish's for its many
+cases (a stem, a strong grade, harmony) are Finnish's anyway. What makes sense in any case is three tables per
+language, with the roles below; their columns may differ by language.
+
 Each language keeps its tables in a format of its own: Finnish its readings and expansions (`fi_readings.tsv`,
 `fi_expansions.tsv`), Japanese its readings in katakana (`ja_readings.tsv`), German its phonetic overrides
 (`de_overrides.json`, phonemes past espeak). Three kinds of table, then, each wanted by every language: **readings**
