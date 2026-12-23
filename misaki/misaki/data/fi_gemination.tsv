@@ -38,6 +38,7 @@ aukile	yes	yes
 autere	yes	yes
 avanne	yes	yes
 avuste	yes	yes
+chenille	no	no
 cum laude	no	no
 deekikselle	yes	no
 edelle	yes	no
@@ -64,6 +65,7 @@ ettone	yes	yes
 etäälle	yes	no
 eväste	yes	yes
 ex tempore	no	no
+farfalle	no	no
 file	yes	yes
 framille	yes	no
 haarake	yes	yes
@@ -75,6 +77,7 @@ haje	yes	yes
 hajuste	yes	yes
 hake	yes	yes
 hakoteille	yes	no
+halinalle	no	no
 halme	yes	yes
 hame	yes	yes
 haminoille	yes	no
@@ -235,6 +238,7 @@ kaiverre	yes	yes
 kaje	yes	yes
 kale	yes	yes
 kalke	yes	yes
+kalle	no	no
 kalske	yes	yes
 kaluste	yes	yes
 kampe	yes	yes
@@ -271,6 +275,7 @@ kehitteille	yes	no
 kehyste	yes	yes
 kekkale	yes	yes
 kekäle	yes	yes
+kellokalle	no	no
 kelluke	yes	yes
 kellute	yes	yes
 kerake	yes	yes
@@ -504,6 +509,7 @@ mauste	yes	yes
 mehuste	yes	yes
 melske	yes	yes
 meritse	yes	no
+messikalle	no	no
 mielipide	yes	yes
 mielle	yes	yes
 miete	yes	yes
@@ -536,6 +542,8 @@ märkile	yes	yes
 määre	yes	yes
 määrite	yes	yes
 möhkäle	yes	yes
+nakupelle	no	no
+nalle	no	no
 narske	yes	yes
 nauhoite	yes	yes
 neste	yes	yes
@@ -602,6 +610,7 @@ palle	yes	yes
 pallosille	yes	no
 palte	yes	yes
 panettone	no	no
+pappardelle	no	no
 partaalle	yes	no
 partavaahdoke	yes	yes
 parveke	yes	yes
@@ -611,6 +620,7 @@ pehmite	yes	yes
 pehmuste	yes	yes
 peite	yes	yes
 pelkiste	yes	yes
+pelle	no	no
 pelote	yes	yes
 penkere	yes	yes
 penne	no	no
@@ -656,11 +666,13 @@ pohjuste	yes	yes
 poikue	yes	yes
 poiste	yes	yes
 polanne	yes	yes
+polle	no	no
 polte	yes	yes
 polveke	yes	yes
 pore	yes	yes
 postite	yes	yes
 postitse	yes	no
+promille	no	no
 puhde	yes	yes
 puhdiste	yes	yes
 puhe	yes	yes
@@ -704,6 +716,7 @@ pörhölle	yes	no
 pörrölle	yes	no
 pöyhölle	yes	no
 pöytye	yes	yes
+quenelle	no	no
 raakile	yes	yes
 raape	yes	yes
 raaste	yes	yes
@@ -723,6 +736,7 @@ ranneke	yes	yes
 rannemmalle	yes	no
 rapse	yes	yes
 rasite	yes	yes
+ratatouille	no	no
 ratsaille	yes	no
 raudoite	yes	yes
 rauhoite	yes	yes
@@ -755,6 +769,7 @@ rokote	yes	yes
 rompe	yes	yes
 ropse	yes	yes
 rouhe	yes	yes
+rouille	no	no
 rouske	yes	yes
 rouste	yes	yes
 rove	yes	yes
@@ -833,6 +848,7 @@ silmäke	yes	yes
 silmävärve	yes	yes
 silote	yes	yes
 sinne	yes	no
+sirkuspelle	no	no
 sirote	yes	yes
 sirpale	yes	yes
 sirrille	yes	no
@@ -902,6 +918,7 @@ säyne	yes	yes
 sääde	yes	yes
 taakse	yes	no
 tae	yes	yes
+tagliatelle	no	no
 taide	yes	yes
 taipale	yes	yes
 taite	yes	yes
@@ -1043,6 +1060,7 @@ vastake	yes	yes
 vaste	yes	yes
 vastike	yes	yes
 vastine	yes	yes
+vaudeville	no	no
 vedike	yes	yes
 vehje	yes	yes
 velvoite	yes	yes

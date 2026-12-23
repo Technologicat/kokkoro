@@ -129,6 +129,10 @@ written as the em-dash, which Kokoro's vocabulary has: espeak drops both, and th
     (*olohuone*), from `data/fi_gemination.tsv`; which also lists those that do not, overriding espeak (*penne*).
   - An indeclinable in *-lle*, *-nne*, *-tse* or *-kse* (*lähelle*, *tänne*, *ohitse*, *taakse*), and *kyse* and
     *toiste*, from the same table.
+  - An allative, any word in *-lle* (`menin rannalle kävellen`), except:
+    - A nominative in *-lle* from the table (*nalle*, *farfalle*, *kellokalle*).
+    - A first name in *-lle* (*Ville*, *Isabelle*), from `data/fi_lle_names.tsv`. One that is a Finnish word too
+      (*Sille*: *sille*) is the name only when capitalized in the middle of a sentence.
 
   Not across punctuation. Before a clitic, the clitic's consonant is doubled instead (`huonekin`: *huonekkin*).
 
@@ -1054,29 +1058,60 @@ _GEMINATION_SUFFIXES = {w for w, (_, ends_compounds) in _GEMINATION.items()
                         if ends_compounds and len(w) >= GEMINATION_MIN_SUFFIX}
 
 
-def _geminates_after(word):
-    """Whether the next consonant after `word`, a word ending in *-e*, is said long: as the table says, or for a word
-    not in it, whether it is a compound of one that does."""
-    word = word.lower()
-    if word in _GEMINATION:
-        return _GEMINATION[word][0]
-    return any(word[k:] in _GEMINATION_SUFFIXES for k in range(1, len(word) - GEMINATION_MIN_SUFFIX + 1))
+def _load_lle_names():
+    """`data/fi_lle_names.tsv`, from DVV's first-name statistics (CC BY 4.0), by `scripts/make_fi_lle_names.py`:
+    a first name ending in *-lle*, lowercased -> whether it is a Finnish word too (*Sille*: *sille*)."""
+    with (importlib.resources.files(data) / "fi_lle_names.tsv").open(encoding="utf-8") as f:
+        return {r["name"].lower(): r["also_a_word"] == "yes" for r in csv.DictReader(f, delimiter="\t")}
+
+
+_LLE_NAMES = _load_lle_names()
+
+
+def _is_lle_name(word, sentence_initial):
+    """Whether `word`, ending in *-lle*, is a first name (*Ville*, *Aki-Ville*), a nominative: one that is a word too
+    only when capitalized in the middle of a sentence, *Sille annettiin* being the pronoun's allative."""
+    # A name that is also another name's allative (*Janelle*, of *Jane*) is read as the name: which it is, only the
+    # topic of the text can say, and the G2P is given a sentence at a time, the model speaking better so.
+    name = word.split("-")[-1]
+    if name.lower() not in _LLE_NAMES:
+        return False
+    return not _LLE_NAMES[name.lower()] or (name[:1].isupper() and not sentence_initial)
+
+
+def _geminates_after(word, sentence_initial=False):
+    """Whether the next consonant after `word`, a word ending in *-e*, is said long: as the table says; for a word in
+    *-lle* not in it, an allative, unless it is a first name; for any other, whether it is a compound of a word that
+    does."""
+    lowered = word.lower()
+    if lowered in _GEMINATION:
+        return _GEMINATION[lowered][0]
+    if lowered.endswith("lle"):
+        return not _is_lle_name(word, sentence_initial)
+    return any(lowered[k:] in _GEMINATION_SUFFIXES for k in range(1, len(lowered) - GEMINATION_MIN_SUFFIX + 1))
 
 
 # A word ending in *-e* with a clitic after it, which begins with a consonant.
 _CLITIC_RE = re.compile(r"(?<![\w-])(\w+e)(pa|pä|kin|kaan|kään|ko|kö|han|hän)(?!\w)", re.IGNORECASE)
 
 
+_SENTENCE_START_RE = re.compile(r"(?:^|[.!?…]\s+)$")
+
+
 def _geminate_clitics(text):
     """`text` with a clitic's consonant doubled after a word that geminates (*huonekin*: *huonekkin*)."""
-    return _CLITIC_RE.sub(lambda m: m.group(1) + m.group(2)[0] + m.group(2) if _geminates_after(m.group(1))
-                          else m.group(0), text)
+    def clitic(m):
+        sentence_initial = bool(_SENTENCE_START_RE.search(text[:m.start()]))
+        if _geminates_after(m.group(1), sentence_initial):
+            return m.group(1) + m.group(2)[0] + m.group(2)
+        return m.group(0)
+    return _CLITIC_RE.sub(clitic, text)
 
 
-def _geminating(word, token):
+def _geminating(word, token, sentence_initial):
     """Whether the next consonant after `word` is said long: a connegative verb (*usko* after *en*), a second person
-    singular imperative (*tule*), or a nominal the table says; never across punctuation, which is a pause. `token` is
-    spaCy's for the word, or None."""
+    singular imperative (*tule*), a word the table says, or an allative; never across punctuation, which is a pause.
+    `token` is spaCy's for the word, or None."""
     if not word or word[-1] in _PUNCTUATION:
         return False
     if token is not None:
@@ -1086,7 +1121,7 @@ def _geminating(word, token):
         if ("Imp" in morph.get("Mood") and "2" in morph.get("Person") and "Sing" in morph.get("Number")
                 and "Neg" not in morph.get("Polarity")):  # *älä* does not; the connegative after it does
             return True
-    return word.lower().endswith("e") and _geminates_after(word)
+    return word.lower().endswith("e") and _geminates_after(word, sentence_initial)
 
 
 # The first consonant of a word's phonemes, not long already (espeak's own gemination: `tːˈænne`).
@@ -1094,9 +1129,18 @@ _FIRST_CONSONANT_RE = re.compile(r"^([bdfɡhjklmnprstvʋŋʃʒθxçzw])(?!ː)")
 _LONG_FIRST_CONSONANT_RE = re.compile(r"^([bdfɡhjklmnprstvʋŋʃʒθxçzw])ː")
 
 
+def _not_geminating(word, sentence_initial):
+    """Whether `word` is known not to geminate, whatever espeak does after it: a word the table says does not
+    (*penne*), or a first name in *-lle* (*Isabelle*)."""
+    lowered = word.lower()
+    if lowered in _GEMINATION:
+        return not _GEMINATION[lowered][0]
+    return lowered.endswith("lle") and _is_lle_name(word, sentence_initial)
+
+
 def _geminated(words, per_word):
     """`per_word`, the phonemes of the normalized `words`, with each word's first consonant long where the word before
-    it geminates, and short where the table says it does not though espeak made it long (*penne*)."""
+    it geminates, and not where the word is known not to though espeak made it so (*penne*, *Isabelle*)."""
     doc = _parse(" ".join(words))
     starts, k = {}, 0
     for i, w in enumerate(words):
@@ -1110,14 +1154,17 @@ def _geminated(words, per_word):
     for i in range(len(words) - 1):
         if not out[i + 1]:
             continue
-        word = words[i].strip(_PUNCTUATION).lower()
+        word = words[i].strip(_PUNCTUATION)
         maybe_first = _FIRST_CONSONANT_RE.match(out[i + 1])
         # espeak geminates a stop on the next word (`tˈule tːˈænne`), and a continuant on this one (`tˈulel lˈæhelle`).
         already = maybe_first is not None and out[i].endswith(maybe_first.group(1))
-        if _geminating(words[i], tokens[i]) and not already:
+        sentence_initial = i == 0 or words[i - 1][-1:] in ".!?…"
+        if _geminating(words[i], tokens[i], sentence_initial) and not already:
             out[i + 1] = _FIRST_CONSONANT_RE.sub(r"\1ː", out[i + 1])
-        elif word in _GEMINATION and not _GEMINATION[word][0]:
+        elif _not_geminating(word, sentence_initial) and words[i][-1:] not in _PUNCTUATION:
             out[i + 1] = _LONG_FIRST_CONSONANT_RE.sub(r"\1", out[i + 1])
+            if already and word[-1:].lower() in _VOWELS:  # the consonant espeak added; the word ends in a vowel
+                out[i] = out[i][:-1]
     return out
 
 

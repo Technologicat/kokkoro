@@ -591,3 +591,39 @@ class TestGemination:
     ])
     def test_a_clitics_consonant_is_doubled(self, text, expected):
         check(text, expected)
+
+
+class TestAllativeGemination:
+    @pytest.mark.parametrize("text, said", [
+        ("Menin rannalle kävellen.", "rˈannalle kːˈævellen"),  # an allative
+        ("Annoin sille kirjan.", "sˈille kːˈirjan"),  # a pronoun's, though *Sille* is a name too
+        ("Sille kerrottiin.", "sˈille kːˈerrotːɪːn"),  # capitalized, but at the start of a sentence
+    ])
+    def test_an_allative_geminates(self, g2p, text, said):
+        assert said in g2p(text)[0], g2p(text)[0]
+
+    @pytest.mark.parametrize("text, said", [
+        ("Ville tuli kotiin.", "vˈille tˈulɪ"),  # a first name, a nominative
+        ("Aki-Ville tuli.", "tˈulɪ"),  # the last part of a hyphenated one
+        ("Isabelle tuli.", "ˈisabˌelle tˈulɪ"),  # a foreign one, where espeak geminated
+        ("Kysyin, ja Sille vastasi.", "sˈille vˈastasɪ"),  # capitalized in the middle of a sentence: the name
+        ("Kellokalle soi.", "kˈellokˌalle sˈoi"),  # a nominative in -lle from Kotus, espeak's own form undone
+    ])
+    def test_a_nominative_in_lle_does_not(self, g2p, text, said):
+        assert said in g2p(text)[0], g2p(text)[0]
+
+    def test_espeak_geminated_the_nominatives(self, g2p):
+        # Else the two tests above could pass with no override at all.
+        assert "tːˈulɪ" in g2p.espeak("Isabelle tuli.")[0]
+        assert "kˈellokˌalles" in g2p.espeak("Kellokalle soi.")[0]
+
+    def test_a_compound_of_an_allative_adverb_geminates(self):
+        from misaki.fi import _GEMINATION
+        assert "hyökkäyskannalle" not in _GEMINATION  # *kannalle*, not *nalle*, is the word it ends in
+
+    @pytest.mark.parametrize("text, expected", [
+        ("Rannallekin tuli väkeä.", "Rannallekkin tuli väkeä."),
+        ("Villekin tuli.", "Villekin tuli."),
+    ])
+    def test_before_a_clitic(self, text, expected):
+        check(text, expected)

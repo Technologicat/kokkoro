@@ -13,6 +13,10 @@ The table has a row per word ending in *-e* whose next word's first consonant is
 - Its indeclinables (class 99) in *-lle*, *-nne*, *-tse* and *-kse* (*lähelle*, *tänne*, *ohitse*, *taakse*).
 - Two more by ear, *kyse* and *toiste*.
 
+A word ending in *-lle* is otherwise taken for an allative, which geminates (*rannalle kävellen*), so there is a row
+per nominative in *-lle* that does not (*nalle*, *farfalle*), and per Kotus compound of one (*kellokalle*); these are
+matched as whole words, a compound of *nalle* being rarer than an allative in *-nnalle*.
+
 The nominals may also end a compound (`ends_compounds`), a word not in the table that ends in one of four letters or
 more being taken for a compound of it (*olohuone*). So there is also a row per word that ends in one but inflects
 otherwise (*penne*), saying it does not geminate: every other Kotus lemma ending in *-e* that ends in one, outside
@@ -55,6 +59,15 @@ def main(source, target):
                       if r["Hakusana"] not in nominals | words
                       and _class(r) not in ("", *COMPOUND_CLASSES, NONSTANDARD_CLASS)
                       and any(r["Hakusana"].endswith(s) and r["Hakusana"] != s for s in suffixes)}
+    # Nominatives in -lle, which are not allatives, and Kotus's compounds of them.
+    lle = {r["Hakusana"] for r in rows if r["Hakusana"].endswith("lle")
+           and _class(r) not in ("", *GEMINATING_CLASSES, INDECLINABLE_CLASS, *COMPOUND_CLASSES, NONSTANDARD_CLASS)}
+    # A compound is of the longest word it ends in: *hyökkäyskannalle* of *kannalle*, which geminates, not of *nalle*.
+    def longest_end(word, candidates):
+        return max((len(w) for w in candidates if word.endswith(w) and word != w), default=0)
+    lle |= {r["Hakusana"] for r in rows if _class(r) == ""
+            and longest_end(r["Hakusana"], lle) > longest_end(r["Hakusana"], nominals | words)}
+    not_geminating |= lle - nominals - words
     table = ([(w, "yes", "yes") for w in nominals] + [(w, "yes", "no") for w in words]
              + [(w, "no", "no") for w in not_geminating])
     with open(target, "w", encoding="utf-8", newline="") as f:

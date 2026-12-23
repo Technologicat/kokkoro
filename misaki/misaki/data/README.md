@@ -64,6 +64,24 @@ regenerate it rather than editing it by hand.
 A word not in the table geminates if it ends in a word whose `ends_compounds` is `yes`, of four letters or more
 (`olohuone`).
 
+It also lists the nominatives ending in *-lle* that do not geminate (`nalle`, `kellokalle`), a word in *-lle* being
+otherwise taken for an allative, which does.
+
 Contains data from *Nykysuomen sanalista*, © Kotimaisten kielten keskus (Kotus), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
 <https://kotus.fi/sanakirjat/kielitoimiston-sanakirja/nykysuomen-sana-aineistot/nykysuomen-sanalista/>.
+
+## `fi_lle_names.tsv`
+
+The first names that end in *-lle* (`Ville`, `Isabelle`), which are nominatives, so that the G2P does not take them for
+allatives, after which the next consonant is said long. Made from DVV's first-name statistics by
+`scripts/make_fi_lle_names.py`; regenerate it rather than editing it by hand.
+
+| Column | What |
+|---|---|
+| `name` | a first name, the last part of a hyphenated one (`Ville` of `Aki-Ville`) |
+| `also_a_word` | `yes` if it is a Finnish word too (`Sille`: *sille*, the allative of *se*), as found in Common Voice's Finnish sentences; such a name is read as one only when capitalized in the middle of a sentence |
+
+Contains data from DVV's first-name statistics, *Väestötietojärjestelmän suomalaisten nimiaineistot*, © Digi- ja
+väestötietovirasto (DVV), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+<https://www.avoindata.fi/data/en/dataset/none/resource/08c89936-a230-42e9-a9fc-288632e234f5>.

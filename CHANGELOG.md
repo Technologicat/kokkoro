@@ -11,6 +11,7 @@
 - **Finnish stresses the negation verb** (*en*, *ei*, …), which the model ran into the word after it.
 - **Finnish geminates at word boundaries** (*rajageminaatio*): the next consonant is said long where Finnish says it so, which espeak did only after a few words.
   - After a connegative verb (*en usko sitä*: *uskos sitä*), a second person singular imperative (*tule tänne*), a nominal in *-e* such as *huone* (*huone kylmeni*: *huonekkylmeni*), and an adverb such as *tänne* or *lähelle*, from Kotus's word list.
+  - After an allative (*menin rannalle kävellen*), but not after a first name in *-lle* (*Ville*, *Isabelle*), from DVV's list of names.
   - Before a clitic, the clitic's consonant doubled (*huonekin*: *huonekkin*).
 
 ## 1.1.0 — *[Kielelleni kerkiävät](https://fi.wikisource.org/wiki/Kalevala_-_Ensimm%C3%A4inen_runo)* — 2026-12-21
