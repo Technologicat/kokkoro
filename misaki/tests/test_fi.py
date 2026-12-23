@@ -541,3 +541,44 @@ class TestSaidAfterEspeak:
     def test_a_secondary_stress_on_it_is_made_primary(self, g2p):
         assert g2p.espeak("Emme tienneet.")[0].startswith("ˌemme"), "espeak no longer gives emme a secondary stress"
         assert g2p("Emme tienneet.")[0].startswith("ˈemme "), g2p("Emme tienneet.")[0]
+
+
+class TestGemination:
+    @pytest.mark.parametrize("text, said", [
+        ("En usko sitä.", "ˈusko sːˈitæ"),  # after a connegative
+        ("Älä tee sitä.", "tˈeː sːˈitæ"),  # after the connegative, not after *älä*
+        ("Huone kaatui.", "hˈuone kːˈaːtui"),  # after a nominal of class 48
+        ("Olohuone kaatui.", "kːˈaːtui"),  # a compound of one, not in the table
+        ("Askare kesti.", "kːˈestɪ"),  # class 49
+    ])
+    def test_the_next_consonant_is_long(self, g2p, text, said):
+        assert said in g2p(text)[0], g2p(text)[0]
+
+    @pytest.mark.parametrize("text, said", [
+        ("Älä tee sitä.", "ˈælæ tˈeː"),  # *älä* itself does not geminate
+        ("Sinä tulet tänne.", "tˈulet tˈænne"),  # an indicative, not an imperative
+        ("He eivät tienneet sitä.", "tˈienneːt sˈitæ"),  # a past participle, not a connegative
+        ("Huone, kaatui.", "kˈaːtui"),  # not across a pause
+        ("Nalle kävi.", "nˈalle kˈævɪ"),  # a nominal in -e of another class
+    ])
+    def test_the_next_consonant_is_not_long(self, g2p, text, said):
+        assert said in g2p(text)[0], g2p(text)[0]
+
+    def test_espeaks_own_gemination_is_not_doubled(self, g2p):
+        assert g2p.espeak("Tule tänne!")[0].count("tː") == 1, "espeak no longer geminates after tule"
+        assert g2p("Tule tänne!")[0] == "tˈule tːˈænne!"
+
+    def test_a_word_the_table_says_does_not_geminate_overrides_espeak(self, g2p):
+        assert "kːˈypsyi" in g2p.espeak("Penne kypsyi.")[0], "espeak no longer geminates after penne"
+        assert "pˈenne kˈypsyi" in g2p("Penne kypsyi.")[0], g2p("Penne kypsyi.")[0]
+
+    @pytest.mark.parametrize("text, expected", [
+        ("Huonepa olikin valmiina.", "Huoneppa olikin valmiina."),
+        ("Huonekin oli valmis.", "Huonekkin oli valmis."),
+        ("Huonehan oli kiva.", "Huonehhan oli kiva."),
+        ("Askarekin odotti.", "Askarekkin odotti."),
+        ("Kansantiedekin kiinnosti.", "Kansantiedekkin kiinnosti."),  # Kotus spells it non-standard, class 100
+        ("Pennekin kypsyi.", "Pennekin kypsyi."),  # not a word that geminates
+    ])
+    def test_a_clitics_consonant_is_doubled(self, text, expected):
+        check(text, expected)

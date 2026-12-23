@@ -48,3 +48,20 @@ if they were. Tab-separated, in alphabetical order, case-insensitively; a test c
 Finland's thirty largest towns are listed, and the largest cities of Germany, Austria and Switzerland, with the English
 names of those that have one (Munich, Vienna), their names as Japanese Wikipedia writes them: its lists of Finnish and of
 German cities, and its articles on the others.
+
+## `fi_gemination.tsv`
+
+Which words make the next word's first consonant long (*huone kaatui*: *huonekkaatui*), for Finnish's boundary
+gemination. Made from Kotus's word list, *Nykysuomen sanalista*, by `scripts/make_fi_gemination.py`, which says how;
+regenerate it rather than editing it by hand.
+
+| Column | What |
+|---|---|
+| `word` | a nominal ending in *-e*, as Kotus lists it (`huone`) |
+| `geminates` | `yes` for those of Kotus's inflection classes 48 and 49; `no` for a word ending in one of them that inflects otherwise (`penne`), which would otherwise be taken for a compound of it |
+
+A word not in the table geminates if it ends in a `yes` word of four letters or more (`olohuone`).
+
+Contains data from *Nykysuomen sanalista*, © Kotimaisten kielten keskus (Kotus), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+<https://kotus.fi/sanakirjat/kielitoimiston-sanakirja/nykysuomen-sana-aineistot/nykysuomen-sanalista/>.

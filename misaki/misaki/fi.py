@@ -121,6 +121,14 @@ written as the em-dash, which Kokoro's vocabulary has: espeak drops both, and th
 - The negation verb (*en*, *et*, *ei*, *emme*, *ette*, *eivät*) is given a primary stress, which espeak leaves out or
   makes secondary.
 - A word-final *h* is said as `x` (`Bach`, `huoh`: `bˈax`, `hˈuox`).
+- Boundary gemination (*rajageminaatio*): the next word's first consonant is said long (`en usko sitä`:
+  `ˈusko sːˈitæ`), after:
+  - A connegative verb, as spaCy's parse marks it (*usko* after *en*, *tee* after *älä*, but not *älä* itself).
+  - A second person singular imperative (*tule*), as espeak already does after some.
+  - A nominal in *-e* of Kotus's inflection classes 48 and 49 (*huone*, *askare*), or a compound ending in one
+    (*olohuone*), from `data/fi_gemination.tsv`; which also lists those that do not, overriding espeak (*penne*).
+
+  Not across punctuation. Before a clitic, the clitic's consonant is doubled instead (`huonekin`: *huonekkin*).
 
 **Two invisible characters inside the module**, which tell `FIG2P` how to stress what the normalizer wrote:
 - **U+2063 (`_SECONDARY_MARK`)** marks a word that belongs to a number and is said without a stress of its own, so that
@@ -981,6 +989,7 @@ def _normalize(text):
     text = _read_numbers(text)
     text = _read_acronyms(text)
     text = _read_foreign_spellings(text)  # after the acronyms, which are spelled out letter by letter
+    text = _geminate_clitics(text)
     return sentence_dashes(text)  # after the ranges, a spaced dash between numbers being a range's
 
 
@@ -1001,17 +1010,106 @@ _FINAL_H_RE = re.compile(r"h(?=[^\w\s]*(?:\s|$))")
 
 # The negation verb, which espeak leaves unstressed (*en*, *ei*) or at a secondary stress (*emme*, *ette*); the
 # model then runs it into the next word (*enusko*, or with a secondary stress *pah-en usko*). A primary stress sounds
-# best, by ear, though the model may still run the words after it together.
+# best, by ear.
 _NEGATION = {"en", "et", "ei", "emme", "ette", "eivät"}
+
+_PUNCTUATION = ".,!?;:…—\"'”’()"
 
 
 def _spoken(word, phonemes):
     """`phonemes`, espeak's for the normalized word `word`, as the model should say them: a final `h` as `x`, and the
     negation verb at a primary stress."""
     phonemes = _FINAL_H_RE.sub("x", phonemes)
-    if word.strip(".,!?;:…—\"'”’()").lower() in _NEGATION and "ˈ" not in phonemes:
+    if word.strip(_PUNCTUATION).lower() in _NEGATION and "ˈ" not in phonemes:
         phonemes = "ˈ" + phonemes.replace("ˌ", "")
     return phonemes
+
+
+# --------------------------------------------------------------------------------
+# Boundary gemination (rajageminaatio)
+#
+# After some words, the next consonant is said long: *en usko sitä* as *en uskos sitä*, *huone kaatui* as
+# *huonekkaatui*, and before a clitic *huonekin* as *huonekkin*. espeak's Finnish does it after a few words of its own
+# (*tule*, *mene*, *terve*), and not after the rest; the model says it, by ear, as espeak writes it there, the next
+# word's consonant long (`tule tːˈænne`), and before a clitic as a doubled consonant (*huoneppa*).
+
+def _load_gemination():
+    """`data/fi_gemination.tsv`: word -> whether the next consonant after it is long. From Kotus's word list (CC BY
+    4.0), by `scripts/make_fi_gemination.py`: its nominals of inflection class 48 (*huone*, *terve*), and the words
+    that end in one but inflect otherwise (*penne*, *lähelle*)."""
+    with (importlib.resources.files(data) / "fi_gemination.tsv").open(encoding="utf-8") as f:
+        return {r["word"]: r["geminates"] == "yes" for r in csv.DictReader(f, delimiter="\t")}
+
+
+_GEMINATION = _load_gemination()
+
+# The shortest word of the table a word not in it may end in to be taken for a compound of it (*olohuone*): shorter
+# ones (*ase*, *koe*) end too many other words. `scripts/make_fi_gemination.py` lists the exceptions with this.
+GEMINATION_MIN_SUFFIX = 4
+_GEMINATION_SUFFIXES = {w for w, geminates in _GEMINATION.items() if geminates and len(w) >= GEMINATION_MIN_SUFFIX}
+
+
+def _geminates_after(word):
+    """Whether the next consonant after `word`, a word ending in *-e*, is said long: as the table says, or for a word
+    not in it, whether it is a compound of one that does."""
+    word = word.lower()
+    if word in _GEMINATION:
+        return _GEMINATION[word]
+    return any(word[k:] in _GEMINATION_SUFFIXES for k in range(1, len(word) - GEMINATION_MIN_SUFFIX + 1))
+
+
+# A word ending in *-e* with a clitic after it, which begins with a consonant.
+_CLITIC_RE = re.compile(r"(?<![\w-])(\w+e)(pa|pä|kin|kaan|kään|ko|kö|han|hän)(?!\w)", re.IGNORECASE)
+
+
+def _geminate_clitics(text):
+    """`text` with a clitic's consonant doubled after a word that geminates (*huonekin*: *huonekkin*)."""
+    return _CLITIC_RE.sub(lambda m: m.group(1) + m.group(2)[0] + m.group(2) if _geminates_after(m.group(1))
+                          else m.group(0), text)
+
+
+def _geminating(word, token):
+    """Whether the next consonant after `word` is said long: a connegative verb (*usko* after *en*), a second person
+    singular imperative (*tule*), or a nominal the table says; never across punctuation, which is a pause. `token` is
+    spaCy's for the word, or None."""
+    if not word or word[-1] in _PUNCTUATION:
+        return False
+    if token is not None:
+        morph = token.morph
+        if "Yes" in morph.get("Connegative"):
+            return True
+        if ("Imp" in morph.get("Mood") and "2" in morph.get("Person") and "Sing" in morph.get("Number")
+                and "Neg" not in morph.get("Polarity")):  # *älä* does not; the connegative after it does
+            return True
+    return word.lower().endswith("e") and _geminates_after(word)
+
+
+# The first consonant of a word's phonemes, not long already (espeak's own gemination: `tːˈænne`).
+_FIRST_CONSONANT_RE = re.compile(r"^([bdfɡhjklmnprstvʋŋʃʒθxçzw])(?!ː)")
+_LONG_FIRST_CONSONANT_RE = re.compile(r"^([bdfɡhjklmnprstvʋŋʃʒθxçzw])ː")
+
+
+def _geminated(words, per_word):
+    """`per_word`, the phonemes of the normalized `words`, with each word's first consonant long where the word before
+    it geminates, and short where the table says it does not though espeak made it long (*penne*)."""
+    doc = _parse(" ".join(words))
+    starts, k = {}, 0
+    for i, w in enumerate(words):
+        starts[k] = i
+        k += len(w) + 1
+    tokens = [None] * len(words)
+    for t in doc:
+        if t.idx in starts:
+            tokens[starts[t.idx]] = t
+    out = list(per_word)
+    for i in range(len(words) - 1):
+        if not out[i + 1]:
+            continue
+        if _geminating(words[i], tokens[i]):
+            out[i + 1] = _FIRST_CONSONANT_RE.sub(r"\1ː", out[i + 1])
+        elif _GEMINATION.get(words[i].strip(_PUNCTUATION).lower()) is False:
+            out[i + 1] = _LONG_FIRST_CONSONANT_RE.sub(r"\1", out[i + 1])
+    return out
 
 
 class FIG2P:
@@ -1053,6 +1151,7 @@ class FIG2P:
             return phonemes, [MToken(text=text.strip(), tag="", whitespace="", phonemes=phonemes)]
         words = [w.replace(_PART_MARK, "").replace(_SECONDARY_MARK, "") for w in normalized.split()]
         per_word = [_spoken(w, " ".join(self._stressed(word, said))) for w, word, said in zip(words, pieces, split)]
+        per_word = _geminated(words, per_word)
         return " ".join(p for p in per_word if p), align.tokens(text, words, per_word)
 
     @staticmethod

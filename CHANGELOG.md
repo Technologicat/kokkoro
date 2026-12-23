@@ -9,6 +9,9 @@
   - *gui* as *gi* (*Guinea*), and Apple's *i* as *ai* (*iPhone*).
 - **Finnish keeps a word-final *h***, which the model dropped or ran into the next word (*Heinrich Böll*).
 - **Finnish stresses the negation verb** (*en*, *ei*, …), which the model ran into the word after it.
+- **Finnish geminates at word boundaries** (*rajageminaatio*): the next consonant is said long where Finnish says it so, which espeak did only after a few words.
+  - After a connegative verb (*en usko sitä*: *uskos sitä*), a second person singular imperative (*tule tänne*), and a nominal in *-e* such as *huone* (*huone kaatui*: *huonekkaatui*), from Kotus's word list.
+  - Before a clitic, the clitic's consonant doubled (*huonekin*: *huonekkin*).
 
 ## 1.1.0 — *[Kielelleni kerkiävät](https://fi.wikisource.org/wiki/Kalevala_-_Ensimm%C3%A4inen_runo)* — 2026-12-21
 

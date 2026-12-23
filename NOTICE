@@ -2,8 +2,8 @@ Kokkoro
 Copyright 2026 Juha Jeronen and Jamk University of Applied Sciences
 
 Licensed under the Apache License, Version 2.0 (LICENSE). Kokkoro includes work from the following projects, each in
-its own folder with its own licence file. What Kokkoro changed in each is listed in README.md, under "What differs
-from upstream".
+its own folder with its own licence file, and data from one word list. What Kokkoro changed in each project is listed
+in README.md, under "What differs from upstream".
 
 ────────────────────────────────────────────────────────────────────────────────
 
@@ -27,6 +27,12 @@ recipes/de_DE/, tools/extract_voicepack.py, tools/test_inference.py — kikiri-t
   Source:  https://github.com/semidark/kikiri-tts
            Copyright 2026 semidark
   License: Apache License 2.0 (recipes/de_DE/LICENSE); its own notice is recipes/de_DE/NOTICE
+
+misaki/misaki/data/fi_gemination.tsv — data from Nykysuomen sanalista
+  Source:  https://kotus.fi/sanakirjat/kielitoimiston-sanakirja/nykysuomen-sana-aineistot/nykysuomen-sanalista/
+           © Kotimaisten kielten keskus (Kotus)
+  License: Creative Commons Attribution 4.0 International (CC BY 4.0),
+           https://creativecommons.org/licenses/by/4.0/
 
 ────────────────────────────────────────────────────────────────────────────────
 
