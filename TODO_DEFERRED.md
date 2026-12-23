@@ -228,3 +228,10 @@ a few German sentences.
 
 kikiri-tts's 51-speaker German base does not by itself give 51 voices: it ships one voicepack, Victoria's, and its
 speakers exist only in its training data, a synthetic dataset.
+
+## Declined
+
+- **Telling a name from a word in *-lle* by the rest of the text** (*Sille* the name, if the text also has it
+  capitalized mid-sentence; *Janelle* the name or *Jane*'s allative, by which the text is about): the G2P is given a
+  sentence at a time, as Raven sends them, since Kokoro speaks better so and the next sentence can be rendered while
+  this one is spoken. (Declined 2026-12-23.)
