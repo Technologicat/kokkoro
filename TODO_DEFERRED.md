@@ -11,9 +11,9 @@ blocks it.
 
 The rules are listed in `misaki/fi.py`'s module docstring; what is not written down anywhere public is why each has
 its shape, and what did not work: *ts* is no fallback for *ʧ*, `ç` after *r* grows a vowel, the model drops a final *h*
-and `x` keeps it, *sh* cannot be a rule (546 Finnish words have *s* and *h* across a compound boundary), boundary
-gemination after a connegative, a nominal, an allative, and a first name in *-lle* not, with Kotus's and DVV's lists
-deciding which. A Markdown document, `misaki/FINNISH.md` say, *How Kokkoro reads Finnish*, with the listening results
+and `x` keeps it, *sh* cannot be a rule (546 of the 104,742 lemmas of Kotus's *Nykysuomen sanalista 2024* contain
+*sh*, nearly all an *s* and an *h* across a compound boundary, as in *alushousut*), boundary gemination after a
+connegative, a nominal, an allative, and a first name in *-lle* not, with Kotus's and DVV's lists deciding which. A Markdown document, `misaki/FINNISH.md` say, *How Kokkoro reads Finnish*, with the listening results
 as a native speaker's findings: the maintainer's idea, as material for a blog post on what it takes to make a TTS
 speak natural Finnish. The evidence is in the workbench's `listening/` and `samples/`.
 
