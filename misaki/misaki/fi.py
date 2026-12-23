@@ -1006,9 +1006,11 @@ _NAME_RE = re.compile(r"(?<![\w-])(" + "|".join(re.escape(n) for n in sorted(_NA
                       + r")([:'’]?)([a-zäöy]*)(?!\w)(-(?=\w))?", re.IGNORECASE)
 
 # What a written name's ending may be: a linking *i* after a consonant (*Norwichissa*), a case ending or an illative
-# (*Chicagoon*, *Maciin*), and a clitic. Anything else is no ending of the name's, so that *Bathroom* is not *Bath*.
+# (*Chicagoon*, *Maciin*), a possessive suffix (*line-upinsa*), and a clitic. Anything else is no ending of the name's,
+# so that *Bathroom* is not *Bath*.
+_POSSESSIVES = ("ni", "si", "mme", "nne", "nsa", "nsä")
 _ENDING_RE = re.compile(r"i?(?:n|t|a|ä|ta|tä|ssa|ssä|sta|stä|lla|llä|lta|ltä|lle|na|nä|ksi|tta|ttä|h?[aeiouyäö]n)?"
-                        r"(?:kin|kaan|kään|pa|pä|han|hän|ko|kö)?")
+                        r"(?:" + "|".join(_POSSESSIVES) + r")?(?:kin|kaan|kään|pa|pä|han|hän|ko|kö)?")
 _ILLATIVE_RE = re.compile(r"i?h?([aeiouyäö])n")
 
 
@@ -1031,10 +1033,12 @@ def _spoken_ending(ending, back):
 
 def _strong_grade(ending):
     """Whether an ending after a linking *i* puts the stem in its strong grade: where the syllable after the *i* is open
-    (*Macia*: *mäkkiä*, *Maciin*: *mäkkiin*), not where it is closed (*Macin*, *Macille*: *mäkin*, *mäkille*)."""
+    (*Macia*: *mäkkiä*, *Maciin*: *mäkkiin*), and before a possessive suffix, which takes the vowel stem (*line-upinsa*:
+    *lain appinsa*), not where it is closed (*Macin*, *Macille*: *mäkin*, *mäkille*)."""
     rest = ending[1:]
     return ending.startswith("i") and bool(rest) and (
-        rest[0] in _VOWELS or (len(rest) >= 2 and rest[0] not in _VOWELS and rest[1] in _VOWELS))
+        rest[0] in _VOWELS or (len(rest) >= 2 and rest[0] not in _VOWELS and rest[1] in _VOWELS)
+        or rest.startswith(_POSSESSIVES))
 
 
 def _read_names(text):
