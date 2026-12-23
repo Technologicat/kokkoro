@@ -40,6 +40,11 @@ deciding which. A Markdown document, `misaki/FINNISH.md` say, *How Kokkoro reads
 as a native speaker's findings: the maintainer's idea, as material for a blog post on what it takes to make a TTS
 speak natural Finnish. The evidence is in the workbench's `listening/` and `samples/`.
 
+Before it cites the vowel harmony of a loan's ending (the last vowel that is not *e* or *i* decides, applied to the
+reading, not the spelling: *Oaklandissä*, *Gloucesterissa*), check it against the literature on harmony in Finnish
+loans, Ringen & Heinämäki (1999) among others, as recalled: the rule was settled by ear (2026-12-23), the paper not
+yet read.
+
 ## Finnish: foreign names read by Finnish rules
 
 *Cluster: misaki · Cost: M · Gate: none; blocks the 1.2.0 release · Filed: 2026-12-21*
