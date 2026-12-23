@@ -5,6 +5,27 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## Finnish: names with an abbreviation inside, verbs from names, and one language's letters per word
+
+*Cluster: misaki · Cost: M · Gate: none; for the version after 1.2.0 · Filed: 2026-12-23*
+
+The maintainer's, 2026-12-23:
+
+- **A word with a run of capitals in it splits there**, the run read as an acronym (*CivitAI*: *sivit-aa-ii*, *OpenAI*:
+  *open-aa-ii*), anywhere in the word, not only at its end (*XMLHttpRequest*: *XML* + *Http* + *Request*). It agrees with
+  the rows it overlaps (*macOS*: *mäk-oo-äs*, *ChatGPT*: *chat-gee-pee-tee*).
+  - **A run of one capital too** (*DeepL*: *diip-el*, English throughout, though a Finn may well say the mixed
+    *diip-äl*, likely the commoner), and a lowercase part of one letter by its name (*iOS*, *eBay*: *ii-bei*).
+  - **Digits** (*GPT-4o*: *gee-pee-tee-neljä-oo*, *Web3*: *web-kolme*).
+  - **Not where a capital starts a word rather than an acronym** (*PlayStation*, *YouTube*), which keep their rows.
+- **A word is read in one language's letters throughout**: *ii-oo-äs* (Finnish) or *ai-ou-es* (English), *ii-phone* or
+  *aifoun*, never a mix (*ai-phone* sounds wrong to a native ear). So the letters of a split's acronym follow the rest
+  of the word's reading.
+- **A verb made from a name**, matched by its stem at the start of a word, with any verb ending after it: *googlata*,
+  *guuglata* (*googlasin*, *googlaamalla*). A new kind of row; each must be checked against Kotus that no Finnish word
+  starts so.
+- **Rows**: *HuggingFace* and *Hugging Face*, *haggingfeis*; *CivitAI*, if the rule does not give it.
+
 ## One format for the readings, expansions and overrides of every language
 
 *Cluster: misaki · Cost: M · Gate: after 1.2.0; for 1.3.0 · Filed: 2026-12-23*
