@@ -20,7 +20,8 @@ The Finnish names table of the foreign-names item is these: a row in Finnish let
 
 **What the tables cover, in every language** (the maintainer, 2026-12-23): Finnish's has US and UK cities, countries
 with foreign spellings, historical scientists and artists, loanwords with *ch*, and IT and gaming words, which is far
-from complete. Still to come, roughly by how often a text meets them:
+from complete. Still to come, roughly by how often a text meets them; the examples named here are in already (the
+maintainer's readings, 2026-12-23), the categories not:
 
 - **Brands and companies**: *Google*, *YouTube*, *Netflix*, *McDonald's*, *Coca-Cola*.
 - **Everyday tech words**: *Wi-Fi*, *Bluetooth*, *email*, *ChatGPT*, *GitHub*, *JavaScript*.
