@@ -644,7 +644,7 @@ class TestNames:
         ("Söimme ketchupia.", "Söimme ketšuppia."),
         ("Ostin iPhonen.", "Ostin aifounin."),  # a silent e written, a consonant said: a linking i
         ("iPhoneen tuli päivitys.", "aifouniin tuli päivitys."),  # and an illative in -iin
-        ("Mario keräsi 1UP-sienen.", "Mario keräsi wan-ap-sienen."),  # a row in capitals
+        ("Mario keräsi 1UP-sienen.", "Mario keräsi wan ap-sienen."),  # a row in capitals
         ("Nyt on 1P:n vuoro.", "Nyt on ykköspelaajan vuoro."),  # an ending after a colon
     ])
     def test_a_name_and_its_ending(self, text, expected):
