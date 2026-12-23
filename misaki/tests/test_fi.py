@@ -507,6 +507,9 @@ class TestForeignSpellings:
     def test_an_acronym_is_still_spelled(self):
         assert "see-hoo-äf" in normalize_text_fi("Se maksettiin CHF:nä.")
 
+    def test_an_acronym_read_as_a_word_keeps_its_letters(self):
+        check("GUI-ohjelmointi on hauskaa.", "gui-ohjelmointi on hauskaa.")  # not *gi*, as *Guinea* is
+
     def test_finnish_text_is_untouched(self):
         text = "Ahvenanmaan kauniissa saaristossa kesä on lyhyt mutta valoisa."
         check(text, text)

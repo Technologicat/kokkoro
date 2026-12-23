@@ -98,8 +98,8 @@ In training, a speech recognizer's hearing picked among the readings a number al
 - Company forms after a name, `Oy`, `Oyj`, `Ky`, `Ay` and `ry`, in either capitalization, spelled as acronyms, as
   they are said (`Nokia Oyj:n`: *oo-yy-jiin*).
 
-**Foreign spellings**, which no Finnish word has, respelled as a Finn reads them in a borrowed word or a name, after
-the acronyms:
+**Foreign spellings**, which no Finnish word has, respelled as a Finn reads them in a borrowed word or a name, but not
+in an acronym (`GUI`):
 
 - *ch* is *tš* (`chili`, `nacho`, `Chicago`: *tšili*, *natšo*, *tšikago*), except:
   - *sch* is *š* (`kitsch`: *kitš*).
@@ -955,8 +955,13 @@ _FOREIGN_SPELLINGS = {
 _FOREIGN_SPELLING_RE = re.compile("|".join(_FOREIGN_SPELLINGS), re.IGNORECASE)
 
 def _read_foreign_spellings(text):
-    return _FOREIGN_SPELLING_RE.sub(lambda m: _capitalized_like(m.group(0), _FOREIGN_SPELLINGS[m.group(0).lower()]),
-                                    text)
+    """`text` with its foreign spellings respelled, except in an all-capitals word, an acronym (`GUI`, `CHF`)."""
+    def word(w):
+        if w.group(0).isupper():
+            return w.group(0)
+        return _FOREIGN_SPELLING_RE.sub(lambda m: _capitalized_like(m.group(0), _FOREIGN_SPELLINGS[m.group(0).lower()]),
+                                        w.group(0))
+    return re.sub(r"\w+", word, text)
 
 
 # --------------------------------------------------------------------------------
@@ -987,8 +992,8 @@ def _normalize(text):
     text = _read_company_forms(text)
     text = _read_written(text)  # after the units, so that "5 mm." is not taken for "mm." (muun muassa)
     text = _read_numbers(text)
+    text = _read_foreign_spellings(text)  # before the acronyms, which it leaves alone, as they are read
     text = _read_acronyms(text)
-    text = _read_foreign_spellings(text)  # after the acronyms, which are spelled out letter by letter
     text = _geminate_clitics(text)
     return sentence_dashes(text)  # after the ranges, a spaced dash between numbers being a range's
 
