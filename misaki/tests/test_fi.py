@@ -668,7 +668,7 @@ class TestNames:
         assert "dʒ" in phonemes, phonemes  # Los Angeles, *ändželes*
         assert g2p("Bath on kaunis.")[0].startswith("bˈaːθ "), g2p("Bath on kaunis.")[0]
         # Of a reading of two words, the first's phonemes; the second read as written, its ending after it.
-        assert "θrˈiː ˈap sˈienen" in g2p("Mario keräsi 3UP-sienen.")[0], g2p("Mario keräsi 3UP-sienen.")[0]
+        assert "θrˈiː ˈap kˈuːn" in g2p("Mario keräsi 3UP-kuun.")[0], g2p("Mario keräsi 3UP-kuun.")[0]
 
     def test_every_override_lines_up_with_espeak(self, g2p):
         """Each override row, in ten case forms, has its phonemes in the result: espeak's reading of the whole word

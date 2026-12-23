@@ -1070,8 +1070,8 @@ def _read_names(text):
             # Marked: each word the table gives phonemes for, and not one the strong stem changed (*thrii appi*).
             stem = " ".join(word + _OVERRIDE_MARK if phonemes != "-" and word.lower() == base.lower() else word
                             for word, base, phonemes in zip(stem.split(" "), reading.split(" "), maybe_phonemes.split()))
-        # A hyphen after a reading of more words joins the next word to the whole name, not to its last word: *3UP-sienen*
-        # is *thrii ap sienen*, three words, not *ap-sienen* stressed as a compound.
+        # A hyphen after a reading of more words joins the next word to the whole name, not to its last word: *3UP-kuun*
+        # is *thrii ap kuun*, three words, not *ap-kuun* stressed as a compound.
         after = (" " if " " in reading else "-") if maybe_hyphen else ""
         return _capitalized_like(written, stem) + ending + after
     return _NAME_RE.sub(name, text)
