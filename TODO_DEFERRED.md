@@ -5,15 +5,6 @@ blocks it.
 
 <!-- New items go below this line. -->
 
-## The pause at a comma, in Finnish
-
-*Cluster: misaki · Cost: ? · Gate: a listen; for 1.2.0 · Filed: 2026-12-23*
-
-The model runs through nearly every comma in Finnish, by ear (the maintainer, 2026-12-23), not only *Älä tee sitä, tule
-tänne!*. The G2P could write another mark there, which the model may pause at longer: the workbench's
-`samples/2026-12-23-kokkoro-comma-pause` has three sentences with each comma as `,`, `;`, ` — ` and `…`. A list's comma
-(*Tuli, tuuli, tulli.*) may want a shorter pause than a clause's, which a rule would have to tell apart.
-
 ## One format for the readings, expansions and overrides of every language
 
 *Cluster: misaki · Cost: M · Gate: after 1.2.0; for 1.3.0 · Filed: 2026-12-23*
@@ -292,3 +283,7 @@ speakers exist only in its training data, a synthetic dataset.
 - **Telling a name in *-lle* from an allative by the rest of the text** (*Janelle* the name, or *Jane*'s allative, by
   which the text is about): the G2P is given a sentence at a time, as Raven sends them, since Kokoro speaks better so
   and the next sentence can be rendered while this one is spoken. (Declined 2026-12-23.)
+- **Another mark in the phonemes for a Finnish comma** (`;`, ` — `, `…`), which the model runs through: by ear, none
+  makes the difference (`samples/2026-12-23-kokkoro-comma-pause` in the workbench). `…` alone gave a pause, in the
+  shortest sentence, and went wrong in a list (*Tuli… tuuli…*); in a long one the comma was the most natural. It is
+  Kokoro's with short sentences, not the mark's. (Declined 2026-12-23.)
