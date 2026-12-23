@@ -5,6 +5,15 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## More Finnish acronyms in the readings table
+
+*Cluster: misaki · Cost: S · Gate: none · Filed: 2026-12-23*
+
+An acronym the table lacks is read by shape: as a word if easy to say as one, else letter by letter, and a guess at
+either can be wrong (*GUI* read as *gi* until the foreign spellings learned to skip acronyms). Which common ones are
+missing is found by running Common Voice's Finnish sentences through the workbench's abbreviation inventory, against
+`data/fi_readings.tsv`, and the maintainer reading the list.
+
 ## How Kokkoro reads Finnish, as a document
 
 *Cluster: docs · Cost: M · Gate: the foreign-names item first, so that it describes what ships · Filed: 2026-12-23*
