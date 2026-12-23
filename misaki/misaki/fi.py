@@ -98,11 +98,29 @@ In training, a speech recognizer's hearing picked among the readings a number al
 - Company forms after a name, `Oy`, `Oyj`, `Ky`, `Ay` and `ry`, in either capitalization, spelled as acronyms, as
   they are said (`Nokia Oyj:n`: *oo-yy-jiin*).
 
+**Foreign spellings**, which no Finnish word has, respelled as a Finn reads them in a borrowed word or a name, after
+the acronyms:
+
+- *ch* is *tš* (`chili`, `nacho`, `Chicago`: *tšili*, *natšo*, *tšikago*), except:
+  - *sch* is *š* (`kitsch`: *kitš*).
+  - *cch* is *kk* (`gnocchi`: *gnokki*).
+  - *tch* is *tš*, one sound (`ketchup`: *ketšup*).
+  - *chr* is *kr* (`Christer`: *Krister*).
+  - *tech* is *tek* (`hi-tech`: *hi-tek*).
+- *gui* is *gi* (`Guinea`: *Ginea*).
+- A lowercase *i* before a capital is *ai* (`iPhone`, `iMac`).
+- A *-ville* is read as written, as espeak reads it, with no silent end (`Jacksonville`).
+
 **The sentence dash**, a spaced en-dash between words (*ajatusviiva*), or a spaced hyphen as it is often typed, is
 written as the em-dash, which Kokoro's vocabulary has: espeak drops both, and the model would not pause there.
 
-**Stress**: espeak-ng stresses every part of a hyphenated word as primary (*ee-uu*). Finnish gives a compound's
-later parts a secondary stress, so every primary stress after the first is demoted.
+**Stress and sounds**, fixed in what espeak-ng writes:
+
+- espeak stresses every part of a hyphenated word as primary (*ee-uu*). Finnish gives a compound's later parts a
+  secondary stress, so every primary stress after the first is demoted.
+- The negation verb (*en*, *et*, *ei*, *emme*, *ette*, *eivät*) is given a primary stress, which espeak leaves out or
+  makes secondary.
+- A word-final *h* is said as `x` (`Bach`, `huoh`: `bˈax`, `hˈuox`).
 
 **Two invisible characters inside the module**, which tell `FIG2P` how to stress what the normalizer wrote:
 - **U+2063 (`_SECONDARY_MARK`)** marks a word that belongs to a number and is said without a stress of its own, so that
@@ -904,6 +922,36 @@ def _read_acronyms(text):
 
 
 # --------------------------------------------------------------------------------
+# Foreign spellings
+
+# Spellings no Finnish word has, respelled as a Finn reads them in a borrowed word or a name, for espeak to read.
+# espeak's Finnish reads *ch* as *kh*, which is right for almost none of them: Kotus's word list holds 112 lemmas
+# with *ch*, every one a borrowing, and *tš* is the reading of most. Its one lemma with *gui*, *beguine*, agrees too.
+# A word the rules misread (*chanson*, *chianti*) wants a row of its own.
+#
+# Tried in this order at each position, so that *sch*, *cch*, *tch*, *chr* and *tech* are not taken for *ch*.
+_FOREIGN_SPELLINGS = {
+    "sch": "š",  # German (*kitsch*, *schäfer*)
+    "cch": "kk",  # Italian (*gnocchi*, *zucchini*)
+    "tch": "tš",  # English, one sound (*ketchup*, *hatchback*)
+    "chr": "kr",  # Greek, through Latin (*Christer*)
+    "tech": "tek",  # *hi-tech*
+    "ch": "tš",  # English and Spanish (*chili*, *nacho*, *Chicago*)
+    "gui": "gi",  # French and Spanish: the *u* only keeps the *g* hard (*Guinea*)
+}
+_FOREIGN_SPELLING_RE = re.compile("|".join(_FOREIGN_SPELLINGS), re.IGNORECASE)
+
+# Apple's lowercase *i* before a capital (*iPhone*, *iMac*), read as in English; no Finnish word is written so.
+_APPLE_I_RE = re.compile(r"(?<!\w)i(?=[A-ZÅÄÖ])")
+
+
+def _read_foreign_spellings(text):
+    text = _APPLE_I_RE.sub("ai", text)
+    return _FOREIGN_SPELLING_RE.sub(lambda m: _capitalized_like(m.group(0), _FOREIGN_SPELLINGS[m.group(0).lower()]),
+                                    text)
+
+
+# --------------------------------------------------------------------------------
 
 def normalize_text_fi(text):
     """`text` with its numbers, dates, times, units and abbreviations written out as Finnish words. Without the
@@ -932,6 +980,7 @@ def _normalize(text):
     text = _read_written(text)  # after the units, so that "5 mm." is not taken for "mm." (muun muassa)
     text = _read_numbers(text)
     text = _read_acronyms(text)
+    text = _read_foreign_spellings(text)  # after the acronyms, which are spelled out letter by letter
     return sentence_dashes(text)  # after the ranges, a spaced dash between numbers being a range's
 
 
@@ -943,6 +992,26 @@ def _demoted(phonemes):
     """`phonemes` with every primary stress after the first made secondary."""
     k = phonemes.find("ˈ")
     return phonemes if k < 0 else phonemes[:k + 1] + phonemes[k + 1:].replace("ˈ", "ˌ")
+
+
+# A word-final *h*, before any punctuation espeak keeps after it. The model drops it (*Heinrich Böll*: *hainri böll*)
+# or merges it into a following *h* (*Heinrich Heine*: *hainrihaine*); `x` it says, with no pause. Finnish words
+# hardly end in *h*, and its interjections (*huoh*, *pah*, *äh*) sound as natural with `x`, by ear.
+_FINAL_H_RE = re.compile(r"h(?=[^\w\s]*(?:\s|$))")
+
+# The negation verb, which espeak leaves unstressed (*en*, *ei*) or at a secondary stress (*emme*, *ette*); the
+# model then runs it into the next word (*enusko*, or with a secondary stress *pah-en usko*). A primary stress sounds
+# best, by ear, though the model may still run the words after it together.
+_NEGATION = {"en", "et", "ei", "emme", "ette", "eivät"}
+
+
+def _spoken(word, phonemes):
+    """`phonemes`, espeak's for the normalized word `word`, as the model should say them: a final `h` as `x`, and the
+    negation verb at a primary stress."""
+    phonemes = _FINAL_H_RE.sub("x", phonemes)
+    if word.strip(".,!?;:…—\"'”’()").lower() in _NEGATION and "ˈ" not in phonemes:
+        phonemes = "ˈ" + phonemes.replace("ˌ", "")
+    return phonemes
 
 
 class FIG2P:
@@ -979,9 +1048,11 @@ class FIG2P:
             # and the whole text is one token.
             if any(_SECONDARY_MARK in w or _COMPOUND_RE.search(w) for p in pieces for w in p):
                 phonemes = self._phonemize_apart(plain)
+            # A final `h` is fixed from the phonemes alone; the negation verb's stress needs the words paired.
+            phonemes = _FINAL_H_RE.sub("x", phonemes)
             return phonemes, [MToken(text=text.strip(), tag="", whitespace="", phonemes=phonemes)]
-        per_word = [" ".join(self._stressed(word, said)) for word, said in zip(pieces, split)]
         words = [w.replace(_PART_MARK, "").replace(_SECONDARY_MARK, "") for w in normalized.split()]
+        per_word = [_spoken(w, " ".join(self._stressed(word, said))) for w, word, said in zip(words, pieces, split)]
         return " ".join(p for p in per_word if p), align.tokens(text, words, per_word)
 
     @staticmethod

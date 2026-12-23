@@ -4,6 +4,11 @@
 
 - **`kokoro --download ja` also fetches unidic's dictionary**, which Japanese needs (about 770 MB), so that fetching everything ahead of time is one command for every language.
 - **An accent: one language read with another's models**, as `KPipeline(lang_code="a", accent="fi")` or `kokoro -l a --accent F`: English with a Finnish accent.
+- **Finnish reads foreign spellings as a Finn does**, where espeak read every *ch* as *kh*:
+  - *ch* as *tš* (*chili*, *Chicago*), with *sch*, *cch*, *tch*, *chr* and *tech* read as *š*, *kk*, *tš*, *kr* and *tek*.
+  - *gui* as *gi* (*Guinea*), and Apple's *i* as *ai* (*iPhone*).
+- **Finnish keeps a word-final *h***, which the model dropped or ran into the next word (*Heinrich Böll*).
+- **Finnish stresses the negation verb** (*en*, *ei*, …), which the model ran into the word after it.
 
 ## 1.1.0 — *[Kielelleni kerkiävät](https://fi.wikisource.org/wiki/Kalevala_-_Ensimm%C3%A4inen_runo)* — 2026-12-21
 

@@ -487,3 +487,57 @@ def test_litres_as_l_and_a_staircase_l():
 ])
 def test_a_price_is_read_as_units_and_subunits(text, expected):
     check(text, expected)
+
+
+class TestForeignSpellings:
+    @pytest.mark.parametrize("text, expected", [
+        ("Söimme chiliä.", "Söimme tšiliä."),  # ch at the start of a word
+        ("Söimme nachoja.", "Söimme natšoja."),  # and inside one
+        ("Matka Chicagoon.", "Matka Tšicagoon."),  # a capital kept
+        ("Söimme ketchupia.", "Söimme ketšupia."),  # tch, one sound, not t and tš
+        ("Söimme gnocchia.", "Söimme gnokkia."),  # cch
+        ("Se on kitschiä.", "Se on kitšiä."),  # sch
+        ("Christer tuli.", "Krister tuli."),  # chr
+        ("Se on hi-tech-laite.", "Se on hi-tek-laite."),  # tech
+        ("Matka Guineaan.", "Matka Gineaan."),  # gui
+    ])
+    def test_spelling(self, text, expected):
+        check(text, expected)
+
+    def test_apples_lowercase_i(self):
+        check("Ostin iPhonen ja iMacin.", "Ostin aiPhonen ja aiMacin.")
+        check("Hän istui.", "Hän istui.")  # a word's own i
+
+    def test_an_acronym_is_still_spelled(self):
+        assert "see-hoo-äf" in normalize_text_fi("Se maksettiin CHF:nä.")
+
+    def test_finnish_text_is_untouched(self):
+        text = "Ahvenanmaan kauniissa saaristossa kesä on lyhyt mutta valoisa."
+        check(text, text)
+
+
+class TestSaidAfterEspeak:
+    def test_a_final_h_is_x(self, g2p):
+        assert g2p("Huoh, taas maanantai.")[0].startswith("hˈuox,")
+        assert g2p("Pah.")[0] == "pˈax."
+
+    def test_an_h_inside_a_word_is_kept(self, g2p):
+        phonemes = g2p("Ahvenanmaa on kaunis.")[0]
+        assert "x" not in phonemes and "h" in phonemes, phonemes
+
+    def test_the_tokens_have_it_too(self, g2p):
+        _, tokens = g2p("Huoh, taas maanantai.")
+        assert tokens[0].phonemes.startswith("hˈuox"), tokens[0]
+
+    @pytest.mark.parametrize("text, said", [
+        ("Pah, en usko sitä.", "ˈen ˈusko"),
+        ("Ei se mitään.", "ˈei se"),
+        ("Te ette tiedä.", "ˈetːe tˈiedæ"),  # espeak gave it a secondary stress
+    ])
+    def test_the_negation_verb_is_stressed(self, g2p, text, said):
+        phonemes = g2p(text)[0]
+        assert said in phonemes, phonemes
+
+    def test_a_secondary_stress_on_it_is_made_primary(self, g2p):
+        assert g2p.espeak("Emme tienneet.")[0].startswith("ˌemme"), "espeak no longer gives emme a secondary stress"
+        assert g2p("Emme tienneet.")[0].startswith("ˈemme "), g2p("Emme tienneet.")[0]
