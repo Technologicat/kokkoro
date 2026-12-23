@@ -51,7 +51,7 @@ German cities, and its articles on the others.
 
 ## `fi_gemination.tsv`
 
-Which words make the next word's first consonant long (*huone kaatui*: *huonekkaatui*), for Finnish's boundary
+Which words make the next word's first consonant long (*huone kylmeni*: *huonekkylmeni*), for Finnish's boundary
 gemination. Made from Kotus's word list, *Nykysuomen sanalista*, by `scripts/make_fi_gemination.py`, which says how;
 regenerate it rather than editing it by hand.
 

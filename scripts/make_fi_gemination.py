@@ -6,8 +6,8 @@ The list is downloadable from Kotus, https://kotus.fi/sanakirjat/kielitoimiston-
 nykysuomen-sanalista/, as tab-separated UTF-8 text with the columns `Hakusana`, `Homonymia`, `Sanaluokka` and
 `Taivutustiedot`.
 
-The table has a row per word ending in *-e* whose next word's first consonant is said long (*huone kaatui*:
-*huonekkaatui*):
+The table has a row per word ending in *-e* whose next word's first consonant is said long (*huone kylmeni*:
+*huonekkylmeni*):
 
 - The nominals of Kotus's inflection classes 48 (*huone*, *perhe*, *terve*) and 49 (*askare*, *mantere*).
 - Its indeclinables (class 99) in *-lle*, *-nne*, *-tse* and *-kse* (*lähelle*, *tänne*, *ohitse*, *taakse*).

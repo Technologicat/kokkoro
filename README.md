@@ -222,7 +222,7 @@ Pythons).
       *vuodesta*, *vuosina*), and in the second year of a pair (*vuosina 1990–1995*).
     - The negation verb at a primary one (*ˈen ˈusko*), which espeak leaves out.
   - **Boundary gemination** (*rajageminaatio*), the next consonant long after a connegative verb, a second person
-    imperative, a nominal like *huone* (*huone kaatui*: *huonekkaatui*), or an adverb like *tänne*, and before a clitic
+    imperative, a nominal like *huone* (*huone kylmeni*: *huonekkylmeni*), or an adverb like *tänne*, and before a clitic
     (*huonekkin*); the nominals and adverbs from Kotus's word list (`data/fi_gemination.tsv`).
   - **Foreign spellings as a Finn reads them**: *ch* as *tš* (*Chicago*), with *sch*, *cch*, *tch*, *chr* and *tech*
     apart; *gui* as *gi*; Apple's *i* as *ai*; and a final *h* kept, as `x` (*Bach*).

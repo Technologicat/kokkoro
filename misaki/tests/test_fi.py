@@ -547,8 +547,8 @@ class TestGemination:
     @pytest.mark.parametrize("text, said", [
         ("En usko sitä.", "ˈusko sːˈitæ"),  # after a connegative
         ("Älä tee sitä.", "tˈeː sːˈitæ"),  # after the connegative, not after *älä*
-        ("Huone kaatui.", "hˈuone kːˈaːtui"),  # after a nominal of class 48
-        ("Olohuone kaatui.", "kːˈaːtui"),  # a compound of one, not in the table
+        ("Huone kylmeni.", "hˈuone kːˈylmenɪ"),  # after a nominal of class 48
+        ("Olohuone kylmeni.", "kːˈylmenɪ"),  # a compound of one, not in the table
         ("Askare kesti.", "kːˈestɪ"),  # class 49
         ("Tule tänne kotiin.", "tːˈænne kːˈotɪːn"),  # an indeclinable in -nne
         ("Kävin lähelle kotia.", "lˈæhelle kːˈotɪa"),  # in -lle
@@ -560,7 +560,7 @@ class TestGemination:
         ("Älä tee sitä.", "ˈælæ tˈeː"),  # *älä* itself does not geminate
         ("Sinä tulet tänne.", "tˈulet tˈænne"),  # an indicative, not an imperative
         ("He eivät tienneet sitä.", "tˈienneːt sˈitæ"),  # a past participle, not a connegative
-        ("Huone, kaatui.", "kˈaːtui"),  # not across a pause
+        ("Huone, kylmeni.", "kˈylmenɪ"),  # not across a pause
         ("Nalle kävi.", "nˈalle kˈævɪ"),  # a nominal in -e of another class
         ("Viime kesänä.", "vˈiːme kˈesænæ"),  # an adjective in -e, by ear
     ])

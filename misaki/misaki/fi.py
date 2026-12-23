@@ -1030,8 +1030,8 @@ def _spoken(word, phonemes):
 # --------------------------------------------------------------------------------
 # Boundary gemination (rajageminaatio)
 #
-# After some words, the next consonant is said long: *en usko sitä* as *en uskos sitä*, *huone kaatui* as
-# *huonekkaatui*, and before a clitic *huonekin* as *huonekkin*. espeak's Finnish does it after a few words of its own
+# After some words, the next consonant is said long: *en usko sitä* as *en uskos sitä*, *huone kylmeni* as
+# *huonekkylmeni*, and before a clitic *huonekin* as *huonekkin*. espeak's Finnish does it after a few words of its own
 # (*tule*, *mene*, *terve*), and not after the rest; the model says it, by ear, as espeak writes it there, the next
 # word's consonant long (`tule tːˈænne`), and before a clitic as a doubled consonant (*huoneppa*).
 
