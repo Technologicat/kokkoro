@@ -18,6 +18,20 @@ Each language keeps its tables in a format of its own: Finnish its readings and 
 The Finnish names table of the foreign-names item is these: a row in Finnish letters a reading, a row in phonemes
 (`z`, `θ`, `x`, *Gettysburg*) an override; it is built so, that this is a change of format rather than a rebuild.
 
+**What the tables cover, in every language** (the maintainer, 2026-12-23): Finnish's has US and UK cities, countries
+with foreign spellings, historical scientists and artists, loanwords with *ch*, and IT and gaming words, which is far
+from complete. Still to come, roughly by how often a text meets them:
+
+- **Brands and companies**: *Google*, *YouTube*, *Netflix*, *McDonald's*, *Coca-Cola*.
+- **Everyday tech words**: *Wi-Fi*, *Bluetooth*, *email*, *ChatGPT*, *GitHub*, *JavaScript*.
+- **More places**: US states, Canadian and Australian cities (*Vancouver*, *Melbourne*), European cities in their own
+  spelling (*Bordeaux*, *Köln*); not those Finnish names itself (*Lontoo*, *Kalifornia*).
+- **Contemporary people**: politicians, tech figures (*Musk*), artists.
+- **Pop culture and sports**: *The Beatles*, *Star Wars*, *Pokémon*; clubs (*Manchester United*), terms (*play-off*).
+- **Food and drink in a foreign spelling**: *croissant*, *cappuccino*, *latte*.
+
+German and Japanese want the same categories in their own readings; English has most through misaki's lexicon.
+
 ## More Finnish acronyms in the readings table
 
 *Cluster: misaki · Cost: S · Gate: none · Filed: 2026-12-23*
