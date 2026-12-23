@@ -57,7 +57,8 @@ The plan, agreed 2026-12-21:
   - **Country names**, from CLDR's Finnish names, reviewed by the maintainer (2026-12-23): most are Finnish words and
     read right; the rest want rows, mostly long vowels (*fäärsaaret*, *gröönlanti*, *martiniik*), *gui* as *gi*
     (*Guinea* *ginea*, a rule: the *u* only keeps the *g* hard, as in French and Spanish; Kotus's one *gui* lemma,
-    *beguine*, agrees), and a real `z` (*kazakstan*, *uzbekistan*, *ažerbaidžan*). Some keep a Finnish reading of the
+    *beguine*, agrees; *gue* has no such rule, *guerilla* being *gerilla* but *denguekuume* read as written), and a
+    real `z` (*kazakstan*, *uzbekistan*, *ažerbaidžan*). Some keep a Finnish reading of the
     letters, *h* and all (*bhutan*, *lesotho*, *thaimaa*), as espeak already gives them.
   - **A *-ville* is read as written, with no silent end** (*džäksonville*, *näšville*, *luuisville*): a rule, not rows.
   - **The English *th* (`θ`) is kept in some names, by row**: espeak's Finnish reads *th* as *t* and *h*, so `θ`
