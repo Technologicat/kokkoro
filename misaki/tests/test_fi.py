@@ -493,12 +493,12 @@ class TestForeignSpellings:
     @pytest.mark.parametrize("text, expected", [
         ("Söimme chiliä.", "Söimme tšiliä."),  # ch at the start of a word
         ("Söimme nachoja.", "Söimme natšoja."),  # and inside one
-        ("Matka Chicagoon.", "Matka Tšicagoon."),  # a capital kept
-        ("Söimme ketchupia.", "Söimme ketšupia."),  # tch, one sound, not t and tš
+        ("Matka Chiapasiin.", "Matka Tšiapasiin."),  # a capital kept
+        ("Ostin hatchbackin.", "Ostin hatšbackin."),  # tch, one sound, not t and tš
         ("Söimme gnocchia.", "Söimme gnokkia."),  # cch
         ("Se on kitschiä.", "Se on kitšiä."),  # sch
         ("Christer tuli.", "Krister tuli."),  # chr
-        ("Se on hi-tech-laite.", "Se on hi-tek-laite."),  # tech
+        ("Se on biotech-yritys.", "Se on biotek-yritys."),  # tech
         ("Matka Guineaan.", "Matka Gineaan."),  # gui
     ])
     def test_spelling(self, text, expected):
@@ -630,3 +630,66 @@ class TestAllativeGemination:
     ])
     def test_before_a_clitic(self, text, expected):
         check(text, expected)
+
+
+class TestNames:
+    @pytest.mark.parametrize("text, expected", [
+        ("Route 66 kulkee Chicagosta.", "Ruut kuusi kuusi kulkee Tšikagosta."),  # a row of two words, before the numbers
+        ("Asun Norwichissa.", "Asun Noritšissä."),  # harmony by the table, against the rule
+        ("Asun Gloucesterissa.", "Asun Glosterissa."),  # by the reading's last vowel not e or i: o
+        ("Asun Leicesterissa.", "Asun Lesterissä."),  # none such: front, whatever the writing
+        ("Asun Oaklandissa.", "Asun Oukländissä."),  # ä, which the writing does not have
+        ("Hän harkitsi iMacia.", "Hän harkitsi aimäkkiä."),  # the strong grade, the syllable after i open
+        ("Versio iMacille.", "Versio aimäkille."),  # the weak, closed
+        ("Söimme ketchupia.", "Söimme ketšuppia."),
+        ("Ostin iPhonen.", "Ostin aifounin."),  # a silent e written, a consonant said: a linking i
+        ("iPhoneen tuli päivitys.", "aifouniin tuli päivitys."),  # and an illative in -iin
+        ("Mario keräsi 1UP-sienen.", "Mario keräsi wan-ap-sienen."),  # a row in capitals
+        ("Nyt on 1P:n vuoro.", "Nyt on ykköspelaajan vuoro."),  # an ending after a colon
+    ])
+    def test_a_name_and_its_ending(self, text, expected):
+        check(text, expected)
+
+    @pytest.mark.parametrize("text", ["Bathroom on englantia.", "GUI-ohjelmointi on hauskaa."])
+    def test_not_a_name(self, text):
+        assert "baath" not in normalize_text_fi(text).lower() and "gi-" not in normalize_text_fi(text)
+
+    def test_an_override_gives_its_phonemes(self, g2p):
+        phonemes = g2p("Route 66 kulkee Chicagosta Arizonan kautta Los Angelesiin.")[0]
+        assert "rˈuːt kˈuːsɪ kˈuːsɪ" in phonemes and "tʃˈikaɡ" in phonemes, phonemes
+        assert "ˈarɪzˌonaŋ" in phonemes, phonemes  # z, which no respelling reaches: espeak would say ts
+        assert "dʒ" in phonemes, phonemes  # Los Angeles, *ändželes*
+        assert g2p("Bath on kaunis.")[0].startswith("bˈaːθ "), g2p("Bath on kaunis.")[0]
+
+    def test_every_override_lines_up_with_espeak(self, g2p):
+        """Each override row, in ten case forms, has its phonemes in the result: espeak's reading of the whole word
+        begins with its reading of the stem, or the stem's last sound is assimilated (*Kazakstankin*)."""
+        from misaki.fi import _NAMES
+        failed = []
+        for name, (_, _, _, maybe_phonemes) in _NAMES.items():
+            if not maybe_phonemes:
+                continue
+            for ending in ["", "n", "ssa", "sta", "lla", "lle", "a", "na", "ksi", "kin"]:
+                if name[-1] not in "aeiouyäö" and ending and ending[0] not in "aeiouyäö" and ending != "kin":
+                    ending = "i" + ending
+                said = g2p(f"Puhuimme {name}{ending} tänään.")[0].split()[1]
+                if maybe_phonemes.replace("ˈ", "").replace("ˌ", "")[:-1] not in said.replace("ˈ", "").replace("ˌ", ""):
+                    failed.append((name + ending, said))
+        assert not failed, failed
+
+
+def test_the_name_tables_are_well_formed():
+    import csv
+    import importlib.resources
+    from misaki import data
+    seen = set()
+    for table in ("fi_names.tsv", "fi_overrides.tsv"):
+        with (importlib.resources.files(data) / table).open(encoding="utf-8") as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        names = [r["name"] for r in rows]
+        assert names == sorted(names, key=str.lower), f"{table} is not in alphabetical order"
+        assert all(r["reading"] for r in rows), f"{table} has a row with no reading"
+        assert all(r["harmony"] in ("", "front", "back") for r in rows), table
+        duplicates = seen & {n.lower() for n in names}
+        assert not duplicates and len(names) == len({n.lower() for n in names}), duplicates
+        seen |= {n.lower() for n in names}

@@ -98,6 +98,19 @@ In training, a speech recognizer's hearing picked among the readings a number al
 - Company forms after a name, `Oy`, `Oyj`, `Ky`, `Ay` and `ry`, in either capitalization, spelled as acronyms, as
   they are said (`Nokia Oyj:n`: *oo-yy-jiin*).
 
+**Names and loanwords**, first, from `data/fi_names.tsv`: read as a Finn says them (`Chicago`: *tšikago*, `Route 66`:
+*ruut kuusi kuusi*), case endings and all (`Chicagosta`: *tšikagosta*):
+
+- The ending as written, said in the harmony of the reading: the reading's last vowel not *e* or *i* decides, front if
+  there is none (`Leicesterissa`: *lesterissä*, `Gloucesterissa`: *glosterissa*), unless the table says otherwise
+  (`Norwichissa`: *noritšissä*).
+- A silent vowel written, a consonant said: the ending takes a linking *i* (`iPhonen`: *aifounin*).
+- After a linking *i*, the stem in its strong grade where the syllable after the *i* is open (`iMacia`: *aimäkkiä*),
+  for a row that gives one, and as read where it is closed (`iMacille`: *aimäkille*).
+- A name in phonemes, for a sound no respelling reaches (`Arizona`: `ˈarɪzˌona`), from `data/fi_overrides.tsv`:
+  espeak's reading of the ending kept after the table's phonemes for the stem.
+- Not in an all-capitals word, an acronym (`GUI`), unless the table writes the name so (`1UP`).
+
 **Foreign spellings**, which no Finnish word has, respelled as a Finn reads them in a borrowed word or a name, but not
 in an acronym (`GUI`):
 
@@ -739,7 +752,7 @@ def _parse(text):
     # spaCy keeps an invisible mark inside the token of the word it is on, which then parses as another word ("astetta"
     # with the secondary-stress mark: a proper noun in the nominative); a space in its place keeps every offset where
     # it was.
-    return _nlp(text.replace(_SECONDARY_MARK, " ").replace(_PART_MARK, " "))
+    return _nlp(text.replace(_SECONDARY_MARK, " ").replace(_PART_MARK, " ").replace(_OVERRIDE_MARK, " "))
 
 
 def _ending_case(ending):
@@ -935,6 +948,102 @@ def _read_acronyms(text):
 
 
 # --------------------------------------------------------------------------------
+# Names and loanwords
+
+# A word read from the overrides table, marked after its stem so that `FIG2P` can put the table's phonemes in place of
+# espeak's for the stem, the ending being espeak's: the invisible plus, U+2064.
+_OVERRIDE_MARK = "\u2064"
+
+_NEUTRAL_VOWELS, _BACK_VOWELS, _FRONT_VOWELS = "ei", "aou", "äöy"
+_TO_FRONT, _TO_BACK = str.maketrans("aou", "äöy"), str.maketrans("äöy", "aou")
+
+
+def _from_table(reading):
+    """A reading as the tables write it, with *sh* and *zh* for *š* and *ž*, which a Finnish keyboard lacks (*dzh* for
+    *dž*). Only in a table's readings: in a Finnish word, *s* and *h* meet across a compound boundary (*kurssihinta*)."""
+    return reading.replace("sh", "š").replace("zh", "ž")
+
+
+def _load_names():
+    """`data/fi_names.tsv` and `data/fi_overrides.tsv`: name -> (reading, maybe a strong stem, maybe a harmony,
+    maybe phonemes). A name is matched case-insensitively, but not in an all-capitals word, an acronym."""
+    rows = {}
+    with (importlib.resources.files(data) / "fi_names.tsv").open(encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            rows[r["name"]] = (_from_table(r["reading"]), _from_table(r["strong"]) or None, r["harmony"] or None, None)
+    with (importlib.resources.files(data) / "fi_overrides.tsv").open(encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            rows[r["name"]] = (_from_table(r["reading"]), None, r["harmony"] or None, r["phonemes"])
+    return rows
+
+
+_NAMES = _load_names()
+_NAMES_LOWER = {name.lower(): name for name in _NAMES}
+# The phonemes of an override, by its reading, which is what `FIG2P` sees.
+_OVERRIDES_BY_READING = {reading: phonemes for reading, _, _, phonemes in _NAMES.values() if phonemes}
+
+# A name, the longest first, and what may follow it in the same word: an apostrophe or a colon (*Glasgow'ssa*), and
+# the ending, checked by `_ENDING_RE`.
+_NAME_RE = re.compile(r"(?<![\w-])(" + "|".join(re.escape(n) for n in sorted(_NAMES, key=len, reverse=True))
+                      + r")([:'’]?)([a-zäöy]*)(?!\w)", re.IGNORECASE)
+
+# What a written name's ending may be: a linking *i* after a consonant (*Norwichissa*), a case ending or an illative
+# (*Chicagoon*, *Maciin*), and a clitic. Anything else is no ending of the name's, so that *Bathroom* is not *Bath*.
+_ENDING_RE = re.compile(r"i?(?:n|t|a|ä|ta|tä|ssa|ssä|sta|stä|lla|llä|lta|ltä|lle|na|nä|ksi|tta|ttä|h?[aeiouyäö]n)?"
+                        r"(?:kin|kaan|kään|pa|pä|han|hän|ko|kö)?")
+_ILLATIVE_RE = re.compile(r"i?h?([aeiouyäö])n")
+
+
+def _harmony(reading, maybe_harmony):
+    """Whether endings after `reading` take back vowels: as the table says, else by the reading's last vowel that is not
+    *e* or *i* (*oukländ*: front, *dover*: back), front if there is none (*lester*), as Finnish has it."""
+    if maybe_harmony:
+        return maybe_harmony == "back"
+    last = next((c for c in reversed(reading.lower()) if c in _BACK_VOWELS + _FRONT_VOWELS), None)
+    return last is not None and last in _BACK_VOWELS
+
+
+def _spoken_ending(ending, back):
+    """`ending`, as written after a name, in the harmony of its reading: *Norwichissa* is said *noritšissä*. An
+    illative keeps its vowel, which copies the stem's."""
+    if _ILLATIVE_RE.fullmatch(ending):
+        return ending
+    return ending.translate(_TO_BACK if back else _TO_FRONT)
+
+
+def _strong_grade(ending):
+    """Whether an ending after a linking *i* puts the stem in its strong grade: where the syllable after the *i* is open
+    (*Macia*: *mäkkiä*, *Maciin*: *mäkkiin*), not where it is closed (*Macin*, *Macille*: *mäkin*, *mäkille*)."""
+    rest = ending[1:]
+    return ending.startswith("i") and bool(rest) and (
+        rest[0] in _VOWELS or (len(rest) >= 2 and rest[0] not in _VOWELS and rest[1] in _VOWELS))
+
+
+def _read_names(text):
+    """`text` with the names and loanwords of the tables read as a Finn says them, endings and all: *Chicagosta*:
+    *tšikagosta*. A name from the overrides table is marked (`_OVERRIDE_MARK`) after its reading."""
+    def name(m):
+        written, separator, ending = m.groups()
+        row = _NAMES_LOWER[written.lower()]
+        if (written.isupper() and len(written) > 1 and not row.isupper()) or not _ENDING_RE.fullmatch(ending):
+            return m.group(0)  # an acronym (*GUI*), unless the table writes it so (*1UP*); or no ending of the name's
+        reading, maybe_strong, maybe_harmony, maybe_phonemes = _NAMES[row]
+        if ending and written[-1].lower() in _VOWELS and reading[-1] not in _VOWELS:
+            # A silent vowel written, a consonant said: the ending takes a linking *i*, as after any consonant
+            # (*iPhonen*: *aifounin*), and an illative is *-iin* (*iPhoneen*: *aifouniin*).
+            ending = "iin" + ending[len(_ILLATIVE_RE.match(ending).group(0)):] if _ILLATIVE_RE.match(ending) else "i" + ending
+        stem = reading
+        if maybe_strong and _strong_grade(ending):
+            stem, ending = maybe_strong, ending[1:]
+        if ending:
+            ending = _spoken_ending(ending, _harmony(reading, maybe_harmony))
+        if maybe_phonemes:
+            stem += _OVERRIDE_MARK
+        return _capitalized_like(written, stem) + ending
+    return _NAME_RE.sub(name, text)
+
+
+# --------------------------------------------------------------------------------
 # Foreign spellings
 
 # Spellings no Finnish word has, respelled as a Finn reads them in a borrowed word or a name, for espeak to read.
@@ -969,12 +1078,13 @@ def _read_foreign_spellings(text):
 def normalize_text_fi(text):
     """`text` with its numbers, dates, times, units and abbreviations written out as Finnish words. Without the
     invisible mark for a secondary stress (U+2063) the module uses inside; `_normalize` keeps it."""
-    return _normalize(text).replace(_SECONDARY_MARK, "").replace(_PART_MARK, "")
+    return _normalize(text).replace(_SECONDARY_MARK, "").replace(_PART_MARK, "").replace(_OVERRIDE_MARK, "")
 
 
 def _normalize(text):
     """`normalize_text_fi`, the words to stress secondarily marked (`_SECONDARY_MARK`)."""
-    text = plain_hyphens(text).replace(_PART_MARK, "")  # a zero-width space in the text is no mark of ours
+    text = plain_hyphens(text).replace(_PART_MARK, "").replace(_OVERRIDE_MARK, "")  # no marks of ours in the text
+    text = _read_names(text)  # first: before the numbers (*Route 66*), the foreign spellings and the acronyms
     text = read_formulas(text, lambda c: LETTER_NAMES[c.upper()], _cardinal)  # before the numbers and acronyms
     text = join_grouped_thousands(text)
     text = read_arxiv_ids(text, _year_words, DIGIT_WORDS, point="piste", version=lambda n: f"vee {_cardinal(n)}")
@@ -1189,6 +1299,9 @@ class FIG2P:
         """The phonemes of `text`, and its word tokens: each a word as written, or a stretch the normalizer rewrote
         (`12 €`), with the phonemes of what is said for it."""
         normalized = _normalize(text)
+        # The stem of a word from the overrides table, whose phonemes the table gives, else None; then the mark goes.
+        overridden = [w.split(_OVERRIDE_MARK)[0] if _OVERRIDE_MARK in w else None for w in normalized.split()]
+        normalized = normalized.replace(_OVERRIDE_MARK, "")
         # Each normalized word as the words espeak sees in it: a numeral's parts are words of their own, to stress.
         pieces = [[p for p in w.split(_PART_MARK) if p] for w in normalized.split()]
         plain = normalized.replace(_PART_MARK, " ").replace(_SECONDARY_MARK, "")
@@ -1211,9 +1324,35 @@ class FIG2P:
             phonemes = _FINAL_H_ALONE_RE.sub("x", phonemes)
             return phonemes, [MToken(text=text.strip(), tag="", whitespace="", phonemes=phonemes)]
         words = [w.replace(_PART_MARK, "").replace(_SECONDARY_MARK, "") for w in normalized.split()]
-        per_word = [_spoken(w, " ".join(self._stressed(word, said))) for w, word, said in zip(words, pieces, split)]
+        per_word = [" ".join(self._stressed(word, said)) for word, said in zip(pieces, split)]
+        # The overrides first: the final *h* below would change espeak's reading of a stem (*baath*) before it is found.
+        per_word = [self._overridden(stem, p) if stem else p for stem, p in zip(overridden, per_word)]
+        per_word = [_spoken(w, p) for w, p in zip(words, per_word)]
         per_word = _geminated(words, per_word)
         return " ".join(p for p in per_word if p), align.tokens(text, words, per_word)
+
+    def _overridden(self, stem, phonemes):
+        """`phonemes`, espeak's for a word from the overrides table, with the table's phonemes in place of espeak's for
+        its stem `stem` (a reading), the ending's kept: *Bathissa* as `bˈaːθ` + `ɪssa`. The stem's last sound is espeak's
+        where it differs, being assimilated to the ending (*Kazakstankin*: `…staŋkɪn`). Where espeak's reading of the
+        whole word does not begin with its reading of the stem, stress aside, the word is left as espeak read it."""
+        override = _OVERRIDES_BY_READING[stem.lower()]
+        said_stem = [c for c in self._phonemize(stem.lower()) if c not in "ˈˌ"]
+        k = 0
+        for n, c in enumerate(phonemes):
+            if k == len(said_stem):
+                return override + phonemes[n:]
+            if c in "ˈˌ":
+                continue
+            if c != said_stem[k]:
+                if k == len(said_stem) - 1 and override.endswith(said_stem[k]):
+                    return override[:-1] + phonemes[n:]
+                break
+            k += 1
+        else:
+            if k == len(said_stem):
+                return override
+        return phonemes
 
     @staticmethod
     def _stressed(word, said):

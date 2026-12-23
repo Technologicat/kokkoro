@@ -85,3 +85,22 @@ allatives, after which the next consonant is said long. Made from DVV's first-na
 Contains data from DVV's first-name statistics, *Väestötietojärjestelmän suomalaisten nimiaineistot*, © Digi- ja
 väestötietovirasto (DVV), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
 <https://www.avoindata.fi/data/en/dataset/none/resource/08c89936-a230-42e9-a9fc-288632e234f5>.
+
+## `fi_names.tsv` and `fi_overrides.tsv`
+
+Names and loanwords, read as a Finn says them, case endings and all (`Chicagosta`: *tšikagosta*), before the rest of
+the Finnish G2P. A row is a reading in `fi_names.tsv`, in Finnish letters, and an override in `fi_overrides.tsv`, in
+phonemes, for a sound no respelling reaches (`z`, `θ`, German's `x`). Alphabetical, case-insensitively; a name is in
+one table only.
+
+| Column | What |
+|---|---|
+| `name` | as written (`Chicago`, `Route 66`, `ketchup`), matched case-insensitively, but not in an all-capitals word unless written so here (`1UP`) |
+| `reading` | how it is said, in Finnish letters (`tšikago`); *sh* and *zh* may stand for *š* and *ž* (`dzh` for *dž*). In `fi_overrides.tsv`, the reading espeak is given, its ending read after the table's phonemes |
+| `strong` | in `fi_names.tsv`, a stem in its strong grade, for an ending after a linking *i* in an open syllable (`mäkki`, so `iMacia` reads *aimäkkiä*) |
+| `harmony` | `front` or `back`, where the ending's vowels are not as the reading's last vowel other than *e* or *i* says (`Norwich`) |
+| `phonemes` | in `fi_overrides.tsv`, what is said (`ˈarɪzˌona`) |
+
+Contains data from *Nykysuomen sanalista* (Kotus, CC BY 4.0, as above), the loanwords with *ch* among its lemmas, and
+the Finnish names of countries and territories from the Unicode Common Locale Data Repository (CLDR 49, through Babel),
+licensed under the [Unicode License v3](https://www.unicode.org/license.txt).

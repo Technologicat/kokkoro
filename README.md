@@ -226,6 +226,9 @@ Pythons).
     (*rannalle*), and before a clitic (*huonekkin*); the nominals and adverbs from Kotus's word list
     (`data/fi_gemination.tsv`), and the first names in *-lle*, which are not allatives, from DVV's
     (`data/fi_lle_names.tsv`).
+  - **Names and loanwords as a Finn says them**, from a table (`data/fi_names.tsv`, and `data/fi_overrides.tsv` for
+    sounds no spelling reaches): US and UK cities, countries, loanwords, IT and gaming words, with their case endings
+    in the reading's vowel harmony (*Leicesterissä*: *lesterissä*).
   - **Foreign spellings as a Finn reads them**: *ch* as *tš* (*Chicago*), with *sch*, *cch*, *tch*, *chr* and *tech*
     apart; *gui* as *gi*; and a final *h* kept, as `x` (*Bach*).
   - **Company forms spelled, as said** (`Nokia Oyj:n`: *oo-yy-jiin*).

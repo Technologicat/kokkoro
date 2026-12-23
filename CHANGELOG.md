@@ -4,6 +4,10 @@
 
 - **`kokoro --download ja` also fetches unidic's dictionary**, which Japanese needs (about 770 MB), so that fetching everything ahead of time is one command for every language.
 - **An accent: one language read with another's models**, as `KPipeline(lang_code="a", accent="fi")` or `kokoro -l a --accent F`: English with a Finnish accent.
+- **Finnish reads names and loanwords as a Finn says them**, case endings and all, from a table: *Chicagosta* *tšikagosta*, *Route 66* *ruut kuusi kuusi*, *Leicesterissä* *lesterissä*.
+  - US and UK cities, countries with foreign spellings, loanwords with *ch* (*chanson*, *quiche*), IT and gaming words (*Windows*, *iPhone*, *PlayStation*).
+  - The ending in the vowel harmony of the reading, and a stem's grade where it changes (*iMacia*: *aimäkkiä*).
+  - Sounds no Finnish spelling reaches, given as phonemes: a voiced `z` (*Arizona*), `θ` (*Bath*), German's `x` (*Bach*).
 - **Finnish reads foreign spellings as a Finn does**, where espeak read every *ch* as *kh*:
   - *ch* as *tš* (*chili*, *Chicago*), with *sch*, *cch*, *tch*, *chr* and *tech* read as *š*, *kk*, *tš*, *kr* and *tek*.
   - *gui* as *gi* (*Guinea*).

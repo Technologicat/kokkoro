@@ -2,8 +2,8 @@ Kokkoro
 Copyright 2026 Juha Jeronen and Jamk University of Applied Sciences
 
 Licensed under the Apache License, Version 2.0 (LICENSE). Kokkoro includes work from the following projects, each in
-its own folder with its own licence file, and data from a word list and a list of names. What Kokkoro changed in each
-project is listed in README.md, under "What differs from upstream".
+its own folder with its own licence file, and data from a word list, a list of names and CLDR. What Kokkoro changed in
+each project is listed in README.md, under "What differs from upstream".
 
 ────────────────────────────────────────────────────────────────────────────────
 
@@ -33,6 +33,11 @@ misaki/misaki/data/fi_gemination.tsv — data from Nykysuomen sanalista
            © Kotimaisten kielten keskus (Kotus)
   License: Creative Commons Attribution 4.0 International (CC BY 4.0),
            https://creativecommons.org/licenses/by/4.0/
+
+misaki/misaki/data/fi_names.tsv — data from Nykysuomen sanalista (as above), and from Unicode CLDR
+  Source:  https://cldr.unicode.org/, version 49, the Finnish names of countries and territories
+           © Unicode, Inc.
+  License: Unicode License v3, https://www.unicode.org/license.txt
 
 misaki/misaki/data/fi_lle_names.tsv — data from DVV's first-name statistics
   Source:  https://www.avoindata.fi/data/en/dataset/none/resource/08c89936-a230-42e9-a9fc-288632e234f5
