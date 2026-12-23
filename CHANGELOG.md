@@ -6,7 +6,7 @@
 - **An accent: one language read with another's models**, as `KPipeline(lang_code="a", accent="fi")` or `kokoro -l a --accent F`: English with a Finnish accent.
 - **Finnish reads foreign spellings as a Finn does**, where espeak read every *ch* as *kh*:
   - *ch* as *tš* (*chili*, *Chicago*), with *sch*, *cch*, *tch*, *chr* and *tech* read as *š*, *kk*, *tš*, *kr* and *tek*.
-  - *gui* as *gi* (*Guinea*), and Apple's *i* as *ai* (*iPhone*).
+  - *gui* as *gi* (*Guinea*).
 - **Finnish keeps a word-final *h***, which the model dropped or ran into the next word (*Heinrich Böll*).
 - **Finnish stresses the negation verb** (*en*, *ei*, …), which the model ran into the word after it.
 - **Finnish geminates at word boundaries** (*rajageminaatio*): the next consonant is said long where Finnish says it so, which espeak did only after a few words.

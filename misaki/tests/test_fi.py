@@ -504,10 +504,6 @@ class TestForeignSpellings:
     def test_spelling(self, text, expected):
         check(text, expected)
 
-    def test_apples_lowercase_i(self):
-        check("Ostin iPhonen ja iMacin.", "Ostin aiPhonen ja aiMacin.")
-        check("Hän istui.", "Hän istui.")  # a word's own i
-
     def test_an_acronym_is_still_spelled(self):
         assert "see-hoo-äf" in normalize_text_fi("Se maksettiin CHF:nä.")
 

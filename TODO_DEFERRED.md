@@ -13,7 +13,8 @@ The rules are listed in `misaki/fi.py`'s module docstring; what is not written d
 its shape, and what did not work: *ts* is no fallback for *ʧ*, `ç` after *r* grows a vowel, the model drops a final *h*
 and `x` keeps it, *sh* cannot be a rule (546 of the 104,742 lemmas of Kotus's *Nykysuomen sanalista 2024* contain
 *sh*, nearly all an *s* and an *h* across a compound boundary, as in *alushousut*), boundary gemination after a
-connegative, a nominal, an allative, and a first name in *-lle* not, with Kotus's and DVV's lists deciding which. A Markdown document, `misaki/FINNISH.md` say, *How Kokkoro reads Finnish*, with the listening results
+connegative, a nominal, an allative, and a first name in *-lle* not (*Mirabelle*), with Kotus's and DVV's lists
+deciding which. A Markdown document, `misaki/FINNISH.md` say, *How Kokkoro reads Finnish*, with the listening results
 as a native speaker's findings: the maintainer's idea, as material for a blog post on what it takes to make a TTS
 speak natural Finnish. The evidence is in the workbench's `listening/` and `samples/`.
 
@@ -22,12 +23,20 @@ speak natural Finnish. The evidence is in the workbench's `listening/` and `samp
 *Cluster: misaki · Cost: M · Gate: none; blocks the 1.2.0 release · Filed: 2026-12-21*
 
 **Where it stands (2026-12-23).** Built, in `misaki/fi.py`: the spelling rules (*ch*, *sch*, *cch*, *tch*, *chr*,
-*tech*, *gui*, Apple's *i*), the final *h* as `x`, the negation verb's stress, and boundary gemination. Not built: the
+*tech*, *gui*), the final *h* as `x`, the negation verb's stress, and boundary gemination. Not built: the
 names table and its matcher, with a stem per row for the case endings (*aimäkkiin*). The reviewed tables are in the
 workbench (`listening/kokkoro-city-names.tsv`, `-country-names.tsv`, `-ch-words.tsv`).
 
 **It blocks 1.2.0**: the *ch* rule reads German names with *tš* (*Bach*, *Heinrich*, *Sacher*) and French ones too
-(*chanson*), which their rows correct; and *iPhone* is *ai phone*, letter by letter, until *Phone* has its row.
+(*chanson*), which their rows correct.
+
+Found in the listening of 1.2.0 against 1.1.0 (2026-12-23), for the table:
+
+- **Apple's *i* goes in with the rows, not before them**: *ai phone*, the rule alone, sounds wrong to a native ear,
+  where *ii phone*, espeak's, and *aifoun* are both acceptable. The rule was taken out until *Phone* has its row.
+- ***ketchupia* is *ketchuppia***, the strong grade, as *rokkia* and *aimäkkiä*: a stem for its row.
+- **A comma wants a longer pause** (*Älä tee sitä, tule tänne!*), which the model decides; whether another mark
+  serves (`—`, `…`) is for a listen, and a question for every Finnish comma rather than for this sentence.
 
 espeak's Finnish reads a foreign name letter by letter, by Finnish rules, and no dictionary comes before it as UniDic
 does for Japanese: "Jakarta" *jakarta*, "John" *john* with its *h*, "George" *ge-or-ge*, "Chicago" *khikago*.

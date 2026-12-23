@@ -108,7 +108,6 @@ the acronyms:
   - *chr* is *kr* (`Christer`: *Krister*).
   - *tech* is *tek* (`hi-tech`: *hi-tek*).
 - *gui* is *gi* (`Guinea`: *Ginea*).
-- A lowercase *i* before a capital is *ai* (`iPhone`, `iMac`).
 - A *-ville* is read as written, as espeak reads it, with no silent end (`Jacksonville`).
 
 **The sentence dash**, a spaced en-dash between words (*ajatusviiva*), or a spaced hyphen as it is often typed, is
@@ -955,12 +954,7 @@ _FOREIGN_SPELLINGS = {
 }
 _FOREIGN_SPELLING_RE = re.compile("|".join(_FOREIGN_SPELLINGS), re.IGNORECASE)
 
-# Apple's lowercase *i* before a capital (*iPhone*, *iMac*), read as in English; no Finnish word is written so.
-_APPLE_I_RE = re.compile(r"(?<!\w)i(?=[A-ZÅÄÖ])")
-
-
 def _read_foreign_spellings(text):
-    text = _APPLE_I_RE.sub("ai", text)
     return _FOREIGN_SPELLING_RE.sub(lambda m: _capitalized_like(m.group(0), _FOREIGN_SPELLINGS[m.group(0).lower()]),
                                     text)
 

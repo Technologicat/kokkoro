@@ -227,7 +227,7 @@ Pythons).
     (`data/fi_gemination.tsv`), and the first names in *-lle*, which are not allatives, from DVV's
     (`data/fi_lle_names.tsv`).
   - **Foreign spellings as a Finn reads them**: *ch* as *tš* (*Chicago*), with *sch*, *cch*, *tch*, *chr* and *tech*
-    apart; *gui* as *gi*; Apple's *i* as *ai*; and a final *h* kept, as `x` (*Bach*).
+    apart; *gui* as *gi*; and a final *h* kept, as `x` (*Bach*).
   - **Company forms spelled, as said** (`Nokia Oyj:n`: *oo-yy-jiin*).
   - **Prices as said**, in the currency and its subunit (`12,50 €`: *kaksitoista euroa viisikymmentä senttiä*).
   - **Word tokens with timestamps**, as English has them (`Result.tokens`): a token is a word as written, or a
