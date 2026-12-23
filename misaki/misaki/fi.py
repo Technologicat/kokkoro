@@ -979,8 +979,9 @@ def _load_names():
 
 _NAMES = _load_names()
 _NAMES_LOWER = {name.lower(): name for name in _NAMES}
-# The phonemes of an override, by its reading, which is what `FIG2P` sees.
-_OVERRIDES_BY_READING = {reading: phonemes for reading, _, _, phonemes in _NAMES.values() if phonemes}
+# The phonemes of an override, by its reading's first word, which is what `FIG2P` sees: an override's phonemes are its
+# first word's, the rest of a reading of more words read as written (*3UP*: `θrˈiː` and *ap*).
+_OVERRIDES_BY_READING = {reading.split()[0]: phonemes for reading, _, _, phonemes in _NAMES.values() if phonemes}
 
 # A name, the longest first, and what may follow it in the same word: an apostrophe or a colon (*Glasgow'ssa*), and
 # the ending, checked by `_ENDING_RE`.
@@ -1038,7 +1039,8 @@ def _read_names(text):
         if ending:
             ending = _spoken_ending(ending, _harmony(reading, maybe_harmony))
         if maybe_phonemes:
-            stem += _OVERRIDE_MARK
+            first, space, rest = stem.partition(" ")
+            stem = first + _OVERRIDE_MARK + space + rest
         return _capitalized_like(written, stem) + ending
     return _NAME_RE.sub(name, text)
 
