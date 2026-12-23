@@ -5,6 +5,19 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## One format for the readings, expansions and overrides of every language
+
+*Cluster: misaki · Cost: M · Gate: after 1.2.0; for 1.3.0 · Filed: 2026-12-23*
+
+Each language keeps its tables in a format of its own: Finnish its readings and expansions (`fi_readings.tsv`,
+`fi_expansions.tsv`), Japanese its readings in katakana (`ja_readings.tsv`), German its phonetic overrides
+(`de_overrides.json`, phonemes past espeak). Three kinds of table, then, each wanted by every language: **readings**
+(said in the language's own spelling), **expansions** (the words an abbreviation stands for) and **overrides**
+(phonemes given as they are). One format for each kind, across the languages, and a language having all three.
+
+The Finnish names table of the foreign-names item is these: a row in Finnish letters a reading, a row in phonemes
+(`z`, `θ`, `x`, *Gettysburg*) an override; it is built so, that this is a change of format rather than a rebuild.
+
 ## More Finnish acronyms in the readings table
 
 *Cluster: misaki · Cost: S · Gate: none · Filed: 2026-12-23*
