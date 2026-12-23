@@ -83,7 +83,7 @@ yet read.
 
 ## Finnish: foreign names read by Finnish rules
 
-*Cluster: docs · Cost: none left · Gate: the document below · Filed: 2026-12-21*
+*Cluster: docs · Cost: none left · Gate: the document item, above · Filed: 2026-12-21*
 
 **Shipped in 1.2.0.** The spelling rules, the final *h*, the negation verb's stress, boundary gemination, and the names
 table with its matcher (`data/fi_names.tsv`, `data/fi_overrides.tsv`), from the maintainer's reviewed tables in the
