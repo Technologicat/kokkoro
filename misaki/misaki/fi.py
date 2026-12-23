@@ -132,7 +132,7 @@ written as the em-dash, which Kokoro's vocabulary has: espeak drops both, and th
   - An allative, any word in *-lle* (`menin rannalle kävellen`), except:
     - A nominative in *-lle* from the table (*nalle*, *farfalle*, *kellokalle*).
     - A first name in *-lle* (*Ville*, *Isabelle*), from `data/fi_lle_names.tsv`. One that is a Finnish word too
-      (*Sille*: *sille*) is the name only when capitalized in the middle of a sentence.
+      (*Mille*: *mille*) is the name only when capitalized in the middle of a sentence.
 
   Not across punctuation. Before a clitic, the clitic's consonant is doubled instead (`huonekin`: *huonekkin*).
 
@@ -1022,10 +1022,15 @@ _NEGATION = {"en", "et", "ei", "emme", "ette", "eivät"}
 _PUNCTUATION = ".,!?;:…—\"'”’()"
 
 
+# A final `h` not before another word's `h`: before one, it may be espeak's own gemination (`mˈilleh hæn`).
+_FINAL_H_ALONE_RE = re.compile(r"h(?=[^\w\s]*(?:\s|$))(?![^\w\s]*\s+[ˈˌ]?h)")
+
+
 def _spoken(word, phonemes):
-    """`phonemes`, espeak's for the normalized word `word`, as the model should say them: a final `h` as `x`, and the
-    negation verb at a primary stress."""
-    phonemes = _FINAL_H_RE.sub("x", phonemes)
+    """`phonemes`, espeak's for the normalized word `word`, as the model should say them: a final `h` as `x`, if the
+    word is written so, and the negation verb at a primary stress."""
+    if word.strip(_PUNCTUATION).lower().endswith("h"):  # else an `h` there is espeak's gemination (*mille hän*)
+        phonemes = _FINAL_H_RE.sub("x", phonemes)
     if word.strip(_PUNCTUATION).lower() in _NEGATION and "ˈ" not in phonemes:
         phonemes = "ˈ" + phonemes.replace("ˌ", "")
     return phonemes
@@ -1060,7 +1065,7 @@ _GEMINATION_SUFFIXES = {w for w, (_, ends_compounds) in _GEMINATION.items()
 
 def _load_lle_names():
     """`data/fi_lle_names.tsv`, from DVV's first-name statistics (CC BY 4.0), by `scripts/make_fi_lle_names.py`:
-    a first name ending in *-lle*, lowercased -> whether it is a Finnish word too (*Sille*: *sille*)."""
+    a first name ending in *-lle*, lowercased -> whether it is a Finnish word too (*Mille*: *mille*)."""
     with (importlib.resources.files(data) / "fi_lle_names.tsv").open(encoding="utf-8") as f:
         return {r["name"].lower(): r["also_a_word"] == "yes" for r in csv.DictReader(f, delimiter="\t")}
 
@@ -1070,7 +1075,7 @@ _LLE_NAMES = _load_lle_names()
 
 def _is_lle_name(word, sentence_initial):
     """Whether `word`, ending in *-lle*, is a first name (*Ville*, *Aki-Ville*), a nominative: one that is a word too
-    only when capitalized in the middle of a sentence, *Sille annettiin* being the pronoun's allative."""
+    only when capitalized in the middle of a sentence, *Mille nauroit?* being the pronoun's allative."""
     # TODO: A name that is also another name's allative (*Janelle*, of *Jane*) is read as the name: which it is, only
     # the topic of the text can say, and the G2P is given a sentence at a time, the model speaking better so.
     name = word.split("-")[-1]
@@ -1202,8 +1207,9 @@ class FIG2P:
             # and the whole text is one token.
             if any(_SECONDARY_MARK in w or _COMPOUND_RE.search(w) for p in pieces for w in p):
                 phonemes = self._phonemize_apart(plain)
-            # A final `h` is fixed from the phonemes alone; the negation verb's stress needs the words paired.
-            phonemes = _FINAL_H_RE.sub("x", phonemes)
+            # A final `h` is fixed from the phonemes alone, but not one before an `h`, which may be espeak's gemination;
+            # the negation verb's stress needs the words paired.
+            phonemes = _FINAL_H_ALONE_RE.sub("x", phonemes)
             return phonemes, [MToken(text=text.strip(), tag="", whitespace="", phonemes=phonemes)]
         words = [w.replace(_PART_MARK, "").replace(_SECONDARY_MARK, "") for w in normalized.split()]
         per_word = [_spoken(w, " ".join(self._stressed(word, said))) for w, word, said in zip(words, pieces, split)]

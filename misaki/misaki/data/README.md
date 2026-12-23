@@ -80,7 +80,7 @@ allatives, after which the next consonant is said long. Made from DVV's first-na
 | Column | What |
 |---|---|
 | `name` | a first name, the last part of a hyphenated one (`Ville` of `Aki-Ville`) |
-| `also_a_word` | `yes` if it is a Finnish word too (`Sille`: *sille*, the allative of *se*), as found in Common Voice's Finnish sentences; such a name is read as one only when capitalized in the middle of a sentence |
+| `also_a_word` | `yes` if it is a Finnish word too (`Mille`: *mille*, the allative of *mikä*), as found in Common Voice's Finnish sentences; such a name is read as one only when capitalized in the middle of a sentence |
 
 Contains data from DVV's first-name statistics, *Väestötietojärjestelmän suomalaisten nimiaineistot*, © Digi- ja
 väestötietovirasto (DVV), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
