@@ -550,6 +550,8 @@ class TestGemination:
         ("Huone kaatui.", "hˈuone kːˈaːtui"),  # after a nominal of class 48
         ("Olohuone kaatui.", "kːˈaːtui"),  # a compound of one, not in the table
         ("Askare kesti.", "kːˈestɪ"),  # class 49
+        ("Tule tänne kotiin.", "tːˈænne kːˈotɪːn"),  # an indeclinable in -nne
+        ("Kävin lähelle kotia.", "lˈæhelle kːˈotɪa"),  # in -lle
     ])
     def test_the_next_consonant_is_long(self, g2p, text, said):
         assert said in g2p(text)[0], g2p(text)[0]
@@ -560,6 +562,7 @@ class TestGemination:
         ("He eivät tienneet sitä.", "tˈienneːt sˈitæ"),  # a past participle, not a connegative
         ("Huone, kaatui.", "kˈaːtui"),  # not across a pause
         ("Nalle kävi.", "nˈalle kˈævɪ"),  # a nominal in -e of another class
+        ("Viime kesänä.", "vˈiːme kˈesænæ"),  # an adjective in -e, by ear
     ])
     def test_the_next_consonant_is_not_long(self, g2p, text, said):
         assert said in g2p(text)[0], g2p(text)[0]
@@ -567,6 +570,10 @@ class TestGemination:
     def test_espeaks_own_gemination_is_not_doubled(self, g2p):
         assert g2p.espeak("Tule tänne!")[0].count("tː") == 1, "espeak no longer geminates after tule"
         assert g2p("Tule tänne!")[0] == "tˈule tːˈænne!"
+
+    def test_espeaks_gemination_on_the_word_before_is_not_doubled(self, g2p):
+        assert g2p.espeak("Tule lähelle.")[0].startswith("tˈulel lˈæhelle"), "espeak no longer writes it so"
+        assert g2p("Tule lähelle.")[0] == "tˈulel lˈæhelle."
 
     def test_a_word_the_table_says_does_not_geminate_overrides_espeak(self, g2p):
         assert "kːˈypsyi" in g2p.espeak("Penne kypsyi.")[0], "espeak no longer geminates after penne"
@@ -577,7 +584,9 @@ class TestGemination:
         ("Huonekin oli valmis.", "Huonekkin oli valmis."),
         ("Huonehan oli kiva.", "Huonehhan oli kiva."),
         ("Askarekin odotti.", "Askarekkin odotti."),
-        ("Kansantiedekin kiinnosti.", "Kansantiedekkin kiinnosti."),  # Kotus spells it non-standard, class 100
+        ("Kansantiedekin kiinnosti.", "Kansantiedekkin kiinnosti."),
+        ("Vaatekin oli uusi.", "Vaatekkin oli uusi."),
+        ("Kysehän oli tästä.", "Kysehhän oli tästä."),  # by ear, no ending covering it  # Kotus spells it non-standard, class 100
         ("Pennekin kypsyi.", "Pennekin kypsyi."),  # not a word that geminates
     ])
     def test_a_clitics_consonant_is_doubled(self, text, expected):

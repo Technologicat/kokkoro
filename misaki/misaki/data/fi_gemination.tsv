@@ -1,877 +1,1129 @@
-word	geminates
-aarre	yes
-aate	yes
-aave	yes
-agaave	no
-ahde	yes
-ahne	yes
-aidanne	yes
-aie	yes
-aihe	yes
-aine	yes
-ajankuluke	yes
-ajanviete	yes
-alanne	yes
-aloite	yes
-aloke	yes
-altiste	yes
-alue	yes
-aluke	yes
-amme	yes
-ane	yes
-ape	yes
-arominvahvenne	yes
-ase	yes
-asenne	yes
-asete	yes
-askare	yes
-askele	yes
-aste	yes
-asuste	yes
-aukile	yes
-autere	yes
-avanne	yes
-avuste	yes
-cum laude	no
-ehoste	yes
-eine	yes
-ele	yes
-elinajanodote	yes
-eliniänodote	yes
-elje	yes
-elvyke	yes
-eläke	yes
-enne	yes
-ennuste	yes
-erhe	yes
-eriste	yes
-erite	yes
-esine	yes
-esite	yes
-este	yes
-ettone	yes
-eväste	yes
-ex tempore	no
-file	yes
-haarake	yes
-haaste	yes
-haave	yes
-haite	yes
-haje	yes
-hajuste	yes
-hake	yes
-halme	yes
-hame	yes
-hammaste	yes
-hanke	yes
-hapate	yes
-hapete	yes
-hapoke	yes
-harjake	yes
-harjanne	yes
-harjoite	yes
-harme	yes
-harraste	yes
-haude	yes
-hauduke	yes
-haudute	yes
-hede	yes
-heijaste	yes
-heikenne	yes
-heite	yes
-hele	yes
-helke	yes
-helle	yes
-helske	yes
-helve	yes
-hepene	yes
-herkiste	yes
-herne	yes
-heräte	yes
-hetale	yes
-hete	yes
-hidaste	yes
-hie	yes
-hierre	yes
-hile	yes
-hilloke	yes
-hilse	yes
-hioke	yes
-hiue	yes
-hiutale	yes
-hohde	yes
-hoide	yes
-home	yes
-horre	yes
-houkute	yes
-houre	yes
-huhmare	yes
-huiskale	yes
-huiske	yes
-huone	yes
-huoneke	yes
-hurme	yes
-huuhde	yes
-huume	yes
-huurre	yes
-hylje	yes
-hyrske	yes
-hyve	yes
-hyvike	yes
-hyvite	yes
-hyyde	yes
-hyydyke	yes
-hyydyte	yes
-hyödyke	yes
-häive	yes
-härme	yes
-härpäke	yes
-hävite	yes
-höyde	yes
-höyste	yes
-höytäle	yes
-ihanne	yes
-ihme	yes
-iljanne	yes
-ilmaste	yes
-ilme	yes
-ilve	yes
-imarre	yes
-imelle	yes
-imuke	yes
-innoite	yes
-istute	yes
-jae	yes
-jalake	yes
-jalkine	yes
-jaloste	yes
-jaoke	yes
-jasmike	yes
-jatke	yes
-jauhe	yes
-jauhonparanne	yes
-johdate	yes
-johde	yes
-joukkue	yes
-joulukiire	yes
-julienne	no
-juliste	yes
-juoksete	yes
-juoksute	yes
-juonne	yes
-juoste	yes
-juote	yes
-jyrkänne	yes
-jyske	yes
-jytke	yes
-jäljenne	yes
-jänne	yes
-jännite	yes
-jäntere	yes
-järkäle	yes
-jäte	yes
-jäykiste	yes
-jäädyke	yes
-jäähdyke	yes
-jäähdyte	yes
-jäänne	yes
-kaade	yes
-kaareke	yes
-kaarne	yes
-kaarre	yes
-kaarroke	yes
-kaasute	yes
-kaavake	yes
-kade	yes
-kahle	yes
-kahvinselvike	yes
-kaide	yes
-kaistale	yes
-kaitale	yes
-kaiverre	yes
-kaje	yes
-kale	yes
-kalke	yes
-kalske	yes
-kaluste	yes
-kampe	yes
-kankare	yes
-kannake	yes
-kannate	yes
-kanne	yes
-kannike	yes
-kannuste	yes
-kantele	yes
-kapine	yes
-kappale	yes
-kapse	yes
-kare	yes
-karhe	yes
-karhenne	yes
-karike	yes
-kariste	yes
-karkeistae	yes
-karkote	yes
-karve	yes
-kaste	yes
-kastike	yes
-kate	yes
-katse	yes
-katve	yes
-kauniste	yes
-kehite	yes
-kehyste	yes
-kekkale	yes
-kekäle	yes
-kelluke	yes
-kellute	yes
-kerake	yes
-keskeyte	yes
-ketale	yes
-ketkale	yes
-kide	yes
-kieleke	yes
-kierre	yes
-kiertue	yes
-kiihoke	yes
-kiihote	yes
-kiille	yes
-kiilloke	yes
-kiillote	yes
-kiinne	yes
-kiinnike	yes
-kiinnite	yes
-kiire	yes
-kikkare	yes
-kilke	yes
-kimalle	yes
-kimmelle	yes
-kimmoke	yes
-kimpale	yes
-kintere	yes
-kipale	yes
-kirjake	yes
-kirje	yes
-kirjoite	yes
-kirkaste	yes
-koe	yes
-kohde	yes
-koite	yes
-koje	yes
-kokkare	yes
-kolke	yes
-komedienne	no
-kone	yes
-kooste	yes
-kopse	yes
-koriste	yes
-koroke	yes
-koroste	yes
-korte	yes
-korvake	yes
-korvike	yes
-koste	yes
-kostuke	yes
-kostute	yes
-koverre	yes
-kovete	yes
-kovike	yes
-kovite	yes
-kude	yes
-kuiske	yes
-kuivate	yes
-kuivike	yes
-kujanne	yes
-kuje	yes
-kulkue	yes
-kumpare	yes
-kuopake	yes
-kuopanne	yes
-kuore	yes
-kuorike	yes
-kuorrute	yes
-kure	yes
-kustanne	yes
-kutale	yes
-kuuloke	yes
-kuume	yes
-kuvake	yes
-kuve	yes
-kylläste	yes
-kynte	yes
-kyynele	yes
-käriste	yes
-käsine	yes
-käsite	yes
-käynniste	yes
-käyte	yes
-käytänne	yes
-käänne	yes
-kääre	yes
-käärme	yes
-kääryle	yes
-köyte	yes
-lahdeke	yes
-lahje	yes
-laimenne	yes
-laine	yes
-laite	yes
-laivue	yes
-lajike	yes
-lajite	yes
-lampare	yes
-lanne	yes
-lannoite	yes
-lape	yes
-lasite	yes
-laude	yes
-lauhde	yes
-lause	yes
-lauseke	yes
-lavaste	yes
-leike	yes
-leikkele	yes
-leivite	yes
-lentue	yes
-lerpalle	no
-lese	yes
-levike	yes
-levite	yes
-levyke	yes
-levyte	yes
-liehuke	yes
-liete	yes
-lieve	yes
-lievike	yes
-liike	yes
-liikenne	yes
-liimoite	yes
-liite	yes
-liivate	yes
-linnake	yes
-linnoite	yes
-lipare	yes
-lippue	yes
-lipuke	yes
-listake	yes
-lisuke	yes
-lisäke	yes
-liukaste	yes
-liuote	yes
-liuske	yes
-live	yes
-lohduke	yes
-lohkare	yes
-loiske	yes
-loiste	yes
-lokse	yes
-lomake	yes
-lopuke	yes
-louhe	yes
-louske	yes
-lude	yes
-lujike	yes
-lujite	yes
-lume	yes
-lumme	yes
-luode	yes
-luonne	yes
-lurpalle	no
-luste	yes
-lyhde	yes
-lyhenne	yes
-lyijyke	yes
-lähde	yes
-lähelle	no
-lähete	yes
-lähtökiire	yes
-läike	yes
-läiske	yes
-lämmike	yes
-lämpäre	yes
-läpse	yes
-läviste	yes
-lääke	yes
-lääte	yes
-maate	no
-made	yes
-maidoke	yes
-maine	yes
-makeute	yes
-malline	yes
-mangrove	no
-mantere	yes
-matkue	yes
-mauste	yes
-mehuste	yes
-melske	yes
-mielipide	yes
-mielle	yes
-miete	yes
-miinoite	yes
-milk shake	no
-moike	yes
-moite	yes
-molske	yes
-moniste	yes
-muodoste	yes
-mureke	yes
-murene	yes
-murhe	yes
-murre	yes
-murroste	yes
-murske	yes
-muste	yes
-myötäle	yes
-mädäte	yes
-mäike	yes
-mäiske	yes
-märkile	yes
-määre	yes
-määrite	yes
-möhkäle	yes
-narske	yes
-nauhoite	yes
-neste	yes
-neule	yes
-nide	yes
-niemeke	yes
-nimeke	yes
-nimike	yes
-nokare	yes
-noste	yes
-nuhde	yes
-nukute	yes
-nyyhke	yes
-näre	yes
-näyte	yes
-odote	yes
-off-piste	no
-ohdake	yes
-ohenne	yes
-ohje	yes
-oire	yes
-ojenne	yes
-ojuke	yes
-oksete	yes
-olake	yes
-omiste	yes
-ompele	yes
-opaste	yes
-osake	yes
-osoite	yes
-ote	yes
-otsake	yes
-paahde	yes
-paanne	yes
-pahe	yes
-pahnue	yes
-painanne	yes
-painate	yes
-paine	yes
-painike	yes
-paise	yes
-paiste	yes
-paistike	yes
-pakaste	yes
-pakote	yes
-palaute	yes
-palje	yes
-palle	yes
-palte	yes
-panettone	no
-partavaahdoke	yes
-parveke	yes
-pauke	yes
-pehmike	yes
-pehmite	yes
-pehmuste	yes
-peite	yes
-pelkiste	yes
-pelote	yes
-penkere	yes
-penne	no
-pentele	yes
-pentue	yes
-perhe	yes
-perinne	yes
-perkele	yes
-perkule	yes
-perse	yes
-peruke	yes
-peruste	yes
-pesue	yes
-pesye	yes
-pesäke	yes
-petkele	yes
-pidike	yes
-pidäke	yes
-pientare	yes
-piirre	yes
-pilke	yes
-pillike	yes
-pinne	yes
-pinnoite	yes
-piriste	yes
-pirske	yes
-pirstale	yes
-piste	yes
-pistoke	yes
-pohje	yes
-pohjuste	yes
-poikue	yes
-poiste	yes
-polanne	yes
-polte	yes
-polveke	yes
-pore	yes
-postite	yes
-puhde	yes
-puhdiste	yes
-puhe	yes
-puite	yes
-pujoke	yes
-pukine	yes
-pullote	yes
-pune	yes
-puolue	yes
-puriste	yes
-purje	yes
-purse	yes
-putkiyhde	yes
-puudute	yes
-puute	yes
-pyre	yes
-pyyde	yes
-pyyhe	yes
-pyörre	yes
-päihde	yes
-päiste	yes
-päre	yes
-pärske	yes
-päähine	yes
-päällyste	yes
-päärme	yes
-pääte	yes
-pökäle	yes
-pölyte	yes
-pöytye	yes
-raakile	yes
-raape	yes
-raaste	yes
-raate	yes
-rae	yes
-rahake	yes
-rahje	yes
-raide	yes
-raikaste	yes
-rajoite	yes
-rakenne	yes
-rakkine	yes
-ranne	yes
-ranneke	yes
-rapse	yes
-rasite	yes
-raudoite	yes
-rauhoite	yes
-ravinne	yes
-rei’ite	yes
-rele	yes
-rentoute	yes
-repale	yes
-retale	yes
-retkue	yes
-reuhake	yes
-reunake	yes
-reunuste	yes
-riekale	yes
-riipalle	no
-riite	yes
-rikaste	yes
-rike	yes
-rinne	yes
-ripe	yes
-ripote	yes
-rohjake	yes
-roikale	yes
-roipe	yes
-roiske	yes
-rokote	yes
-rompe	yes
-ropse	yes
-rouhe	yes
-rouske	yes
-rouste	yes
-rove	yes
-ruhje	yes
-ruiske	yes
-ruiskute	yes
-ruode	yes
-ruoste	yes
-rutjake	yes
-ruusuke	yes
-rypäle	yes
-ryske	yes
-rytke	yes
-ryökäle	yes
-räike	yes
-räime	yes
-räiske	yes
-räiskäle	yes
-räjähde	yes
-räme	yes
-räpse	yes
-räyske	yes
-rääpäle	yes
-rötkäle	yes
-saanne	yes
-saareke	yes
-saaste	yes
-saastuke	yes
-saastute	yes
-saate	yes
-saattue	yes
-sade	yes
-sahe	yes
-saivare	yes
-sakeute	yes
-salmeke	yes
-sammuke	yes
-sammute	yes
-sane	yes
-sanue	yes
-saoste	yes
-sarake	yes
-sarveke	yes
-savuke	yes
-seinäke	yes
-seisake	yes
-sekoite	yes
-selite	yes
-seloste	yes
-seläke	yes
-selänne	yes
-seoste	yes
-sepite	yes
-seppele	yes
-seurue	yes
-side	yes
-siirre	yes
-siitake	yes
-siiveke	yes
-silmäke	yes
-silmävärve	yes
-silote	yes
-sirote	yes
-sirpale	yes
-sisuste	yes
-solmuke	yes
-somiste	yes
-sose	yes
-sovite	yes
-suhdanne	yes
-suhde	yes
-suihke	yes
-suihkute	yes
-suikale	yes
-suiste	yes
-suitsuke	yes
-suitsute	yes
-sulake	yes
-sulate	yes
-sulje	yes
-sulute	yes
-sumute	yes
-suorite	yes
-surve	yes
-suude	yes
-suulake	yes
-suunnite	yes
-suure	yes
-suuruste	yes
-suute	yes
-syke	yes
-sytyke	yes
-syvänne	yes
-syyte	yes
-syöte	yes
-syövyte	yes
-säde	yes
-säe	yes
-sähke	yes
-säie	yes
-säihke	yes
-säilyke	yes
-säilyte	yes
-säilöte	yes
-säkene	yes
-säle	yes
-säpäle	yes
-sävyte	yes
-säyne	yes
-sääde	yes
-tae	yes
-taide	yes
-taipale	yes
-taite	yes
-taive	yes
-tallenne	yes
-tallete	yes
-tantere	yes
-tarke	yes
-tarkoite	yes
-tarve	yes
-tarvike	yes
-tasanne	yes
-tase	yes
-tasoite	yes
-tavoite	yes
-tehoste	yes
-tehote	yes
-tekele	yes
-teline	yes
-telje	yes
-tere	yes
-terve	yes
-teräste	yes
-tiede	yes
-tiedote	yes
-tietue	yes
-tiine	yes
-tiiviste	yes
-tilanne	yes
-tilke	yes
-tisle	yes
-todiste	yes
-toimenpide	yes
-toiminne	yes
-toimite	yes
-toisaanne	no
-toiste	yes
-toive	yes
-torke	yes
-tosite	yes
-tragedienne	no
-tuike	yes
-tuiske	yes
-tuke	yes
-tulipalokiire	yes
-tulite	yes
-tulke	yes
-tuloste	yes
-tumake	yes
-tunne	yes
-tunniste	yes
-tunnuste	yes
-tuoksusimake	yes
-tuore	yes
-tuote	yes
-turhake	yes
-turjake	yes
-turve	yes
-tyrske	yes
-tyydyke	yes
-työkiire	yes
-työntökytkye	yes
-tädyke	yes
-tähde	yes
-täydenne	yes
-täyte	yes
-törmänne	yes
-töyränne	yes
-uloke	yes
-uloste	yes
-upote	yes
-utare	yes
-uurre	yes
-uute	yes
-vaade	yes
-vaahdote	yes
-vaalenne	yes
-vaate	yes
-vahvike	yes
-vahviste	yes
-vaihde	yes
-vaihe	yes
-vaikute	yes
-vaimoke	yes
-vaje	yes
-vale	yes
-valhe	yes
-valmiste	yes
-valve	yes
-vanne	yes
-vannike	yes
-variste	yes
-varmenne	yes
-varmiste	yes
-varoke	yes
-varte	yes
-varuste	yes
-vastake	yes
-vaste	yes
-vastike	yes
-vastine	yes
-vedike	yes
-vehje	yes
-velvoite	yes
-vempele	yes
-vene	yes
-venhe	yes
-venyke	yes
-verme	yes
-veruke	yes
-viehe	yes
-vierre	yes
-vihje	yes
-vihne	yes
-viihde	yes
-viihdyke	yes
-viihdyte	yes
-viikate	yes
-viileke	yes
-viille	yes
-viimeiste	yes
-viipale	yes
-viiste	yes
-viite	yes
-viive	yes
-vilke	yes
-vilske	yes
-vire	yes
-virhe	yes
-virike	yes
-virke	yes
-virkiste	yes
-virne	yes
-virvoke	yes
-viuhke	yes
-vivahde	yes
-voide	yes
-voihke	yes
-vonkale	yes
-vouhake	yes
-vuode	yes
-vuolle	yes
-vyöhyke	yes
-vyöte	yes
-väite	yes
-väive	yes
-väkevöite	yes
-välike	yes
-väline	yes
-välke	yes
-väre	yes
-värve	yes
-väänne	yes
-yhdiste	yes
-yhtye	yes
-yhtäänne	no
-ylite	yes
-yllyke	yes
-ylänne	yes
-ähke	yes
-äpäre	yes
-ärsyke	yes
-äänite	yes
-äänne	yes
+word	geminates	ends_compounds
+aamuselle	yes	no
+aarre	yes	yes
+aate	yes	yes
+aave	yes	yes
+agaave	no	no
+ahde	yes	yes
+ahne	yes	yes
+ahtaalle	yes	no
+aidanne	yes	yes
+aie	yes	yes
+aihe	yes	yes
+aine	yes	yes
+ajankuluke	yes	yes
+ajanviete	yes	yes
+alanne	yes	yes
+alhaalle	yes	no
+alitse	yes	no
+alle	yes	no
+aloite	yes	yes
+aloke	yes	yes
+altiste	yes	yes
+alue	yes	yes
+aluke	yes	yes
+amme	yes	yes
+ammolle	yes	no
+ane	yes	yes
+ape	yes	yes
+arominvahvenne	yes	yes
+ase	yes	yes
+asenne	yes	yes
+asete	yes	yes
+askare	yes	yes
+askele	yes	yes
+aste	yes	yes
+asuste	yes	yes
+aukile	yes	yes
+autere	yes	yes
+avanne	yes	yes
+avuste	yes	yes
+cum laude	no	no
+deekikselle	yes	no
+edelle	yes	no
+editse	yes	no
+ehoste	yes	yes
+eine	yes	yes
+ele	yes	yes
+elinajanodote	yes	yes
+eliniänodote	yes	yes
+elje	yes	yes
+elvyke	yes	yes
+eläke	yes	yes
+enne	yes	yes
+ennuste	yes	yes
+erhe	yes	yes
+eriste	yes	yes
+erite	yes	yes
+esille	yes	no
+esine	yes	yes
+esite	yes	yes
+esitteille	yes	no
+este	yes	yes
+ettone	yes	yes
+etäälle	yes	no
+eväste	yes	yes
+ex tempore	no	no
+file	yes	yes
+framille	yes	no
+haarake	yes	yes
+haaste	yes	yes
+haave	yes	yes
+haite	yes	yes
+hajalle	yes	no
+haje	yes	yes
+hajuste	yes	yes
+hake	yes	yes
+hakoteille	yes	no
+halme	yes	yes
+hame	yes	yes
+haminoille	yes	no
+hammaste	yes	yes
+hanke	yes	yes
+hapate	yes	yes
+hapete	yes	yes
+hapoke	yes	yes
+haralle	yes	no
+harhateille	yes	no
+harille	yes	no
+harjake	yes	yes
+harjanne	yes	yes
+harjoite	yes	yes
+harme	yes	yes
+harraste	yes	yes
+haude	yes	yes
+hauduke	yes	yes
+haudute	yes	yes
+hede	yes	yes
+heijaste	yes	yes
+heikenne	yes	yes
+heite	yes	yes
+heitteille	yes	no
+hele	yes	yes
+helke	yes	yes
+helle	yes	yes
+helske	yes	yes
+helve	yes	yes
+hepene	yes	yes
+hereille	yes	no
+herkiste	yes	yes
+herne	yes	yes
+heräte	yes	yes
+hetale	yes	yes
+hete	yes	yes
+hidaste	yes	yes
+hie	yes	yes
+hierre	yes	yes
+hile	yes	yes
+hilkulle	yes	no
+hilloke	yes	yes
+hilse	yes	yes
+hioke	yes	yes
+hippasille	yes	no
+hiue	yes	yes
+hiutale	yes	yes
+hohde	yes	yes
+hoide	yes	yes
+home	yes	yes
+horre	yes	yes
+houkute	yes	yes
+houre	yes	yes
+huhmare	yes	yes
+huikkeille	yes	no
+huiskale	yes	yes
+huiske	yes	yes
+hujakoille	yes	no
+hukkateille	yes	no
+hunningolle	yes	no
+huone	yes	yes
+huoneke	yes	yes
+hurme	yes	yes
+huuhde	yes	yes
+huume	yes	yes
+huurre	yes	yes
+hylje	yes	yes
+hyrske	yes	yes
+hyve	yes	yes
+hyvike	yes	yes
+hyvite	yes	yes
+hyyde	yes	yes
+hyydyke	yes	yes
+hyydyte	yes	yes
+hyödyke	yes	yes
+häive	yes	yes
+härme	yes	yes
+härpäke	yes	yes
+hävite	yes	yes
+höllälle	yes	no
+hörölle	yes	no
+höyde	yes	yes
+höyste	yes	yes
+höytäle	yes	yes
+ihanne	yes	yes
+ihme	yes	yes
+iljanne	yes	yes
+ilmaste	yes	yes
+ilme	yes	yes
+ilmoitse	yes	no
+iltaselle	yes	no
+ilve	yes	yes
+imarre	yes	yes
+imelle	yes	yes
+imuke	yes	yes
+innoite	yes	yes
+istualle	yes	no
+istute	yes	yes
+istuville	yes	no
+jae	yes	yes
+jalake	yes	yes
+jalkeille	yes	no
+jalkine	yes	yes
+jaloste	yes	yes
+jaoke	yes	yes
+jasmike	yes	yes
+jatke	yes	yes
+jauhe	yes	yes
+jauhonparanne	yes	yes
+johdate	yes	yes
+johde	yes	yes
+jonne	yes	no
+joukkue	yes	yes
+joulukiire	yes	yes
+julienne	no	no
+juliste	yes	yes
+juoksete	yes	yes
+juoksute	yes	yes
+juonne	yes	yes
+juoste	yes	yes
+juote	yes	yes
+juttusille	yes	no
+jyrkänne	yes	yes
+jyske	yes	yes
+jytke	yes	yes
+jäitse	yes	no
+jäljelle	yes	no
+jäljenne	yes	yes
+jäljille	yes	no
+jänne	yes	yes
+jännite	yes	yes
+jäntere	yes	yes
+järkäle	yes	yes
+jäte	yes	yes
+jäykiste	yes	yes
+jäädyke	yes	yes
+jäähdyke	yes	yes
+jäähdyte	yes	yes
+jäänne	yes	yes
+kaade	yes	yes
+kaareke	yes	yes
+kaarne	yes	yes
+kaarre	yes	yes
+kaarroke	yes	yes
+kaasute	yes	yes
+kaavake	yes	yes
+kade	yes	yes
+kahle	yes	yes
+kahtaalle	yes	no
+kahtaanne	yes	no
+kahvinselvike	yes	yes
+kaide	yes	yes
+kaikkialle	yes	no
+kaikkianne	yes	no
+kaistale	yes	yes
+kaitale	yes	yes
+kaiverre	yes	yes
+kaje	yes	yes
+kale	yes	yes
+kalke	yes	yes
+kalske	yes	yes
+kaluste	yes	yes
+kampe	yes	yes
+kankare	yes	yes
+kannake	yes	yes
+kannalle	yes	no
+kannate	yes	yes
+kanne	yes	yes
+kannike	yes	yes
+kannoille	yes	no
+kannuste	yes	yes
+kantele	yes	yes
+kapine	yes	yes
+kappale	yes	yes
+kapse	yes	yes
+kare	yes	yes
+karhe	yes	yes
+karhenne	yes	yes
+karike	yes	yes
+kariste	yes	yes
+karkeistae	yes	yes
+karkote	yes	yes
+karkuteille	yes	no
+karrelle	yes	no
+karve	yes	yes
+kaste	yes	yes
+kastike	yes	yes
+kate	yes	yes
+katse	yes	yes
+katve	yes	yes
+kauniste	yes	yes
+kehite	yes	yes
+kehitteille	yes	no
+kehyste	yes	yes
+kekkale	yes	yes
+kekäle	yes	yes
+kelluke	yes	yes
+kellute	yes	yes
+kerake	yes	yes
+keralle	yes	no
+kesemmälle	yes	no
+keskelle	yes	no
+keskemmälle	yes	no
+keskeyte	yes	yes
+keskitse	yes	no
+keskivaiheille	yes	no
+ketale	yes	yes
+ketkale	yes	yes
+ketuille	yes	no
+keväämmälle	yes	no
+kide	yes	yes
+kieleke	yes	yes
+kieppeille	yes	no
+kierre	yes	yes
+kiertue	yes	yes
+kiihoke	yes	yes
+kiihote	yes	yes
+kiille	yes	yes
+kiilloke	yes	yes
+kiillote	yes	yes
+kiinne	yes	yes
+kiinnike	yes	yes
+kiinnite	yes	yes
+kiire	yes	yes
+kikkare	yes	yes
+kilke	yes	yes
+kilpasille	yes	no
+kimalle	yes	yes
+kimmelle	yes	yes
+kimmoke	yes	yes
+kimpale	yes	yes
+kintere	yes	yes
+kintereille	yes	no
+kipale	yes	yes
+kireälle	yes	no
+kirjake	yes	yes
+kirje	yes	yes
+kirjeitse	yes	no
+kirjoite	yes	yes
+kirkaste	yes	yes
+koe	yes	yes
+koetteelle	yes	no
+koetteille	yes	no
+kohde	yes	yes
+koholle	yes	no
+koite	yes	yes
+koje	yes	yes
+kokkare	yes	yes
+kolke	yes	yes
+komedienne	no	no
+kone	yes	yes
+koolle	yes	no
+kooste	yes	yes
+kopse	yes	yes
+koriste	yes	yes
+korkealle	yes	no
+koroke	yes	yes
+koroste	yes	yes
+korte	yes	yes
+korvake	yes	yes
+korvike	yes	yes
+korville	yes	no
+koste	yes	yes
+kostuke	yes	yes
+kostute	yes	yes
+kotosalle	yes	no
+kovalle	yes	no
+koverre	yes	yes
+kovete	yes	yes
+kovike	yes	yes
+koville	yes	no
+kovite	yes	yes
+kude	yes	yes
+kuiske	yes	yes
+kuivate	yes	yes
+kuivike	yes	yes
+kuiville	yes	no
+kujanne	yes	yes
+kuje	yes	yes
+kulkeille	yes	no
+kulkue	yes	yes
+kulkusalle	yes	no
+kummanne	yes	no
+kumpare	yes	yes
+kunne	yes	no
+kuopake	yes	yes
+kuopanne	yes	yes
+kuore	yes	yes
+kuorike	yes	yes
+kuorrute	yes	yes
+kupeelle	yes	no
+kure	yes	yes
+kustanne	yes	yes
+kutale	yes	yes
+kuteille	yes	no
+kuuloke	yes	yes
+kuuluville	yes	no
+kuume	yes	yes
+kuvake	yes	yes
+kuve	yes	yes
+kylläste	yes	yes
+kynte	yes	yes
+kyse	yes	no
+kyynele	yes	yes
+käriste	yes	yes
+käsille	yes	no
+käsine	yes	yes
+käsite	yes	yes
+käynniste	yes	yes
+käyte	yes	yes
+käytänne	yes	yes
+käänne	yes	yes
+kääre	yes	yes
+käärme	yes	yes
+kääryle	yes	yes
+köyte	yes	yes
+lahdeke	yes	yes
+lahje	yes	yes
+laidemmalle	yes	no
+laimenne	yes	yes
+laine	yes	yes
+laite	yes	yes
+laivue	yes	yes
+lajike	yes	yes
+lajite	yes	yes
+lampare	yes	yes
+lanne	yes	yes
+lannoite	yes	yes
+lape	yes	yes
+lasite	yes	yes
+laude	yes	yes
+lauhde	yes	yes
+lause	yes	yes
+lauseke	yes	yes
+lavaste	yes	yes
+leike	yes	yes
+leikkele	yes	yes
+leivite	yes	yes
+lentue	yes	yes
+lerpalle	yes	no
+lese	yes	yes
+levike	yes	yes
+levite	yes	yes
+levyke	yes	yes
+levyte	yes	yes
+liehuke	yes	yes
+liepeille	yes	no
+liete	yes	yes
+lieve	yes	yes
+lievike	yes	yes
+liike	yes	yes
+liikenne	yes	yes
+liikkeelle	yes	no
+liimoite	yes	yes
+liite	yes	yes
+liivate	yes	yes
+likelle	yes	no
+likimaille	yes	no
+linnake	yes	yes
+linnoite	yes	yes
+lipare	yes	yes
+lippue	yes	yes
+lipuke	yes	yes
+listake	yes	yes
+lisuke	yes	yes
+lisäke	yes	yes
+liukaste	yes	yes
+liuote	yes	yes
+liuske	yes	yes
+live	yes	yes
+lohduke	yes	yes
+lohkare	yes	yes
+loiske	yes	yes
+loiste	yes	yes
+loitolle	yes	no
+lokse	yes	yes
+lomake	yes	yes
+lomitse	yes	no
+lopuke	yes	yes
+louhe	yes	yes
+louske	yes	yes
+lude	yes	yes
+lujalle	yes	no
+lujike	yes	yes
+lujille	yes	no
+lujite	yes	yes
+lume	yes	yes
+lumme	yes	yes
+luode	yes	yes
+luokse	yes	no
+luonne	yes	yes
+lurpalle	yes	no
+luste	yes	yes
+lyhde	yes	yes
+lyhenne	yes	yes
+lyhyelle	yes	no
+lyijyke	yes	yes
+lähde	yes	yes
+lähelle	yes	no
+lähete	yes	yes
+lähettyville	yes	no
+lähimaille	yes	no
+lähtökiire	yes	yes
+läike	yes	yes
+läiske	yes	yes
+lämmike	yes	yes
+lämpäre	yes	yes
+läpse	yes	yes
+läviste	yes	yes
+lävitse	yes	no
+lääke	yes	yes
+lääte	yes	yes
+maastoitse	yes	no
+maate	no	no
+made	yes	yes
+maidoke	yes	yes
+maine	yes	yes
+maitse	yes	no
+makeute	yes	yes
+makuulle	yes	no
+malline	yes	yes
+mangrove	no	no
+mantere	yes	yes
+matalalle	yes	no
+matkue	yes	yes
+mauste	yes	yes
+mehuste	yes	yes
+melske	yes	yes
+meritse	yes	no
+mielipide	yes	yes
+mielle	yes	yes
+miete	yes	yes
+miinoite	yes	yes
+milk shake	no	no
+minne	yes	no
+moike	yes	yes
+moite	yes	yes
+molske	yes	yes
+moniaalle	yes	no
+moniste	yes	yes
+muodoste	yes	yes
+mureke	yes	yes
+murene	yes	yes
+murhe	yes	yes
+murhemielelle	yes	no
+murre	yes	yes
+murroste	yes	yes
+murske	yes	yes
+muste	yes	yes
+mutrulle	yes	no
+muualle	yes	no
+muuanne	yes	no
+myöhälle	yes	no
+myötäle	yes	yes
+mädäte	yes	yes
+mäike	yes	yes
+mäiske	yes	yes
+märkile	yes	yes
+määre	yes	yes
+määrite	yes	yes
+möhkäle	yes	yes
+narske	yes	yes
+nauhoite	yes	yes
+neste	yes	yes
+neule	yes	yes
+nide	yes	yes
+niemeke	yes	yes
+nilelle	yes	no
+nimeke	yes	yes
+nimike	yes	yes
+nokare	yes	yes
+noste	yes	yes
+nuhde	yes	yes
+nukute	yes	yes
+nurkille	yes	no
+nyyhke	yes	yes
+nähtäville	yes	no
+näkysälle	yes	no
+näkyville	yes	no
+näkösälle	yes	no
+näre	yes	yes
+näyte	yes	yes
+näytille	yes	no
+näytteille	yes	no
+odote	yes	yes
+off-piste	no	no
+ohdake	yes	yes
+ohenne	yes	yes
+ohitse	yes	no
+ohje	yes	yes
+oikealle	yes	no
+oire	yes	yes
+ojenne	yes	yes
+ojolle	yes	no
+ojuke	yes	yes
+oksete	yes	yes
+olake	yes	yes
+omiste	yes	yes
+ompele	yes	yes
+opaste	yes	yes
+osake	yes	yes
+osoite	yes	yes
+ote	yes	yes
+otsake	yes	yes
+paahde	yes	yes
+paanne	yes	yes
+pahe	yes	yes
+pahnue	yes	yes
+paikalle	yes	no
+paikkeille	yes	no
+painanne	yes	yes
+painate	yes	yes
+paine	yes	yes
+painike	yes	yes
+paise	yes	yes
+paiste	yes	yes
+paistike	yes	yes
+pakaste	yes	yes
+pakeille	yes	no
+pakosalle	yes	no
+pakote	yes	yes
+palaute	yes	yes
+palje	yes	yes
+palle	yes	yes
+pallosille	yes	no
+palte	yes	yes
+panettone	no	no
+partaalle	yes	no
+partavaahdoke	yes	yes
+parveke	yes	yes
+pauke	yes	yes
+pehmike	yes	yes
+pehmite	yes	yes
+pehmuste	yes	yes
+peite	yes	yes
+pelkiste	yes	yes
+pelote	yes	yes
+penkere	yes	yes
+penne	no	no
+pentele	yes	yes
+pentue	yes	yes
+peremmälle	yes	no
+perhe	yes	yes
+perille	yes	no
+perinne	yes	yes
+perkele	yes	yes
+perkule	yes	yes
+perse	yes	yes
+peruke	yes	yes
+peruste	yes	yes
+perälle	yes	no
+pesue	yes	yes
+pesye	yes	yes
+pesäke	yes	yes
+petkele	yes	yes
+pidike	yes	yes
+pidäke	yes	yes
+pientare	yes	yes
+piilosille	yes	no
+piirre	yes	yes
+pilalle	yes	no
+pilke	yes	yes
+pillike	yes	yes
+piloille	yes	no
+pinnalle	yes	no
+pinne	yes	yes
+pinnemmalle	yes	no
+pinnoite	yes	yes
+piriste	yes	yes
+pirske	yes	yes
+pirstale	yes	yes
+piste	yes	yes
+pistoke	yes	yes
+pitkälle	yes	no
+pohje	yes	yes
+pohjemmalle	yes	no
+pohjimmalle	yes	no
+pohjuste	yes	yes
+poikue	yes	yes
+poiste	yes	yes
+polanne	yes	yes
+polte	yes	yes
+polveke	yes	yes
+pore	yes	yes
+postite	yes	yes
+postitse	yes	no
+puhde	yes	yes
+puhdiste	yes	yes
+puhe	yes	yes
+puheille	yes	no
+puhelimitse	yes	no
+puite	yes	yes
+pujoke	yes	yes
+pukine	yes	yes
+pullote	yes	yes
+pune	yes	yes
+puolitse	yes	no
+puolivaiheille	yes	no
+puolue	yes	yes
+puriste	yes	yes
+purje	yes	yes
+purse	yes	yes
+putkiyhde	yes	yes
+puudute	yes	yes
+puukkohippasille	yes	no
+puute	yes	yes
+pyre	yes	yes
+pyyde	yes	yes
+pyyhe	yes	yes
+pyörre	yes	yes
+pyörälle	yes	no
+päihde	yes	yes
+päiste	yes	yes
+päiväselle	yes	no
+päre	yes	yes
+pärske	yes	yes
+päädyitse	yes	no
+päähine	yes	yes
+päälle	yes	no
+päällitse	yes	no
+päällyste	yes	yes
+päärme	yes	yes
+pääte	yes	yes
+pökäle	yes	yes
+pölyte	yes	yes
+pörhölle	yes	no
+pörrölle	yes	no
+pöyhölle	yes	no
+pöytye	yes	yes
+raakile	yes	yes
+raape	yes	yes
+raaste	yes	yes
+raate	yes	yes
+radioitse	yes	no
+rae	yes	yes
+rahake	yes	yes
+rahje	yes	yes
+raide	yes	yes
+raikaste	yes	yes
+rajoite	yes	yes
+rakenne	yes	yes
+rakenteille	yes	no
+rakkine	yes	yes
+ranne	yes	yes
+ranneke	yes	yes
+rannemmalle	yes	no
+rapse	yes	yes
+rasite	yes	yes
+ratsaille	yes	no
+raudoite	yes	yes
+rauhoite	yes	yes
+ravinne	yes	yes
+rei’ite	yes	yes
+rele	yes	yes
+rentoute	yes	yes
+repale	yes	yes
+retale	yes	yes
+retkue	yes	yes
+reuhake	yes	yes
+reunake	yes	yes
+reunemmalle	yes	no
+reunimmalle	yes	no
+reunuste	yes	yes
+riekale	yes	yes
+riipalle	yes	no
+riite	yes	yes
+rikaste	yes	yes
+rike	yes	yes
+rinnalle	yes	no
+rinne	yes	yes
+ripe	yes	yes
+ripote	yes	yes
+rohjake	yes	yes
+roikale	yes	yes
+roipe	yes	yes
+roiske	yes	yes
+rokote	yes	yes
+rompe	yes	yes
+ropse	yes	yes
+rouhe	yes	yes
+rouske	yes	yes
+rouste	yes	yes
+rove	yes	yes
+ruhje	yes	yes
+ruiske	yes	yes
+ruiskute	yes	yes
+ruode	yes	yes
+ruoste	yes	yes
+rutjake	yes	yes
+ruusuke	yes	yes
+rypäle	yes	yes
+ryske	yes	yes
+rytke	yes	yes
+ryökäle	yes	yes
+räike	yes	yes
+räime	yes	yes
+räiske	yes	yes
+räiskäle	yes	yes
+räjähde	yes	yes
+räme	yes	yes
+räpse	yes	yes
+räyske	yes	yes
+rääpäle	yes	yes
+rötkäle	yes	yes
+saanne	yes	yes
+saapuville	yes	no
+saareke	yes	yes
+saaste	yes	yes
+saastuke	yes	yes
+saastute	yes	yes
+saataville	yes	no
+saate	yes	yes
+saatille	yes	no
+saattue	yes	yes
+sade	yes	yes
+sahe	yes	yes
+saivare	yes	yes
+sakeute	yes	yes
+salmeke	yes	yes
+samaanne	yes	no
+samanne	yes	no
+sammuke	yes	yes
+sammute	yes	yes
+sanasille	yes	no
+sane	yes	yes
+sanue	yes	yes
+saoste	yes	yes
+sarake	yes	yes
+sarveke	yes	yes
+savuke	yes	yes
+seinemmälle	yes	no
+seinäke	yes	yes
+seisaalle	yes	no
+seisake	yes	yes
+seisoalle	yes	no
+seisoville	yes	no
+sekoite	yes	yes
+selite	yes	yes
+seloste	yes	yes
+selville	yes	no
+seläke	yes	yes
+selänne	yes	yes
+seoste	yes	yes
+sepite	yes	yes
+seppele	yes	yes
+seurue	yes	yes
+seutuville	yes	no
+side	yes	yes
+siirre	yes	yes
+siitake	yes	yes
+siiveke	yes	yes
+sijoille	yes	no
+sikkaralle	yes	no
+sikkuralle	yes	no
+silmäke	yes	yes
+silmävärve	yes	yes
+silote	yes	yes
+sinne	yes	no
+sirote	yes	yes
+sirpale	yes	yes
+sirrille	yes	no
+sisemmälle	yes	no
+sisimmälle	yes	no
+sisuste	yes	yes
+sisälle	yes	no
+sivuitse	yes	no
+sivulle	yes	no
+sivummalle	yes	no
+sojolle	yes	no
+sokkosille	yes	no
+solmuke	yes	yes
+somiste	yes	yes
+sose	yes	yes
+sotajalalle	yes	no
+sotapolulle	yes	no
+sotasille	yes	no
+sovite	yes	yes
+suhdanne	yes	yes
+suhde	yes	yes
+suihke	yes	yes
+suihkute	yes	yes
+suikale	yes	yes
+suiste	yes	yes
+suitsuke	yes	yes
+suitsute	yes	yes
+sulake	yes	yes
+sulate	yes	yes
+sulje	yes	yes
+sulute	yes	yes
+sumute	yes	yes
+suorite	yes	yes
+supulle	yes	no
+surve	yes	yes
+suude	yes	yes
+suulake	yes	yes
+suunnite	yes	yes
+suure	yes	yes
+suuruste	yes	yes
+suute	yes	yes
+syke	yes	yes
+syksymmälle	yes	no
+syrjemmälle	yes	no
+sytyke	yes	yes
+syvemmälle	yes	no
+syvälle	yes	no
+syvänne	yes	yes
+syyte	yes	yes
+syöte	yes	yes
+syövyte	yes	yes
+säde	yes	yes
+säe	yes	yes
+sähke	yes	yes
+sähkeitse	yes	no
+säie	yes	yes
+säihke	yes	yes
+säilyke	yes	yes
+säilyte	yes	yes
+säilytteille	yes	no
+säilöte	yes	yes
+säkene	yes	yes
+säle	yes	yes
+säpäle	yes	yes
+sävyte	yes	yes
+säyne	yes	yes
+sääde	yes	yes
+taakse	yes	no
+tae	yes	yes
+taide	yes	yes
+taipale	yes	yes
+taite	yes	yes
+taitse	yes	no
+taive	yes	yes
+tallenne	yes	yes
+tallete	yes	yes
+talosille	yes	no
+talvemmalle	yes	no
+tanhuville	yes	no
+tantere	yes	yes
+tarjolle	yes	no
+tarkalle	yes	no
+tarke	yes	yes
+tarkoite	yes	yes
+tarve	yes	yes
+tarvike	yes	yes
+tasalle	yes	no
+tasanne	yes	yes
+tasavajaalle	yes	no
+tase	yes	yes
+tasoite	yes	yes
+tavoite	yes	yes
+tehoste	yes	yes
+tehote	yes	yes
+teitse	yes	no
+tekeille	yes	no
+tekele	yes	yes
+televisioitse	yes	no
+teline	yes	yes
+telje	yes	yes
+teloille	yes	no
+tere	yes	yes
+terve	yes	yes
+teräste	yes	yes
+tiede	yes	yes
+tiedote	yes	yes
+tietue	yes	yes
+tietämille	yes	no
+tiine	yes	yes
+tiiviste	yes	yes
+tilanne	yes	yes
+tilke	yes	yes
+tisle	yes	yes
+tiukalle	yes	no
+tiukille	yes	no
+tiukoille	yes	no
+todiste	yes	yes
+toimenpide	yes	yes
+toiminne	yes	yes
+toimite	yes	yes
+toisaalle	yes	no
+toisaanne	yes	no
+toiste	yes	yes
+toive	yes	yes
+tolalle	yes	no
+tolille	yes	no
+tonne	yes	no
+torke	yes	yes
+tosite	yes	yes
+tragedienne	no	no
+tse	yes	no
+tuike	yes	yes
+tuiske	yes	yes
+tuke	yes	yes
+tukkanuottasille	yes	no
+tulipalokiire	yes	yes
+tulite	yes	yes
+tulke	yes	yes
+tuloste	yes	yes
+tumake	yes	yes
+tunne	yes	yes
+tunniste	yes	yes
+tunnuste	yes	yes
+tuoksusimake	yes	yes
+tuonne	yes	no
+tuore	yes	yes
+tuote	yes	yes
+turhake	yes	yes
+turjake	yes	yes
+turve	yes	yes
+tuuliajolle	yes	no
+tyrkylle	yes	no
+tyrske	yes	yes
+tyydyke	yes	yes
+työkiire	yes	yes
+työntökytkye	yes	yes
+tädyke	yes	yes
+tähde	yes	yes
+tähdelle	yes	no
+tänne	yes	no
+täydenne	yes	yes
+täyte	yes	yes
+törmänne	yes	yes
+törrölle	yes	no
+törölle	yes	no
+töyränne	yes	yes
+ulkosalle	yes	no
+uloke	yes	yes
+ulolle	yes	no
+uloste	yes	yes
+ulottuville	yes	no
+upote	yes	yes
+utare	yes	yes
+uurre	yes	yes
+uute	yes	yes
+vaade	yes	yes
+vaahdote	yes	yes
+vaalenne	yes	yes
+vaate	yes	yes
+vahvike	yes	yes
+vahviste	yes	yes
+vaihde	yes	yes
+vaihe	yes	yes
+vaikute	yes	yes
+vaille	yes	no
+vaimoke	yes	yes
+vaje	yes	yes
+vale	yes	yes
+valhe	yes	yes
+vallalle	yes	no
+valmiste	yes	yes
+valmisteille	yes	no
+valve	yes	yes
+valveille	yes	no
+vanne	yes	yes
+vannike	yes	yes
+varalle	yes	no
+variste	yes	yes
+varmenne	yes	yes
+varmiste	yes	yes
+varoke	yes	yes
+varpaille	yes	no
+varrelle	yes	no
+varte	yes	yes
+varuste	yes	yes
+vasemmalle	yes	no
+vastake	yes	yes
+vaste	yes	yes
+vastike	yes	yes
+vastine	yes	yes
+vedike	yes	yes
+vehje	yes	yes
+velvoite	yes	yes
+vempele	yes	yes
+vene	yes	yes
+venhe	yes	yes
+venyke	yes	yes
+vereslihalle	yes	no
+verkoitse	yes	no
+verme	yes	yes
+veruke	yes	yes
+vesitse	yes	no
+viehe	yes	yes
+vieraisille	yes	no
+vierelle	yes	no
+vieritse	yes	no
+vierre	yes	yes
+vihille	yes	no
+vihje	yes	yes
+vihne	yes	yes
+viihde	yes	yes
+viihdyke	yes	yes
+viihdyte	yes	yes
+viikate	yes	yes
+viileke	yes	yes
+viille	yes	yes
+viimeiste	yes	yes
+viipale	yes	yes
+viiste	yes	yes
+viite	yes	yes
+viive	yes	yes
+vilke	yes	yes
+vilske	yes	yes
+vinksalle	yes	no
+vire	yes	yes
+vireille	yes	no
+virhe	yes	yes
+virike	yes	yes
+viritteille	yes	no
+virke	yes	yes
+virkiste	yes	yes
+virne	yes	yes
+virvoke	yes	yes
+viuhke	yes	yes
+vivahde	yes	yes
+voide	yes	yes
+voihke	yes	yes
+vonkale	yes	yes
+vouhake	yes	yes
+vuode	yes	yes
+vuolle	yes	yes
+vyöhyke	yes	yes
+vyöte	yes	yes
+väite	yes	yes
+väive	yes	yes
+väkevöite	yes	yes
+välike	yes	yes
+välille	yes	no
+välimaille	yes	no
+väline	yes	yes
+välitse	yes	no
+välke	yes	yes
+väre	yes	yes
+värve	yes	yes
+väänne	yes	yes
+yhdiste	yes	yes
+yhtye	yes	yes
+yhtäälle	yes	no
+yhtäänne	yes	no
+ylettyville	yes	no
+ylhäälle	yes	no
+ylite	yes	yes
+ylitse	yes	no
+ylle	yes	no
+yllyke	yes	yes
+ylänne	yes	yes
+ymmälle	yes	no
+ympärille	yes	no
+ähke	yes	yes
+äpäre	yes	yes
+ärsyke	yes	yes
+äänite	yes	yes
+äänne	yes	yes
+äärelle	yes	no

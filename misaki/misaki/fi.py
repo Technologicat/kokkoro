@@ -127,6 +127,8 @@ written as the em-dash, which Kokoro's vocabulary has: espeak drops both, and th
   - A second person singular imperative (*tule*), as espeak already does after some.
   - A nominal in *-e* of Kotus's inflection classes 48 and 49 (*huone*, *askare*), or a compound ending in one
     (*olohuone*), from `data/fi_gemination.tsv`; which also lists those that do not, overriding espeak (*penne*).
+  - An indeclinable in *-lle*, *-nne*, *-tse* or *-kse* (*lähelle*, *tänne*, *ohitse*, *taakse*), and *kyse* and
+    *toiste*, from the same table.
 
   Not across punctuation. Before a clitic, the clitic's consonant is doubled instead (`huonekin`: *huonekkin*).
 
@@ -1034,11 +1036,13 @@ def _spoken(word, phonemes):
 # word's consonant long (`tule tːˈænne`), and before a clitic as a doubled consonant (*huoneppa*).
 
 def _load_gemination():
-    """`data/fi_gemination.tsv`: word -> whether the next consonant after it is long. From Kotus's word list (CC BY
-    4.0), by `scripts/make_fi_gemination.py`: its nominals of inflection class 48 (*huone*, *terve*), and the words
-    that end in one but inflect otherwise (*penne*, *lähelle*)."""
+    """`data/fi_gemination.tsv`, from Kotus's word list (CC BY 4.0), by `scripts/make_fi_gemination.py`: word ->
+    (whether the next consonant after it is long, whether a compound may end in it). Its nominals of inflection classes
+    48 and 49 (*huone*, *askare*), which may end a compound; its indeclinables in *-lle*, *-nne*, *-tse* and *-kse*
+    (*lähelle*, *tänne*); and the words that end in a nominal but inflect otherwise (*penne*)."""
     with (importlib.resources.files(data) / "fi_gemination.tsv").open(encoding="utf-8") as f:
-        return {r["word"]: r["geminates"] == "yes" for r in csv.DictReader(f, delimiter="\t")}
+        return {r["word"]: (r["geminates"] == "yes", r["ends_compounds"] == "yes")
+                for r in csv.DictReader(f, delimiter="\t")}
 
 
 _GEMINATION = _load_gemination()
@@ -1046,7 +1050,8 @@ _GEMINATION = _load_gemination()
 # The shortest word of the table a word not in it may end in to be taken for a compound of it (*olohuone*): shorter
 # ones (*ase*, *koe*) end too many other words. `scripts/make_fi_gemination.py` lists the exceptions with this.
 GEMINATION_MIN_SUFFIX = 4
-_GEMINATION_SUFFIXES = {w for w, geminates in _GEMINATION.items() if geminates and len(w) >= GEMINATION_MIN_SUFFIX}
+_GEMINATION_SUFFIXES = {w for w, (_, ends_compounds) in _GEMINATION.items()
+                        if ends_compounds and len(w) >= GEMINATION_MIN_SUFFIX}
 
 
 def _geminates_after(word):
@@ -1054,7 +1059,7 @@ def _geminates_after(word):
     not in it, whether it is a compound of one that does."""
     word = word.lower()
     if word in _GEMINATION:
-        return _GEMINATION[word]
+        return _GEMINATION[word][0]
     return any(word[k:] in _GEMINATION_SUFFIXES for k in range(1, len(word) - GEMINATION_MIN_SUFFIX + 1))
 
 
@@ -1105,9 +1110,13 @@ def _geminated(words, per_word):
     for i in range(len(words) - 1):
         if not out[i + 1]:
             continue
-        if _geminating(words[i], tokens[i]):
+        word = words[i].strip(_PUNCTUATION).lower()
+        maybe_first = _FIRST_CONSONANT_RE.match(out[i + 1])
+        # espeak geminates a stop on the next word (`tˈule tːˈænne`), and a continuant on this one (`tˈulel lˈæhelle`).
+        already = maybe_first is not None and out[i].endswith(maybe_first.group(1))
+        if _geminating(words[i], tokens[i]) and not already:
             out[i + 1] = _FIRST_CONSONANT_RE.sub(r"\1ː", out[i + 1])
-        elif _GEMINATION.get(words[i].strip(_PUNCTUATION).lower()) is False:
+        elif word in _GEMINATION and not _GEMINATION[word][0]:
             out[i + 1] = _LONG_FIRST_CONSONANT_RE.sub(r"\1", out[i + 1])
     return out
 

@@ -57,10 +57,12 @@ regenerate it rather than editing it by hand.
 
 | Column | What |
 |---|---|
-| `word` | a nominal ending in *-e*, as Kotus lists it (`huone`) |
-| `geminates` | `yes` for those of Kotus's inflection classes 48 and 49; `no` for a word ending in one of them that inflects otherwise (`penne`), which would otherwise be taken for a compound of it |
+| `word` | a word ending in *-e*, as Kotus lists it (`huone`) |
+| `geminates` | `yes` for the nominals of Kotus's inflection classes 48 and 49, its indeclinables in *-lle*, *-nne*, *-tse* and *-kse* (`lähelle`), and *kyse* and *toiste*; `no` for a word ending in one of the nominals that inflects otherwise (`penne`), which would otherwise be taken for a compound of it |
+| `ends_compounds` | `yes` for the nominals, which a compound may end in |
 
-A word not in the table geminates if it ends in a `yes` word of four letters or more (`olohuone`).
+A word not in the table geminates if it ends in a word whose `ends_compounds` is `yes`, of four letters or more
+(`olohuone`).
 
 Contains data from *Nykysuomen sanalista*, © Kotimaisten kielten keskus (Kotus), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
