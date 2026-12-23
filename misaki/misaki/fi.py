@@ -986,7 +986,7 @@ _OVERRIDES_BY_READING = {reading.split()[0]: phonemes for reading, _, _, phoneme
 # A name, the longest first, and what may follow it in the same word: an apostrophe or a colon (*Glasgow'ssa*), and
 # the ending, checked by `_ENDING_RE`.
 _NAME_RE = re.compile(r"(?<![\w-])(" + "|".join(re.escape(n) for n in sorted(_NAMES, key=len, reverse=True))
-                      + r")([:'’]?)([a-zäöy]*)(?!\w)", re.IGNORECASE)
+                      + r")([:'’]?)([a-zäöy]*)(?!\w)(-(?=\w))?", re.IGNORECASE)
 
 # What a written name's ending may be: a linking *i* after a consonant (*Norwichissa*), a case ending or an illative
 # (*Chicagoon*, *Maciin*), and a clitic. Anything else is no ending of the name's, so that *Bathroom* is not *Bath*.
@@ -1024,7 +1024,7 @@ def _read_names(text):
     """`text` with the names and loanwords of the tables read as a Finn says them, endings and all: *Chicagosta*:
     *tšikagosta*. A name from the overrides table is marked (`_OVERRIDE_MARK`) after its reading."""
     def name(m):
-        written, separator, ending = m.groups()
+        written, separator, ending, maybe_hyphen = m.groups()
         row = _NAMES_LOWER[written.lower()]
         if (written.isupper() and len(written) > 1 and not row.isupper()) or not _ENDING_RE.fullmatch(ending):
             return m.group(0)  # an acronym (*GUI*), unless the table writes it so (*1UP*); or no ending of the name's
@@ -1041,7 +1041,10 @@ def _read_names(text):
         if maybe_phonemes:
             first, space, rest = stem.partition(" ")
             stem = first + _OVERRIDE_MARK + space + rest
-        return _capitalized_like(written, stem) + ending
+        # A hyphen after a reading of more words joins the next word to the whole name, not to its last word: *3UP-sienen*
+        # is *thrii ap sienen*, three words, not *ap-sienen* stressed as a compound.
+        after = (" " if " " in reading else "-") if maybe_hyphen else ""
+        return _capitalized_like(written, stem) + ending + after
     return _NAME_RE.sub(name, text)
 
 
