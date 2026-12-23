@@ -1,6 +1,6 @@
 [project]
 name = "kokkoro"
-version = "1.2.0"
+version = "1.2.1.dev0"
 description = "Kokoro TTS speaking Finnish, as well as English and German: the inference stack, the training stack and the training recipe."
 authors = [{ name = "Juha Jeronen", email = "juha.jeronen@jamk.fi" }]
 readme = "README.md"

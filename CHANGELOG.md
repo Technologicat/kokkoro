@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (in progress)
+
+*No user-visible changes yet.*
+
 ## 1.2.0 — *[Kahta'alta käytyämme](https://fi.wikisource.org/wiki/Kalevala_-_Ensimm%C3%A4inen_runo)* — 2026-12-23
 
 - **`kokoro --download ja` also fetches unidic's dictionary**, which Japanese needs (about 770 MB), so that fetching everything ahead of time is one command for every language.
