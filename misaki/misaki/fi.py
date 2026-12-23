@@ -975,7 +975,8 @@ def _load_names():
             rows[r["name"]] = (_from_table(r["reading"]), _from_table(r["strong"]) or None, r["harmony"] or None, None)
     with (importlib.resources.files(data) / "fi_overrides.tsv").open(encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
-            rows[r["name"]] = (_from_table(r["reading"]), None, r["harmony"] or None, r["phonemes"])
+            rows[r["name"]] = (_from_table(r["reading"]), _from_table(r["strong"]) or None, r["harmony"] or None,
+                               r["phonemes"])
     return rows
 
 
@@ -985,8 +986,8 @@ _NAMES_LOWER = {name.lower(): name for name in _NAMES}
 
 def _overrides_by_word():
     """The phonemes of each word of an override's reading, which is what `FIG2P` sees: an override of more words gives
-    phonemes for each, separated by spaces (*3UP*: *thrii ap*, `θrˈiː ˈap`). A word two rows give differently is an
-    error in the tables."""
+    phonemes for each, separated by spaces, or `-` for a word read as written (*3UP*: *thrii ap*, `θrˈiː -`). A word two
+    rows give differently is an error in the tables."""
     by_word = {}
     for name, (reading, _, _, maybe_phonemes) in _NAMES.items():
         if not maybe_phonemes:
@@ -995,6 +996,8 @@ def _overrides_by_word():
         if len(words) != len(said):
             raise ValueError(f"override {name!r}: {len(words)} words read, phonemes for {len(said)}")
         for word, phonemes in zip(words, said):
+            if phonemes == "-":
+                continue
             if by_word.setdefault(word, phonemes) != phonemes:
                 raise ValueError(f"override {name!r}: {word!r} is {phonemes!r} here, {by_word[word]!r} in another row")
     return by_word
@@ -1064,7 +1067,9 @@ def _read_names(text):
         if ending:
             ending = _spoken_ending(ending, _harmony(reading, maybe_harmony))
         if maybe_phonemes:
-            stem = " ".join(word + _OVERRIDE_MARK for word in stem.split(" "))
+            # Marked: each word the table gives phonemes for, and not one the strong stem changed (*thrii appi*).
+            stem = " ".join(word + _OVERRIDE_MARK if phonemes != "-" and word.lower() == base.lower() else word
+                            for word, base, phonemes in zip(stem.split(" "), reading.split(" "), maybe_phonemes.split()))
         # A hyphen after a reading of more words joins the next word to the whole name, not to its last word: *3UP-sienen*
         # is *thrii ap sienen*, three words, not *ap-sienen* stressed as a compound.
         after = (" " if " " in reading else "-") if maybe_hyphen else ""

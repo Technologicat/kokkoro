@@ -97,9 +97,9 @@ one table only.
 |---|---|
 | `name` | as written (`Chicago`, `Route 66`, `ketchup`), matched case-insensitively, but not in an all-capitals word unless written so here (`1UP`) |
 | `reading` | how it is said, in Finnish letters (`tšikago`); *sh* and *zh* may stand for *š* and *ž* (`dzh` for *dž*). In `fi_overrides.tsv`, the reading espeak is given, its ending read after the table's phonemes |
-| `strong` | in `fi_names.tsv`, a stem in its strong grade, for an ending after a linking *i* in an open syllable (`mäkki`, so `iMacia` reads *aimäkkiä*) |
+| `strong` | a stem in its strong grade, for an ending after a linking *i* in an open syllable (`mäkki`, so `iMacia` reads *aimäkkiä*) |
 | `harmony` | `front` or `back`, where the ending's vowels are not as the reading's last vowel other than *e* or *i* says (`Norwich`) |
-| `phonemes` | in `fi_overrides.tsv`, what is said (`ˈarɪzˌona`); for a reading of more words, each word's, separated by spaces (`θrˈiː ˈap`), a word being the same in every row it is in |
+| `phonemes` | in `fi_overrides.tsv`, what is said (`ˈarɪzˌona`); for a reading of more words, each word's, separated by spaces, or `-` for a word read as written (`θrˈiː -`), a word being the same in every row it is in |
 
 Contains data from *Nykysuomen sanalista* (Kotus, CC BY 4.0, as above), the loanwords with *ch* among its lemmas, and
 the Finnish names of countries and territories from the Unicode Common Locale Data Repository (CLDR 49, through Babel),
