@@ -125,7 +125,7 @@ class TestUnits:
     @pytest.mark.parametrize("text, expected", [
         ("5 mm²", "viisi neliömillimetriä"), ("3 \u00b5m", "kolme mikrometriä"), ("3 \u03bcm", "kolme mikrometriä"),
         ("1013 hPa", "tuhatkolmetoista hehtopaskalia"), ("230 V", "kaksisataakolmekymmentä volttia"),
-        ("5 kN", "viisi kilonjuutonia"), ("2 TB", "kaksi teratavua"), ("4 GHz", "neljä gigahertsiä"),
+        ("5 kN", "viisi kilonjyyttonia"), ("2 TB", "kaksi teratavua"), ("4 GHz", "neljä gigahertsiä"),
         ("2 cl", "kaksi senttilitraa"), ("1 mA", "yksi milliampeeri"),
         ("5 pm", "viisi pikometriä"),
         ("500 lx", "viisisataa luksia"), ("5 µF", "viisi mikrofaradia"), ("20 dB", "kaksikymmentä desibeliä"),
@@ -143,7 +143,7 @@ class TestUnits:
         ("5 kg m/s²", "viisi kilogrammametriä per sekunti toiseen"),
         ("75 J/(mol K)", "seitsemänkymmentäviisi joulea per moolikelvin"),
         ("50 s⁻¹", "viisikymmentä per sekunti"),
-        ("30 N·m", "kolmekymmentä njuutonmetriä"),
+        ("30 N·m", "kolmekymmentä njyyttonmetriä"),
         ("1000 kg/m³", "tuhat kilogrammaa per kuutiometri"),
         ("3 kWh/m²", "kolme kilowattituntia per neliömetri"),
         ("2 Pa·s", "kaksi paskalsekuntia"),
@@ -156,7 +156,7 @@ class TestUnits:
         check(f"Arvo on {text} nyt.", f"Arvo on {expected} nyt.")
 
     def test_composite_unit_case(self):
-        check("Voiman 5 N·m:n verran.", "Voiman viiden njuutonmetrin verran.")
+        check("Voiman 5 N·m:n verran.", "Voiman viiden njyyttonmetrin verran.")
         check("Arvo 5 A² s:n verran.", "Arvo viiden ampeeri toiseen sekunnin verran.")
 
     def test_spaced_symbols_alone_are_not_a_product(self):
@@ -193,8 +193,8 @@ class TestUnits:
         check(text, expected)
 
     def test_a_space_is_a_product(self):
-        check("Momentti on 30 N m.", "Momentti on kolmekymmentä njuutonmetriä.")
-        check("Momentti on 30 Nm.", "Momentti on kolmekymmentä njuutonmetriä.")
+        check("Momentti on 30 N m.", "Momentti on kolmekymmentä njyyttonmetriä.")
+        check("Momentti on 30 Nm.", "Momentti on kolmekymmentä njyyttonmetriä.")
 
     def test_a_word_after_a_unit_stays_a_word(self):
         check("Kasvoi 5 m as well.", "Kasvoi viisi metriä as well.")

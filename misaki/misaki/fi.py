@@ -121,6 +121,7 @@ in an acronym (`GUI`):
   - *chr* is *kr* (`Christer`: *Krister*).
   - *tech* is *tek* (`hi-tech`: *hi-tek*).
 - *gui* is *gi* (`Guinea`: *Ginea*).
+- *mouth* is *möth*, an English place name's, reduced as in English (`Bournemouth`: *bournemöth*).
 - A *-ville* is read as written, as espeak reads it, with no silent end (`Jacksonville`).
 
 **The sentence dash**, a spaced en-dash between words (*ajatusviiva*), or a spaced hyphen as it is often typed, is
@@ -275,7 +276,7 @@ UNITS = {
 
 # The words for the units `misaki.units` recognizes, by its names: their forms as in `UNITS`, without the words
 # after.
-# Spelled as they are said, which is what espeak reads: *njuuton*, *paskal*, *oomi*, *kulombi*, *siimens*, *veeber*,
+# Spelled as they are said, which is what espeak reads: *njyytton*, *paskal*, *oomi*, *kulombi*, *siimens*, *veeber*,
 # *henri*, *bekkerel*, *grei*, *siivert*, *faarenhait*.
 BASE_FORMS = {
     "meter": ("metri", "metriä", "metrin", "metriin", "metrinä"),
@@ -286,7 +287,7 @@ BASE_FORMS = {
     "mole": ("mooli", "moolia", "moolin", "mooliin", "moolina"),
     "candela": ("kandela", "kandelaa", "kandelan", "kandelaan", "kandelana"),
     "hertz": ("hertsi", "hertsiä", "hertsin", "hertsiin", "hertsinä"),
-    "newton": ("njuuton", "njuutonia", "njuutonin", "njuutoniin", "njuutonina"),
+    "newton": ("njyytton", "njyyttonia", "njyyttonin", "njyyttoniin", "njyyttonina"),
     "pascal": ("paskal", "paskalia", "paskalin", "paskaliin", "paskalina"),
     "joule": ("joule", "joulea", "joulen", "jouleen", "joulena"),
     "watt": ("watti", "wattia", "watin", "wattiin", "wattina"),
@@ -1085,6 +1086,7 @@ _FOREIGN_SPELLINGS = {
     "tch": "tš",  # English, one sound (*ketchup*, *hatchback*)
     "chr": "kr",  # Greek, through Latin (*Christer*)
     "tech": "tek",  # *hi-tech*
+    "mouth": "möth",  # an English place name's, reduced as in English (*Plymouth*, /ˈplɪməθ/)
     "ch": "tš",  # English and Spanish (*chili*, *nacho*, *Chicago*)
     "gui": "gi",  # French and Spanish: the *u* only keeps the *g* hard (*Guinea*)
 }
