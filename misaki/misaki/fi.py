@@ -979,9 +979,26 @@ def _load_names():
 
 _NAMES = _load_names()
 _NAMES_LOWER = {name.lower(): name for name in _NAMES}
-# The phonemes of an override, by its reading's first word, which is what `FIG2P` sees: an override's phonemes are its
-# first word's, the rest of a reading of more words read as written (*3UP*: `θrˈiː` and *ap*).
-_OVERRIDES_BY_READING = {reading.split()[0]: phonemes for reading, _, _, phonemes in _NAMES.values() if phonemes}
+
+
+def _overrides_by_word():
+    """The phonemes of each word of an override's reading, which is what `FIG2P` sees: an override of more words gives
+    phonemes for each, separated by spaces (*3UP*: *thrii ap*, `θrˈiː ˈap`). A word two rows give differently is an
+    error in the tables."""
+    by_word = {}
+    for name, (reading, _, _, maybe_phonemes) in _NAMES.items():
+        if not maybe_phonemes:
+            continue
+        words, said = reading.lower().split(), maybe_phonemes.split()
+        if len(words) != len(said):
+            raise ValueError(f"override {name!r}: {len(words)} words read, phonemes for {len(said)}")
+        for word, phonemes in zip(words, said):
+            if by_word.setdefault(word, phonemes) != phonemes:
+                raise ValueError(f"override {name!r}: {word!r} is {phonemes!r} here, {by_word[word]!r} in another row")
+    return by_word
+
+
+_OVERRIDES_BY_READING = _overrides_by_word()
 
 # A name, the longest first, and what may follow it in the same word: an apostrophe or a colon (*Glasgow'ssa*), and
 # the ending, checked by `_ENDING_RE`.
@@ -1029,7 +1046,9 @@ def _read_names(text):
         if (written.isupper() and len(written) > 1 and not row.isupper()) or not _ENDING_RE.fullmatch(ending):
             return m.group(0)  # an acronym (*GUI*), unless the table writes it so (*1UP*); or no ending of the name's
         reading, maybe_strong, maybe_harmony, maybe_phonemes = _NAMES[row]
-        if ending and written[-1].lower() in _VOWELS and reading[-1] not in _VOWELS:
+        if ending and reading[-1] not in _VOWELS and ending[0] not in _VOWELS and separator == ":":
+            ending = "i" + ending  # after a colon, as after an abbreviation (*3UP:n*: *thrii apin*)
+        elif ending and written[-1].lower() in _VOWELS and reading[-1] not in _VOWELS:
             # A silent vowel written, a consonant said: the ending takes a linking *i*, as after any consonant
             # (*iPhonen*: *aifounin*), and an illative is *-iin* (*iPhoneen*: *aifouniin*).
             ending = "iin" + ending[len(_ILLATIVE_RE.match(ending).group(0)):] if _ILLATIVE_RE.match(ending) else "i" + ending
@@ -1039,8 +1058,7 @@ def _read_names(text):
         if ending:
             ending = _spoken_ending(ending, _harmony(reading, maybe_harmony))
         if maybe_phonemes:
-            first, space, rest = stem.partition(" ")
-            stem = first + _OVERRIDE_MARK + space + rest
+            stem = " ".join(word + _OVERRIDE_MARK for word in stem.split(" "))
         # A hyphen after a reading of more words joins the next word to the whole name, not to its last word: *3UP-sienen*
         # is *thrii ap sienen*, three words, not *ap-sienen* stressed as a compound.
         after = (" " if " " in reading else "-") if maybe_hyphen else ""
