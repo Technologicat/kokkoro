@@ -1071,8 +1071,8 @@ _LLE_NAMES = _load_lle_names()
 def _is_lle_name(word, sentence_initial):
     """Whether `word`, ending in *-lle*, is a first name (*Ville*, *Aki-Ville*), a nominative: one that is a word too
     only when capitalized in the middle of a sentence, *Sille annettiin* being the pronoun's allative."""
-    # A name that is also another name's allative (*Janelle*, of *Jane*) is read as the name: which it is, only the
-    # topic of the text can say, and the G2P is given a sentence at a time, the model speaking better so.
+    # TODO: A name that is also another name's allative (*Janelle*, of *Jane*) is read as the name: which it is, only
+    # the topic of the text can say, and the G2P is given a sentence at a time, the model speaking better so.
     name = word.split("-")[-1]
     if name.lower() not in _LLE_NAMES:
         return False
