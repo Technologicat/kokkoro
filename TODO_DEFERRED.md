@@ -105,10 +105,12 @@ The plan, agreed 2026-12-21:
     *h* (*Bach*); `ç` is not worth it, the respelled *h* serving (*Kirchhoff*, *Heinrich*) where `ç` after *r* grows a
     vowel (*kirihoffin*).
   - **The model loses a word-final *h***: it merges into a following *h* (*Heinrich Heine*, *hainrihaine*) and is
-    dropped before anything else (*hainri böll*), by ear (2026-12-23). A comma keeps it; a glottal stop does not.
-    `ç` and `x` for it are being tried. Finnish words hardly end in *h*, so it is names that meet this.
-  - ***sacherkakkua* is stressed as if *zach HERKAKKUA***. Finnish `hh` for `x`, or a word boundary before *kakkua*,
-    helps, but does not fix it; the two combined are being tried.
+    dropped before anything else (*hainri böll*), by ear (2026-12-23). `x` for it keeps it with no pause; a comma
+    keeps it with one; `ç` and a glottal stop do not. Of Kotus's lemmas, 36 end in *h*: 29 interjections (*huoh*,
+    *pah*, *äh*), *ajatollah* and *mullah*, and five the *ch* and *sh* rules reach first. Whether `x` suits the
+    interjections, which are breathy, is not heard yet.
+  - ***sacherkakkua* is stressed as if *zach HERKAKKUA***; `zˈahher kˌakːua` fixes it, by ear: Finnish `hh` for `x`,
+    and *kakkua* as a word of its own at a secondary stress.
 - **espeak turns a word-final *-burg* into *-burj*** (`gettysburg` → `ɡˈetːysburj`, `pitsburg` too), though not
   inflected (`gettysburgissa`) and not after a long vowel (*edinböörg*, *pittsböörg*). Gettysburg, read as written,
   needs a way around it: a respelling that avoids it, or a row given in phonemes.
