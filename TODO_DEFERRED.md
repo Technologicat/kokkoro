@@ -83,15 +83,13 @@ yet read.
 
 ## Finnish: foreign names read by Finnish rules
 
-*Cluster: misaki · Cost: M · Gate: none; blocks the 1.2.0 release · Filed: 2026-12-21*
+*Cluster: docs · Cost: none left · Gate: the document below · Filed: 2026-12-21*
 
-**Where it stands (2026-12-23).** Built, in `misaki/fi.py`: the spelling rules (*ch*, *sch*, *cch*, *tch*, *chr*,
-*tech*, *gui*), the final *h* as `x`, the negation verb's stress, and boundary gemination. Not built: the
-names table and its matcher, with a stem per row for the case endings (*aimäkkiin*). The reviewed tables are in the
-workbench (`listening/kokkoro-city-names.tsv`, `-country-names.tsv`, `-ch-words.tsv`).
-
-**It blocks 1.2.0**: the *ch* rule reads German names with *tš* (*Bach*, *Heinrich*, *Sacher*) and French ones too
-(*chanson*), which their rows correct.
+**Shipped in 1.2.0.** The spelling rules, the final *h*, the negation verb's stress, boundary gemination, and the names
+table with its matcher (`data/fi_names.tsv`, `data/fi_overrides.tsv`), from the maintainer's reviewed tables in the
+workbench (`listening/kokkoro-*-names.tsv`, `-ch-words.tsv`). What follows is kept as the record of why each rule has
+its shape, the source for *How Kokkoro reads Finnish, as a document*; remove the item once that is written. Work still
+open is in the items above it.
 
 Found in the listening of 1.2.0 against 1.1.0 (2026-12-23), for the table:
 
