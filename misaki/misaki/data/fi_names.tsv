@@ -7,23 +7,34 @@ name	reading	strong	harmony
 7Up	seven ap		
 Aberdeen	äberdiin		
 Albuquerque	albukerk		
+Ampère	amppere		
 Anchorage	ankhoridž		
+Arkhimedes	arkimedes		
+Austen	oosten		
 Austin	oostin		
 Autobahn	autobaan		
+Babbage	bäbidzh		
 Baltimore	baltimoor		
 Bangladesh	bangladeš		
 beach volley	biitš voli		
+Beethoven	beethooffen		
 Belfast	belfäst		
 Belize	belitse		
+Bernoulli	bernulli		
 Birmingham	bööminghäm		
+Bohr	boor		
 bouchée	bušee		
 Bouvet’nsaari	buveen saari		
 Bradford	brädfoord		
+Brahms	braams		
 Brighton	braitton		
+Byron	bairon		
 béchamelkastike	bešamelkastike		
 Cambridge	keimbridž		
 Canterbury	känterböri		
+Cauchy	koshi		
 Caymansaaret	keimänsaaret		
+Cervantes	servanttes		
 Ceuta ja Melilla	seuta ja melilja		
 Chanel	šanel		
 chanson	šanson		
@@ -51,6 +62,7 @@ Chicago	tšikago
 Chile	tšiile		
 chilensalpietari	tšiilensalpietari		
 chinot	šino		
+Chopin	shopään		
 chutney	tšutni		
 châteauviini	šatooviini		
 chèvre	ševr		
@@ -59,7 +71,11 @@ Cookinsaaret	kuukinsaaret
 Coventry	kaventri		
 crème fraîche	kreem freiš		
 Curaçao	kurasao		
+Curie	kjyrii		
+Dante	dantte		
+Debussy	debussi		
 Derby	dörbi		
+Descartes	dekart		
 Djibouti	džibouti		
 DualSense	dualsens		
 DualShock	dualšok		
@@ -72,10 +88,16 @@ Einstein	ainstain
 Eisenstein	aisenstain		
 Etelä-Georgia ja Eteläiset Sandwichinsaaret	etelä-georgia ja eteläiset sändwitšinsaaret		
 Euler	oiler		
+Fahrenheit	faarenhait		
+Faraday	faradei		
+Feynman	feinman		
+Fibonacci	fibonatshi		
 Fort Worth	fort vöört		
+Fourier	furjee		
 franchising	fräntšaising		
 franchisingsopimus	fräntšaisingsopimus		
 franchisingyritys	fräntšaisingyritys		
+Freud	froid		
 Färsaaret	fäärsaaret		
 Ghana	gaana		
 Glasgow	glasgou		
@@ -87,29 +109,47 @@ Guernsey	gernsi
 Guinea	ginea		
 Guinea-Bissau	ginea-bissau		
 Guyana	guiana		
+Gödel	göödel		
+Hamilton	hämilton		
+Hawking	hooking		
+Haydn	haidn		
 Heard ja McDonaldinsaaret	höörd ja mäkdonaldinsaaret		
 Heinrich	hainrih		
+Hemingway	hemingwei		
 hi-tech	haitek		
 hightech	haitek		
 Hollywood	haliwuud		
+Hooke	huk		
 Houston	hjuuston		
+Hubble	habl		
+Hugo	huugo		
 Huippuvuoret ja Jan Mayen	huippuvuoret ja jan maien		
 Hull	hall		
+Huygens	höihens		
+Händel	hendel		
 iMac	aimäk	aimäkki	
 iPhone	aifoun		
 Jacksonville	džäksonville		
 Jakarta	džakarta		
+Joyce	dzhois		
 Kansas City	kansas siti		
+Keats	kiits		
 ketchup	ketšup	ketšuppi	
 Kirchhoff	kirhhoff		
 Kookossaaret (Keelingsaaret)	kookossaaret (kiilingsaaret)		
+Lagrange	lagranzh		
+Laplace	laplas		
+Lavoisier	lavoasjee		
 Leeds	liids		
+Leibniz	laibnits		
 Leicester	lester		
 Liechtenstein	lihtenštain		
 line-up	lain ap	lain appi	
+Linné	linnee		
 Liverpool	liverpuul		
 Los Angeles	los ändželes		
 Louisville	luuisville		
+Lovelace	lavleis		
 Mac	mäk	mäkki	
 Machiavelli	makkiavelli		
 machiavellilainen	makkiavellilainen		
@@ -119,11 +159,16 @@ machiavellistinen	makkiavellistinen
 macOS	mäk-oo-äs		
 Manchester	mäntšester		
 Martinique	martiniik		
+Maxwell	mäksvel		
 Mayotte	majotte		
 Memphis	memfis		
 Miami	maiami		
+Michelangelo	mikelandzhelo		
 Milwaukee	milvookii		
+Molière	moliäär		
+Monet	monee		
 Montenegro	monteneegro		
+Mozart	mootsart		
 Nashville	näšville		
 New Orleans	nyy-orliins		
 New York	nyy-joork		
@@ -132,21 +177,30 @@ Newton	njyytton
 Norwich	noritš		front
 Nottingham	nottinghäm		
 Oakland	oukländ		
+Ohm	oom		
 Oklahoma City	oklahoma siti		
 Papua-Uusi-Guinea	papua uusiginea		
 Paraguay	paraguai		
+Pasteur	pastöör		
 Philadelphia	filadelfia		
 Phoenix	fiiniks		
 Pitcairn	pitkeern		
 Pittsburgh	pittsböörg		
+Planck	plank		
 PlayStation	pleisteisson		
 Plymouth	plimöth		
+Poe	pou		
+Poincaré	puankare		
 Portsmouth	portsmöth		
 pro	proo		
+Puccini	putshini		
+Pythagoras	pytagoras		
 Qatar	kvatar		
 quiche	kiiš		
 Ranskan Guayana	ranskan guiana		
 Reading	riiding		
+Riemann	riiman		
+Rousseau	russoo		
 Route 66	ruut kuusi kuusi		
 Réunion	reunion		
 Saint Helena, Ascension ja Tristan da Cunha	seint helena, asension, ja tristan da kunha		
@@ -160,10 +214,13 @@ sandwich	sändwitš
 sandwich-elementti	sändwitš-elementti		
 sandwich-rakenne	sändwitš-rakenne		
 scherzo	šertso		
+Schubert	shuubert		
 schäfer	šeefer		
 Seattle	siättle		
 Seychellit	seišellit		
+Shakespeare	sheikspier		
 Sheffield	šeffiild		
+Shelley	shelli		
 Southampton	sauthämpton		
 Springfield	springfiild		
 St. Louis	seint luuis		
@@ -171,14 +228,21 @@ Stoke-on-Trent	stouk-on-trent
 Swansea	svonsii		
 Tristan da Cunha	tristan da kunha		
 Tucson	takson		
+Turing	tuuring		
+Twain	tvein		
 Uruguay	uruguai		
+Van Gogh	van gooh		
 vichy	viššy		
 vichyvesi	viššyvesi		
+Voltaire	volteer		
 vorschmack	foršmak		
 voucher	vouššer		
+Wagner	vaagner		
+Warhol	woorhol		
 Warwick	worik		
 Washington	vošington		
 Wien	wiin		
+Wilde	waild		
 Windows	windous		
 Wolverhampton	wulverhämpton		
 Worcester	wuster		

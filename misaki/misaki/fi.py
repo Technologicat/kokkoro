@@ -121,7 +121,8 @@ in an acronym (`GUI`):
   - *chr* is *kr* (`Christer`: *Krister*).
   - *tech* is *tek* (`hi-tech`: *hi-tek*).
 - *gui* is *gi* (`Guinea`: *Ginea*).
-- *mouth* is *möth*, an English place name's, reduced as in English (`Bournemouth`: *bournemöth*).
+- *mouth* is *möth*, an English place name's, reduced as in English, its ending in front vowels (`Bournemouthissa`:
+  *bournemöthissä*).
 - A *-ville* is read as written, as espeak reads it, with no silent end (`Jacksonville`).
 
 **The sentence dash**, a spaced en-dash between words (*ajatusviiva*), or a spaced hyphen as it is often typed, is
@@ -1086,11 +1087,25 @@ _FOREIGN_SPELLINGS = {
     "tch": "tš",  # English, one sound (*ketchup*, *hatchback*)
     "chr": "kr",  # Greek, through Latin (*Christer*)
     "tech": "tek",  # *hi-tech*
-    "mouth": "möth",  # an English place name's, reduced as in English (*Plymouth*, /ˈplɪməθ/)
     "ch": "tš",  # English and Spanish (*chili*, *nacho*, *Chicago*)
     "gui": "gi",  # French and Spanish: the *u* only keeps the *g* hard (*Guinea*)
 }
 _FOREIGN_SPELLING_RE = re.compile("|".join(_FOREIGN_SPELLINGS), re.IGNORECASE)
+
+# An English place name's *-mouth*, with what may follow it in the same word.
+_MOUTH_RE = re.compile(r"(?<![\w-])(\w*)mouth([:'’]?)([a-zäöy]*)(?!\w)", re.IGNORECASE)
+
+
+def _read_mouth(text):
+    """`text` with an English place name's *-mouth* reduced as in English, *-möth* (*Plymouth*, /ˈplɪməθ/), its ending
+    in front vowels, as *-möth*'s *ö* takes (`Bournemouthissa`: *bournemöthissä*), by a native speaker's ear."""
+    def mouth(m):
+        before, separator, ending = m.groups()
+        if not _ENDING_RE.fullmatch(ending):
+            return m.group(0)
+        return before + _capitalized_like(m.group(0)[len(before):], "möth") + separator + _spoken_ending(ending, back=False)
+    return _MOUTH_RE.sub(mouth, text)
+
 
 def _read_foreign_spellings(text):
     """`text` with its foreign spellings respelled, except in an all-capitals word, an acronym (`GUI`, `CHF`)."""
@@ -1114,6 +1129,7 @@ def _normalize(text):
     """`normalize_text_fi`, the words to stress secondarily marked (`_SECONDARY_MARK`)."""
     text = plain_hyphens(text).replace(_PART_MARK, "").replace(_OVERRIDE_MARK, "")  # no marks of ours in the text
     text = _read_names(text)  # first: before the numbers (*Route 66*), the foreign spellings and the acronyms
+    text = _read_mouth(text)  # a name without a row, after the names, which have their own (*Plymouth*)
     text = read_formulas(text, lambda c: LETTER_NAMES[c.upper()], _cardinal)  # before the numbers and acronyms
     text = join_grouped_thousands(text)
     text = read_arxiv_ids(text, _year_words, DIGIT_WORDS, point="piste", version=lambda n: f"vee {_cardinal(n)}")

@@ -649,6 +649,8 @@ class TestNames:
         ("Mario keräsi 3UP:n.", "Mario keräsi thrii apin."),  # after a colon, a consonant takes a linking i
         ("Millainen heidän line-upinsa on?", "Millainen heidän lain appinsa on?"),  # a possessive: the strong grade
         ("Asun Chicagossani.", "Asun Tšikagossani."),  # a possessive after a case ending
+        ("Asuimme Bournemouthissa.", "Asuimme Bournemöthissä."),  # -mouth by rule, its ending front, as -möth's ö takes
+        ("Planckin vakio.", "Plankin vakio."),
         ("Nyt on 1P:n vuoro.", "Nyt on ykköspelaajan vuoro."),  # an ending after a colon
     ])
     def test_a_name_and_its_ending(self, text, expected):
