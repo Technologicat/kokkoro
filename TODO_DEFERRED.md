@@ -5,6 +5,15 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## The pause at a comma, in Finnish
+
+*Cluster: misaki · Cost: ? · Gate: a listen; for 1.2.0 · Filed: 2026-12-23*
+
+The model runs through nearly every comma in Finnish, by ear (the maintainer, 2026-12-23), not only *Älä tee sitä, tule
+tänne!*. The G2P could write another mark there, which the model may pause at longer: the workbench's
+`samples/2026-12-23-kokkoro-comma-pause` has three sentences with each comma as `,`, `;`, ` — ` and `…`. A list's comma
+(*Tuli, tuuli, tulli.*) may want a shorter pause than a clause's, which a rule would have to tell apart.
+
 ## One format for the readings, expansions and overrides of every language
 
 *Cluster: misaki · Cost: M · Gate: after 1.2.0; for 1.3.0 · Filed: 2026-12-23*
@@ -57,8 +66,6 @@ Found in the listening of 1.2.0 against 1.1.0 (2026-12-23), for the table:
 - **Apple's *i* goes in with the rows, not before them**: *ai phone*, the rule alone, sounds wrong to a native ear,
   where *ii phone*, espeak's, and *aifoun* are both acceptable. The rule was taken out until *Phone* has its row.
 - ***ketchupia* is *ketchuppia***, the strong grade, as *rokkia* and *aimäkkiä*: a stem for its row.
-- **A comma wants a longer pause** (*Älä tee sitä, tule tänne!*), which the model decides; whether another mark
-  serves (`—`, `…`) is for a listen, and a question for every Finnish comma rather than for this sentence.
 
 espeak's Finnish reads a foreign name letter by letter, by Finnish rules, and no dictionary comes before it as UniDic
 does for Japanese: "Jakarta" *jakarta*, "John" *john* with its *h*, "George" *ge-or-ge*, "Chicago" *khikago*.
