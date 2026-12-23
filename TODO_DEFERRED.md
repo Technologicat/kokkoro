@@ -7,7 +7,15 @@ blocks it.
 
 ## Finnish: foreign names read by Finnish rules
 
-*Cluster: misaki · Cost: M · Gate: the corrected table · Filed: 2026-12-21*
+*Cluster: misaki · Cost: M · Gate: none; blocks the 1.2.0 release · Filed: 2026-12-21*
+
+**Where it stands (2026-12-23).** Built, in `misaki/fi.py`: the spelling rules (*ch*, *sch*, *cch*, *tch*, *chr*,
+*tech*, *gui*, Apple's *i*), the final *h* as `x`, the negation verb's stress, and boundary gemination. Not built: the
+names table and its matcher, with a stem per row for the case endings (*aimäkkiin*). The reviewed tables are in the
+workbench (`listening/kokkoro-city-names.tsv`, `-country-names.tsv`, `-ch-words.tsv`).
+
+**It blocks 1.2.0**: the *ch* rule reads German names with *tš* (*Bach*, *Heinrich*, *Sacher*) and French ones too
+(*chanson*), which their rows correct; and *iPhone* is *ai phone*, letter by letter, until *Phone* has its row.
 
 espeak's Finnish reads a foreign name letter by letter, by Finnish rules, and no dictionary comes before it as UniDic
 does for Japanese: "Jakarta" *jakarta*, "John" *john* with its *h*, "George" *ge-or-ge*, "Chicago" *khikago*.
