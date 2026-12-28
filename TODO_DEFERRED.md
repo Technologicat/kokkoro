@@ -5,6 +5,59 @@ blocks it.
 
 <!-- New items go below this line. -->
 
+## Finnish: foreign first names read in their own language
+
+*Cluster: misaki · Cost: M · Gate: none; for 1.3.0 · Filed: 2026-12-29*
+
+The maintainer's, 2026-12-29: in Finnish, *John* is read as in English, *dzhon*. It is not covered: today it comes out
+*jˈohn*, *Jacques* *jˈakques*, *Yuki* *ˈyukɪ*.
+
+- **Common English, German, Japanese and French first names**, each from a list; the readings table has the rows'
+  shape already.
+- **Japanese names need only two letters mapped**: *y* to Finnish *j*, and *j* to *dž*. They still need a list, to know
+  which words are Japanese names.
+- **A source for the lists** is the open question: the DVV statistics are Finnish residents' names, and say nothing of
+  a name's language.
+
+## Docs: base Kokoro speaks with an accent too
+
+*Cluster: docs · Cost: S · Gate: none · Filed: 2026-12-29*
+
+The maintainer's, 2026-12-29. The README's accent passages (*A pipeline can read one language with another's
+models*, and *What differs from upstream* → *An accent*) can read as if accents were new in Kokkoro.
+
+- **Say how base Kokoro does it**: a voice of another language on the text, `ff_siwis` or `jf_alpha` reading English,
+  gives a French or a Japanese accent. Kokoro has one multilingual model, so there it is the voice that carries the
+  accent; in Kokkoro, `accent` also switches the model, Finnish's being a fine-tuned model of its own.
+- **Say what the result is**: English that sounds recognizably like a Finn speaking it, the English read properly, in
+  the way a Finnish model reads it.
+
+## Finnish: an abbreviation's case ending re-inflected from its spoken form
+
+*Cluster: misaki · Cost: M · Gate: none; for 1.3.0 · Filed: 2026-12-29*
+
+The maintainer's, 2026-12-29. A text may write *EU:hun* or *EU:iin*, the second, inflected from the expanded form, being
+the official spelling. Spoken unexpanded, *ee-uu-iin* is plain wrong: it is *ee-uu-hun*.
+
+- **Today**: *EU:hun* gives *ˈeːˌuːhun*, right; *EU:iin* gives *ˈeːˌuːɪːn*, wrong (*USA:aan* likewise).
+- **The fix, for recognized abbreviations at least**: read the case from the ending, drop the written ending, and
+  re-inflect for the letters as spoken.
+- **The teens are already right**: *12:een* gives *kahteentoista*, *17:ään* *seitsemääntoista*, *11:een*
+  *yhteentoista*.
+  - **Only** *12:teen*, which is not a standard spelling, comes out *kaksitoistateen*.
+
+## Finnish: boundary gemination inside a compound
+
+*Cluster: misaki · Cost: M · Gate: none; for 1.3.0 · Filed: 2026-12-29*
+
+The maintainer's, 2026-12-29. *Puhesyntetisaattori* is said *puhessyntetisaattori*, with a geminated s at the
+internal boundary, and today comes out *pˈuhesˌyntetɪsˌaːtːorɪ*; likewise *perhesuhde*. Gemination now works only
+across a word boundary.
+
+- **The geminating word is already known**: *puhe* and *perhe* are in `fi_gemination.tsv` (class 48).
+- **What is missing is the split.** espeak's secondary stress marks the compound boundary, and Kotus lists compounds;
+  which to use is the design question.
+
 ## Finnish: names with an abbreviation inside, verbs from names, and one language's letters per word
 
 *Cluster: misaki · Cost: M · Gate: none; for the version after 1.2.0 · Filed: 2026-12-23*
