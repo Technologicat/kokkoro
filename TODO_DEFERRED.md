@@ -42,6 +42,9 @@ The maintainer's, 2026-12-29: in Finnish, *John* is read as in English, *dzhon*.
   German or Japanese text (*Jyväskylä*, *Juha*), and the other languages' names in each other's. Finnish comes first,
   being Kokkoro's focus. The rule's shape carries over: a name through its own language's G2P, and a table from those
   phonemes to the reading language's; the lists are shared.
+  - **Finnish names need lists of their own for this, surnames too**: DVV's first-name statistics, already used here,
+    and, presumably, its surname statistics, published beside them (not yet checked). Finnish's own G2P gives the
+    readings, so a list need only say which words are Finnish names.
 - **Surnames too, in every language** (the maintainer, 2026-12-29): they turn up in text as often as first names, and
   Japanese's alone would be the odd one out. unidic has Japanese's; the others need their own lists, the US Census
   surname list for English, say, and Wikidata's family names for German and French (not yet checked).
