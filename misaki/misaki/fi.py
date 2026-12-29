@@ -905,24 +905,46 @@ _SPOKEN_ENDINGS = {"inessive": "ssA", "elative": "stA", "adessive": "llA", "abla
 # An illative as written after an acronym: with an h, or a long vowel. A short vowel and an n is a genitive on the
 # linking vowel's stem (*OLAFin*, *ASEANin*).
 _ACRONYM_ILLATIVE_RE = re.compile(r"h[aeiouyäö]{1,2}n|([aeiouyäö])\1n")
+# Clitics after a case ending, one or more (*EU:hunkin*, *EU:iinkinköhän*), `A` and `O` standing for the vowels their
+# harmony gives.
+_ACRONYM_CLITICS_RE = re.compile(r"(?:kin|k[aä]{2}n|k[oö]|h[aä]n|p[aä])+")
 
 
 def _reinflected(reading, stem, ending):
     """`reading` with the case `ending` gives, inflected as the reading is said, whatever ending was written: "EU:iin",
-    inflected from *Euroopan unioniin*, is said *ee-uuhun*, as "EU:hun" is; "HS:ssa" is *hoo-ässässä*. An ending that
-    gives no case is put on as written (`_inflected`)."""
-    is_illative = bool(_ACRONYM_ILLATIVE_RE.fullmatch(ending))
-    case = "illative" if is_illative else _abbreviation_ending_case(ending)
-    if is_illative or case == "partitive" or case in _SPOKEN_ENDINGS:
-        last = stem[-1]
-        long = len(stem) >= 2 and stem[-2] == last
-        if case == "illative":  # a letter's name is a long syllable: *ee-uuhun*, *koohon*; else *natoon*, *ässään*
-            return stem + (f"h{last}n" if long else f"{last}n")
-        # Harmony by the last letter's name, a part of its own like a compound's: *koo-deellä*, *ee-uussa*.
-        back = _harmony(stem.rsplit("-", 1)[-1], None)
-        spoken = ("tA" if long else "A") if case == "partitive" else _SPOKEN_ENDINGS[case]
-        return stem + spoken.replace("A", "a" if back else "ä")
+    inflected from *Euroopan unioniin*, is said *ee-uuhun*, as "EU:hun" is; "HS:ssa" is *hoo-ässässä*. Clitics after
+    the case follow, in the reading's harmony (*EU:iinkinköhän*: *ee-uuhunkinkohan*). An ending that gives no case is
+    put on as written (`_inflected`)."""
+    maybe_word = _with_case(reading, stem, ending)
+    if maybe_word is not None:
+        return maybe_word
+    # The longest case ending before a run of clitics; the nominative, an empty one, last.
+    for i in range(len(ending) - 1, -1, -1):
+        case_ending, clitics = ending[:i], ending[i:]
+        if _ACRONYM_CLITICS_RE.fullmatch(clitics) and (not case_ending or _abbreviation_ending_case(case_ending)):
+            word = _with_case(reading, stem, case_ending) or _inflected(reading, stem, case_ending)
+            back = _harmony(word.rsplit("-", 1)[-1], None)
+            return word + clitics.translate(_TO_BACK if back else _TO_FRONT)
     return _inflected(reading, stem, ending)
+
+
+def _with_case(reading, stem, ending):
+    """`reading` in the case `ending` gives, as the reading is said; None for an ending this does not rebuild, a
+    nominative, a genitive or no case at all."""
+    # "han" and "hän" are a clitic unless the stem ends in their vowel (*EU:han*: *ee-uuhan*, *USA:han*: *uues-aahan*).
+    is_illative = (bool(_ACRONYM_ILLATIVE_RE.fullmatch(ending))
+                   and not (ending in ("han", "hän") and stem[-1] != ending[1]))
+    case = "illative" if is_illative else _abbreviation_ending_case(ending)
+    if not (is_illative or case == "partitive" or case in _SPOKEN_ENDINGS):
+        return None
+    last = stem[-1]
+    long = len(stem) >= 2 and stem[-2] == last
+    if is_illative:  # a letter's name is a long syllable: *ee-uuhun*, *koohon*; else *natoon*, *ässään*
+        return stem + (f"h{last}n" if long else f"{last}n")
+    # Harmony by the last letter's name, a part of its own like a compound's: *koo-deellä*, *ee-uussa*.
+    back = _harmony(stem.rsplit("-", 1)[-1], None)
+    spoken = ("tA" if long else "A") if case == "partitive" else _SPOKEN_ENDINGS[case]
+    return stem + spoken.replace("A", "a" if back else "ä")
 
 
 def _load_expansions():

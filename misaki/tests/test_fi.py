@@ -250,8 +250,11 @@ class TestAbbreviations:
         # Harmony by the last letter's name.
         ("HS:ssa", "hoo-ässässä"), ("CD:lla", "see-deellä"), ("EU:ssä", "ee-uussa"),
         ("HS:ta", "hoo-ässää"), ("EU:tä", "ee-uuta"),
-        # A short vowel and an n is a genitive, and an ending giving no case is kept as written.
-        ("OLAFin", "olafin"), ("ASEANin", "aseanin"), ("EU:hunkin", "ee-uuhunkin"),
+        # A short vowel and an n is a genitive.
+        ("OLAFin", "olafin"), ("ASEANin", "aseanin"), ("OLAFinkin", "olafinkin"),
+        # Clitics after the case, in the reading's harmony; "han" a clitic unless the stem ends in a.
+        ("EU:iinkin", "ee-uuhunkin"), ("EU:hunkin", "ee-uuhunkin"), ("EU:iinkinköhän", "ee-uuhunkinkohan"),
+        ("HS:ssakin", "hoo-ässässäkin"), ("EU:han", "ee-uuhan"), ("USA:han", "uues-aahan"),
     ])
     def test_ending_said_as_the_letters_take_it(self, text, expected):
         check(f"Se on {text} asia.", f"Se on {expected} asia.")

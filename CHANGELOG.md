@@ -2,7 +2,7 @@
 
 ## 1.2.1 (in progress)
 
-- **Finnish says an acronym's case ending as its letters take it**, whatever ending was written: *EU:iin*, inflected from *Euroopan unioniin*, is *ee-uuhun*, and *HS:ssa* *hoo-ässässä*.
+- **Finnish says an acronym's case ending as its letters take it**, whatever ending was written: *EU:iin*, inflected from *Euroopan unioniin*, is *ee-uuhun*, *HS:ssa* *hoo-ässässä*, and *EU:iinkin* *ee-uuhunkin*.
 
 ## 1.2.0 — *[Kahta'alta käytyämme](https://fi.wikisource.org/wiki/Kalevala_-_Ensimm%C3%A4inen_runo)* — 2026-12-23
 
