@@ -19,19 +19,6 @@ The maintainer's, 2026-12-29: in Finnish, *John* is read as in English, *dzhon*.
 - **A source for the lists** is the open question: the DVV statistics are Finnish residents' names, and say nothing of
   a name's language.
 
-## Docs: base Kokoro speaks with an accent too
-
-*Cluster: docs · Cost: S · Gate: none · Filed: 2026-12-29*
-
-The maintainer's, 2026-12-29. The README's accent passages (*A pipeline can read one language with another's
-models*, and *What differs from upstream* → *An accent*) can read as if accents were new in Kokkoro.
-
-- **Say how base Kokoro does it**: a voice of another language on the text, `ff_siwis` or `jf_alpha` reading English,
-  gives a French or a Japanese accent. Kokoro has one multilingual model, so there it is the voice that carries the
-  accent; in Kokkoro, `accent` also switches the model, Finnish's being a fine-tuned model of its own.
-- **Say what the result is**: English that sounds recognizably like a Finn speaking it, the English read properly, in
-  the way a Finnish model reads it.
-
 ## Finnish: boundary gemination inside a compound
 
 *Cluster: misaki · Cost: M · Gate: none; for 1.3.0 · Filed: 2026-12-29*
@@ -41,8 +28,17 @@ internal boundary, and today comes out *pˈuhesˌyntetɪsˌaːtːorɪ*; likewise
 across a word boundary.
 
 - **The geminating word is already known**: *puhe* and *perhe* are in `fi_gemination.tsv` (class 48).
-- **What is missing is the split.** espeak's secondary stress marks the compound boundary, and Kotus lists compounds;
-  which to use is the design question.
+- **What is missing is the split, and Kotus gives it, espeak does not.** espeak's secondary stress is rhythm as well as
+  a boundary: *puhesyntetisaattori* has two, on the y and on the a, and only the first is a boundary (the maintainer,
+  2026-12-29).
+  - **Kotus lists a compound with no inflection class** (*puhesyntetisaattori*, *kansallispuisto*), and no boundary
+    either. One split into a geminating word and a listed word finds about 2,100 (*puhe|miehistö*, *tiede|keskus*,
+    *osake|salkku*), checked 2026-12-29.
+  - **So a generated table, as `fi_gemination.tsv` is**, of compounds and their boundaries.
+- **Only before a consonant.** Before a vowel (*kone|insinööri*), Finnish has a glottal stop rather than a long
+  consonant: not this item.
+- **The design question is matching an inflected compound**, its last part's stem graded (*vaatekauppa*,
+  *vaatekaupassa*): by its first part and the start of its second, say, or by spaCy's lemma.
 
 ## Finnish: names with an abbreviation inside, verbs from names, and one language's letters per word
 
