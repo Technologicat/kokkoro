@@ -93,9 +93,15 @@ for result in pipeline("Hello there, how are you?", voice="af_heart"):
 For Finnish, `lang_code="fi"`, with any of Kokoro's voices. For German, `lang_code="de"`, with
 `df_victoria` or `dm_martin`.
 
-A pipeline can read one language with another's models: `KPipeline(lang_code="a", accent="fi")` speaks English with a
-Finnish accent. The Finnish models read English fast; `speed=0.9` in the call (`-s 0.9` in the CLI) sounds best, and
-slower sounds artificial.
+**Accents.** Kokoro speaks with an accent when a voice of another language reads the text: in an English pipeline,
+`ff_siwis` speaks English with a French accent, `jf_alpha` with a Japanese one. Kokoro has one multilingual model, so
+there the accent is the voice's, and the "Language mismatch" warning is expected.
+
+Kokkoro adds accents from a language with a model of its own. Finnish speaks with a fine-tuned model, and
+`KPipeline(lang_code="a", accent="fi")` reads English with it, in any of Kokoro's voices: it sounds recognizably like a
+Finn speaking English. The phonemes are English's, from the English G2P, so the English is pronounced properly; the
+accent is the model's. The Finnish models read English fast; `speed=0.9` in the call (`-s 0.9` in the CLI) sounds best,
+and slower sounds artificial.
 
 Models and voices download when they are first used. To fetch everything some languages can need in one go, say at
 install time, rather than when a voice is first heard:
@@ -198,8 +204,9 @@ Pythons).
   - **Every model and voicepack comes from [Kokkoro-82M](https://huggingface.co/Technologicat/Kokkoro-82M)**, as
     safetensors, Kokoro's own languages from its mirror of Kokoro-82M. A pipeline given another repository
     (`repo_id='hexgrad/Kokoro-82M-v1.1-zh'`) loads from that repository, as upstream does.
-  - **An accent**: `KPipeline(lang_code='a', accent='fi')` reads English with the Finnish models, as `--accent F` does
-    in the CLI.
+  - **An accent from another language's model**: `KPipeline(lang_code='a', accent='fi')` reads English with the
+    Finnish models, as `--accent F` does in the CLI. Kokoro's own accents, from a voice of another language, work as
+    upstream.
 - **Weights in safetensors as well as PyTorch's pickles**, model files and voicepacks alike (`kokoro/weights.py`,
   which also converts a `.pth` or `.pt` to safetensors). A model file now loads strictly, and kikiri-tts's files load
   too: Kokoro's loader fell back to skipping whatever tensor did not match, which would have left those layers
