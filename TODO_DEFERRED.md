@@ -28,18 +28,19 @@ The maintainer's, 2026-12-29: in Finnish, *John* is read as in English, *dzhon*.
     Japanese extra downloads unidic already (its licence to be checked for a derived list).
   - **Filters**: a name that is a Kotus word (*Ken*) drops out, and where a list meets DVV's commonest names
     (*Anna*, *Kim*, *Max*), by hand, since such a name may be read in Finnish.
-- **Japanese needs more rules than *y* and *j***. What espeak's Finnish already does, probed 2026-12-29: *sh* is ʃ,
-  and *n* before *p* is said *m* (*kanpai*: *kˈampai*).
+- **Japanese needs more rules than *y* and *j***. What is done already, probed 2026-12-29: espeak's Finnish reads *sh*
+  as ʃ, and *n* before *p* as *m* (*kanpai*: *kˈampai*); the foreign-spellings rules read *ch* as *tš*; *ts* stays.
   - **Decided: *n* before *b* as *m***, *shinbun* said *shimbun*, as a Finn reads it (the maintainer, 2026-12-29).
     Hepburn writes it either way; espeak keeps the *n* (*ʃˈinbun*).
   - **Decided: *z* voiced**, as it always is in Japanese (the maintainer, 2026-12-29), where espeak's Finnish reads it
     *ts* (*Ginza*: *ɡˈintsa*). Whether as [dz] where Japanese has the affricate, word-initially and after *n*
     (*Ginza*: [ɡindza]), is a finer point still open.
-  - **Candidates, for the maintainer to decide:**
-    - ***ch*** as *tš*, which the foreign-spellings rules give already; *ts* stays.
-    - **Long vowels**: a macron, and *ou* and *oh* (*Satō*, *Satou*, *Satoh*), as *oo*.
-    - ***w***, as *w* or as Finnish *v*.
-    - **A devoiced *u*** (*Daisuke*, said *daiske* in Japanese): likely kept, a Finn reading the romaji saying the u.
+  - **Decided: long vowels as *oo***, from a macron, *ou* or *oh* (*Satō*, *Satou*, *Satoh*), and ***w* kept as *w***,
+    where it does not hurt (the maintainer, 2026-12-29).
+  - **A devoiced vowel** (*Daisuke*, said *daiske*): since the names are read by rule anyway, they can be said as in
+    Japanese. pyopenjtalk marks a devoiced vowel with a capital (大輔: `d a i s U k e`, 北川: `k I t a g a w a`), so a
+    list from unidic's readings has the devoicing for free. Open: drop the vowel, keep it, or drop only some (the *u*
+    after *s*, say, as in *-suke*, while *Ktagawa* may go too far for a Finnish ear).
 
 ## Finnish: boundary gemination inside a compound
 
