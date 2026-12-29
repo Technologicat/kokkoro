@@ -16,8 +16,26 @@ The maintainer's, 2026-12-29: in Finnish, *John* is read as in English, *dzhon*.
   shape already.
 - **Japanese names need only two letters mapped**: *y* to Finnish *j*, and *j* to *dž*. They still need a list, to know
   which words are Japanese names.
-- **A source for the lists** is the open question: the DVV statistics are Finnish residents' names, and say nothing of
-  a name's language.
+- **A source for the lists, and a rule, not a hand-written row per name** (the maintainer, 2026-12-29: 100 a language
+  misses often, and 1,000 checked one by one is too many). The DVV statistics do not help: they hold the foreign names
+  Finnish residents carry (*John*, *Jacques*, *Jürgen*, *Kenji* are all there), but not a name's language.
+  - **The rule**: a name through its own language's G2P (misaki's English, kikiri-tts's German, espeak's French), and a
+    small table per language from its phonemes to Finnish's (*dʒɒn*: *dʒon*). Phonemes come out, which the maintainer
+    reviews by reading them, as with the other tables, and point-checks.
+  - **The lists**: English, the US Social Security baby names (public domain), by frequency. French, INSEE's *Fichier
+    des prénoms* (Etalab's open licence, attribution in `NOTICE`). German, Wikidata's given names (CC0), ranked by how
+    many Wikipedias have a page on the name. Japanese, unidic's given names and their readings, romanized: the
+    Japanese extra downloads unidic already (its licence to be checked for a derived list).
+  - **Filters**: a name that is a Kotus word (*Ken*) drops out, and where a list meets DVV's commonest names
+    (*Anna*, *Kim*, *Max*), by hand, since such a name may be read in Finnish.
+- **Japanese needs more rules than *y* and *j***. What espeak's Finnish already does, probed 2026-12-29: *sh* is ʃ,
+  and *n* before *p* is said *m* (*kanpai*: *kˈampai*). Candidates, for the maintainer to decide:
+  - ***n* before *b* and *m* as *m***, which Hepburn writes either way (*shinbun*, *shimbun*); espeak keeps *n* before *b*.
+  - ***ch*** as *tš*, which the foreign-spellings rules give already; *ts* stays.
+  - ***z***, which espeak's Finnish reads *ts* (*Ginza*: *ɡˈintsa*), against a voiced *z*.
+  - **Long vowels**: a macron, and *ou* and *oh* (*Satō*, *Satou*, *Satoh*), as *oo*.
+  - ***w***, as *w* or as Finnish *v*.
+  - **A devoiced *u*** (*Daisuke*, said *daiske* in Japanese): likely kept, a Finn reading the romaji saying the u.
 
 ## Finnish: boundary gemination inside a compound
 
@@ -48,6 +66,8 @@ across a word boundary.
   - **The lemma's own were a stem the key cut too long**: *aluepoliittista*, whose key is *aluepoliittine*.
   - **So the prefix, with the lemma as a fallback**, or a key cut shorter. False positives are the thing to watch for
     in either: a word that starts like a compound and is not one.
+- **A compound of three parts or more is split recursively** (the maintainer, 2026-12-29), each part a listed word,
+  since a geminating part need not come first: *vaali|puhe|tilaisuus* geminates at its second boundary.
 
 ## Finnish: names with an abbreviation inside, verbs from names, and one language's letters per word
 
