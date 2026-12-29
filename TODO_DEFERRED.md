@@ -37,8 +37,17 @@ across a word boundary.
   - **So a generated table, as `fi_gemination.tsv` is**, of compounds and their boundaries.
 - **Only before a consonant.** Before a vowel (*kone|insinööri*), Finnish has a glottal stop rather than a long
   consonant: not this item.
-- **The design question is matching an inflected compound**, its last part's stem graded (*vaatekauppa*,
-  *vaatekaupassa*): by its first part and the start of its second, say, or by spaCy's lemma.
+- **Matching an inflected compound, its last part's stem graded** (*vaatekauppa*, *vaatekaupassa*): the prefix wins,
+  as probed on Common Voice's sentences (2026-12-29). The key was a compound's first part and its second without the
+  last two letters; the lemma was spaCy's `fi_core_news_sm`.
+  - **Both found 145 words**, the prefix alone 158 more, and the lemma alone 7.
+  - **The prefix's own were right in a sample of 40**, by the agent's reading. Most were compounds of compounds,
+    whose lemma Kotus does not list (*asevientipolitiikka*, *aluepolitiikkavaliokunnan*), or a lemma spaCy got wrong.
+    The boundary comes out right even under another compound's key (*puhekierroksen*, under *puhekieli*). The verbs
+    count too: *allekirjoittaa*, *koollekutsuminen*.
+  - **The lemma's own were a stem the key cut too long**: *aluepoliittista*, whose key is *aluepoliittine*.
+  - **So the prefix, with the lemma as a fallback**, or a key cut shorter. False positives are the thing to watch for
+    in either: a word that starts like a compound and is not one.
 
 ## Finnish: names with an abbreviation inside, verbs from names, and one language's letters per word
 
