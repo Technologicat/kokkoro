@@ -5,7 +5,7 @@ blocks it.
 
 <!-- New items go below this line. -->
 
-## Finnish: foreign first names read in their own language
+## Finnish: foreign names read in their own language
 
 *Cluster: misaki · Cost: M · Gate: none; for 1.3.0 · Filed: 2026-12-29*
 
@@ -35,10 +35,11 @@ The maintainer's, 2026-12-29: in Finnish, *John* is read as in English, *dzhon*.
       Korean (*ヒョンチ*). A ranking could come from MeCab's word cost in the same file's token table, which is lower
       for a commoner word (parsing its binary layout, not tried), or from Wikidata.
     - **Romanizing**: cutlet, which the Japanese G2P uses already, writes Hepburn from katakana.
-    - **Surnames as well as given names** is a question for the maintainer: a Japanese name in a text is often both
-      (*Satō Kenji*).
   - **Filters**: a name that is a Kotus word (*Ken*) drops out, and where a list meets DVV's commonest names
     (*Anna*, *Kim*, *Max*), by hand, since such a name may be read in Finnish.
+- **Surnames too, in every language** (the maintainer, 2026-12-29): they turn up in text as often as first names, and
+  Japanese's alone would be the odd one out. unidic has Japanese's; the others need their own lists, the US Census
+  surname list for English, say, and Wikidata's family names for German and French (not yet checked).
 - **Japanese needs more rules than *y* and *j***. What is done already, probed 2026-12-29: espeak's Finnish reads *sh*
   as ʃ, and *n* before *p* as *m* (*kanpai*: *kˈampai*); the foreign-spellings rules read *ch* as *tš*; *ts* stays.
   - **Decided: *n* before *b* as *m***, *shinbun* said *shimbun*, as a Finn reads it (the maintainer, 2026-12-29).
