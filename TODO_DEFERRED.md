@@ -29,13 +29,15 @@ The maintainer's, 2026-12-29: in Finnish, *John* is read as in English, *dzhon*.
   - **Filters**: a name that is a Kotus word (*Ken*) drops out, and where a list meets DVV's commonest names
     (*Anna*, *Kim*, *Max*), by hand, since such a name may be read in Finnish.
 - **Japanese needs more rules than *y* and *j***. What espeak's Finnish already does, probed 2026-12-29: *sh* is ʃ,
-  and *n* before *p* is said *m* (*kanpai*: *kˈampai*). Candidates, for the maintainer to decide:
-  - ***n* before *b* and *m* as *m***, which Hepburn writes either way (*shinbun*, *shimbun*); espeak keeps *n* before *b*.
-  - ***ch*** as *tš*, which the foreign-spellings rules give already; *ts* stays.
-  - ***z***, which espeak's Finnish reads *ts* (*Ginza*: *ɡˈintsa*), against a voiced *z*.
-  - **Long vowels**: a macron, and *ou* and *oh* (*Satō*, *Satou*, *Satoh*), as *oo*.
-  - ***w***, as *w* or as Finnish *v*.
-  - **A devoiced *u*** (*Daisuke*, said *daiske* in Japanese): likely kept, a Finn reading the romaji saying the u.
+  and *n* before *p* is said *m* (*kanpai*: *kˈampai*).
+  - **Decided: *n* before *b* as *m***, *shinbun* said *shimbun*, as a Finn reads it (the maintainer, 2026-12-29).
+    Hepburn writes it either way; espeak keeps the *n* (*ʃˈinbun*).
+  - **Candidates, for the maintainer to decide:**
+    - ***ch*** as *tš*, which the foreign-spellings rules give already; *ts* stays.
+    - ***z***, which espeak's Finnish reads *ts* (*Ginza*: *ɡˈintsa*), against a voiced *z*.
+    - **Long vowels**: a macron, and *ou* and *oh* (*Satō*, *Satou*, *Satoh*), as *oo*.
+    - ***w***, as *w* or as Finnish *v*.
+    - **A devoiced *u*** (*Daisuke*, said *daiske* in Japanese): likely kept, a Finn reading the romaji saying the u.
 
 ## Finnish: boundary gemination inside a compound
 
