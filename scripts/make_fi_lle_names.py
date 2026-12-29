@@ -10,7 +10,7 @@ Finland's living citizens, each borne by five or more, Finnish and foreign alike
 The table has a row per first name ending in *-lle* (*Ville*, *Isabelle*), the last part of a hyphenated one
 (*Aki-Ville*) taken alone. Such a name is a nominative, while a word ending in *-lle* is otherwise an allative, after
 which the next consonant is said long; the G2P reads a name as not geminating. Its `also_a_word` column says whether
-the name is a Finnish word too (*Sille*: *sille*, the allative of *se*), as found by `--sentences`: tab-separated
+the name is a Finnish word too (*Mille*: *mille*, the allative of *mikä*), as found by `--sentences`: tab-separated
 files of Finnish sentences in a `sentence` column (Common Voice's), where a word, unlike a name, turns up in
 lowercase in the middle of a sentence.
 """
