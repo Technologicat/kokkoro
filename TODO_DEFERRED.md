@@ -25,7 +25,18 @@ The maintainer's, 2026-12-29: in Finnish, *John* is read as in English, *dzhon*.
   - **The lists**: English, the US Social Security baby names (public domain), by frequency. French, INSEE's *Fichier
     des prénoms* (Etalab's open licence, attribution in `NOTICE`). German, Wikidata's given names (CC0), ranked by how
     many Wikipedias have a page on the name. Japanese, unidic's given names and their readings, romanized: the
-    Japanese extra downloads unidic already (its licence to be checked for a derived list).
+    Japanese extra downloads unidic already.
+  - **unidic, checked 2026-12-29** (3.1.0, as the `unidic` package downloads it):
+    - **Its licence allows a derived list**: GPL, LGPL or BSD 3-clause at the user's choice. Under BSD, the copyright
+      notice (the UniDic Consortium, 2011–2021) and the licence go in `NOTICE`.
+    - **The names can be read out of the binary `sys.dic`**, its feature strings being plain text: 13,144 distinct
+      readings of given names (`名詞,固有名詞,人名,名`) and 12,267 of surnames (`…,姓`), in katakana.
+    - **It has no frequency**, and many are rare: Buddhist and historical readings (*キョクナン*, *ジャクチュウ*), a few
+      Korean (*ヒョンチ*). A ranking could come from MeCab's word cost in the same file's token table, which is lower
+      for a commoner word (parsing its binary layout, not tried), or from Wikidata.
+    - **Romanizing**: cutlet, which the Japanese G2P uses already, writes Hepburn from katakana.
+    - **Surnames as well as given names** is a question for the maintainer: a Japanese name in a text is often both
+      (*Satō Kenji*).
   - **Filters**: a name that is a Kotus word (*Ken*) drops out, and where a list meets DVV's commonest names
     (*Anna*, *Kim*, *Max*), by hand, since such a name may be read in Finnish.
 - **Japanese needs more rules than *y* and *j***. What is done already, probed 2026-12-29: espeak's Finnish reads *sh*
