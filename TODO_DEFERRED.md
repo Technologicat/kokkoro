@@ -32,9 +32,11 @@ The maintainer's, 2026-12-29: in Finnish, *John* is read as in English, *dzhon*.
   and *n* before *p* is said *m* (*kanpai*: *kˈampai*).
   - **Decided: *n* before *b* as *m***, *shinbun* said *shimbun*, as a Finn reads it (the maintainer, 2026-12-29).
     Hepburn writes it either way; espeak keeps the *n* (*ʃˈinbun*).
+  - **Decided: *z* voiced**, as it always is in Japanese (the maintainer, 2026-12-29), where espeak's Finnish reads it
+    *ts* (*Ginza*: *ɡˈintsa*). Whether as [dz] where Japanese has the affricate, word-initially and after *n*
+    (*Ginza*: [ɡindza]), is a finer point still open.
   - **Candidates, for the maintainer to decide:**
     - ***ch*** as *tš*, which the foreign-spellings rules give already; *ts* stays.
-    - ***z***, which espeak's Finnish reads *ts* (*Ginza*: *ɡˈintsa*), against a voiced *z*.
     - **Long vowels**: a macron, and *ou* and *oh* (*Satō*, *Satou*, *Satoh*), as *oo*.
     - ***w***, as *w* or as Finnish *v*.
     - **A devoiced *u*** (*Daisuke*, said *daiske* in Japanese): likely kept, a Finn reading the romaji saying the u.
