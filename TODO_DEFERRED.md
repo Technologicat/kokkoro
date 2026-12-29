@@ -5,7 +5,7 @@ blocks it.
 
 <!-- New items go below this line. -->
 
-## Finnish: foreign names read in their own language
+## Foreign names read in their own language, in every language, Finnish first
 
 *Cluster: misaki · Cost: M · Gate: none; for 1.3.0 · Filed: 2026-12-29*
 
@@ -33,10 +33,15 @@ The maintainer's, 2026-12-29: in Finnish, *John* is read as in English, *dzhon*.
       readings of given names (`名詞,固有名詞,人名,名`) and 12,267 of surnames (`…,姓`), in katakana.
     - **It has no frequency**, and many are rare: Buddhist and historical readings (*キョクナン*, *ジャクチュウ*), a few
       Korean (*ヒョンチ*). A ranking could come from MeCab's word cost in the same file's token table, which is lower
-      for a commoner word (parsing its binary layout, not tried), or from Wikidata.
+      for a commoner word (parsing its binary layout, not tried), or from Wikidata. **Both are to be built and
+      compared**, and the one whose ranking holds up kept (the maintainer, 2026-12-29).
     - **Romanizing**: cutlet, which the Japanese G2P uses already, writes Hepburn from katakana.
   - **Filters**: a name that is a Kotus word (*Ken*) drops out, and where a list meets DVV's commonest names
     (*Anna*, *Kim*, *Max*), by hand, since such a name may be read in Finnish.
+- **And in every language of Kokkoro's, not only Finnish** (the maintainer, 2026-12-29): a Finnish name in an English,
+  German or Japanese text (*Jyväskylä*, *Juha*), and the other languages' names in each other's. Finnish comes first,
+  being Kokkoro's focus. The rule's shape carries over: a name through its own language's G2P, and a table from those
+  phonemes to the reading language's; the lists are shared.
 - **Surnames too, in every language** (the maintainer, 2026-12-29): they turn up in text as often as first names, and
   Japanese's alone would be the odd one out. unidic has Japanese's; the others need their own lists, the US Census
   surname list for English, say, and Wikidata's family names for German and French (not yet checked).
