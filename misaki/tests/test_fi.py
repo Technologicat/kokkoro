@@ -244,6 +244,19 @@ class TestAbbreviations:
         check(f"Se on {text} asia.", f"Se on {expected} asia.")
 
     @pytest.mark.parametrize("text, expected", [
+        # An ending inflected from the expanded form is said as the letters take it.
+        ("EU:iin", "ee-uuhun"), ("EU:hun", "ee-uuhun"), ("SDP:een", "äs-dee-peehen"), ("Oyj:öön", "oo-yy-jiihin"),
+        ("GPS:ään", "gee-pee-ässään"), ("NATOon", "natoon"),
+        # Harmony by the last letter's name.
+        ("HS:ssa", "hoo-ässässä"), ("CD:lla", "see-deellä"), ("EU:ssä", "ee-uussa"),
+        ("HS:ta", "hoo-ässää"), ("EU:tä", "ee-uuta"),
+        # A short vowel and an n is a genitive, and an ending giving no case is kept as written.
+        ("OLAFin", "olafin"), ("ASEANin", "aseanin"), ("EU:hunkin", "ee-uuhunkin"),
+    ])
+    def test_ending_said_as_the_letters_take_it(self, text, expected):
+        check(f"Se on {text} asia.", f"Se on {expected} asia.")
+
+    @pytest.mark.parametrize("text, expected", [
         ("KD", "kristillisdemokraatit"), ("KD:n", "kristillisdemokraattien"), ("KD:hen", "kristillisdemokraatteihin"),
         ("PS:ssä", "perussuomalaisissa"), ("PS:ää", "perussuomalaisia"), ("PS:lle", "perussuomalaisille"),
         ("PS:ttä", "perussuomalaisitta"),

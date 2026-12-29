@@ -899,6 +899,32 @@ def _inflected(reading, stem, ending):
     return stem + ending
 
 
+# The case endings an acronym's reading takes, `A` standing for the vowel its harmony gives.
+_SPOKEN_ENDINGS = {"inessive": "ssA", "elative": "stA", "adessive": "llA", "ablative": "ltA", "allative": "lle",
+                   "translative": "ksi", "abessive": "ttA", "essive": "nA"}
+# An illative as written after an acronym: with an h, or a long vowel. A short vowel and an n is a genitive on the
+# linking vowel's stem (*OLAFin*, *ASEANin*).
+_ACRONYM_ILLATIVE_RE = re.compile(r"h[aeiouyäö]{1,2}n|([aeiouyäö])\1n")
+
+
+def _reinflected(reading, stem, ending):
+    """`reading` with the case `ending` gives, inflected as the reading is said, whatever ending was written: "EU:iin",
+    inflected from *Euroopan unioniin*, is said *ee-uuhun*, as "EU:hun" is; "HS:ssa" is *hoo-ässässä*. An ending that
+    gives no case is put on as written (`_inflected`)."""
+    is_illative = bool(_ACRONYM_ILLATIVE_RE.fullmatch(ending))
+    case = "illative" if is_illative else _abbreviation_ending_case(ending)
+    if is_illative or case == "partitive" or case in _SPOKEN_ENDINGS:
+        last = stem[-1]
+        long = len(stem) >= 2 and stem[-2] == last
+        if case == "illative":  # a letter's name is a long syllable: *ee-uuhun*, *koohon*; else *natoon*, *ässään*
+            return stem + (f"h{last}n" if long else f"{last}n")
+        # Harmony by the last letter's name, a part of its own like a compound's: *koo-deellä*, *ee-uussa*.
+        back = _harmony(stem.rsplit("-", 1)[-1], None)
+        spoken = ("tA" if long else "A") if case == "partitive" else _SPOKEN_ENDINGS[case]
+        return stem + spoken.replace("A", "a" if back else "ä")
+    return _inflected(reading, stem, ending)
+
+
 def _load_expansions():
     """Acronyms read as the words they stand for, from `data/fi_expansions.tsv`: abbreviation -> {case: form}, in
     each case an ending written after one can give. Plural nouns, which a stem and an ending cannot build; a row
@@ -933,7 +959,7 @@ _COMPANY_RE = re.compile(r"(?<![\w:\-])(Oyj|OYJ|Oy|OY|Ky|KY|Ay|AY|ry|Ry|RY)(?::(
 def _read_company_forms(text):
     def company(m):
         reading, stem = _acronym_reading(m.group(1).upper())
-        return _inflected(reading, stem, m.group(2) or "")
+        return _reinflected(reading, stem, m.group(2) or "")
     return _COMPANY_RE.sub(company, text)
 
 
@@ -945,7 +971,7 @@ def _read_acronyms(text):
             if maybe_words:  # a case the row leaves empty, or none, is spelled instead
                 return maybe_words
         reading, stem = _acronym_reading(m.group(1))
-        return _inflected(reading, stem, m.group(3))
+        return _reinflected(reading, stem, m.group(3))
     return _ACRONYM_RE.sub(acronym, text)
 
 

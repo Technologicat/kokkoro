@@ -32,20 +32,6 @@ models*, and *What differs from upstream* → *An accent*) can read as if accent
 - **Say what the result is**: English that sounds recognizably like a Finn speaking it, the English read properly, in
   the way a Finnish model reads it.
 
-## Finnish: an abbreviation's case ending re-inflected from its spoken form
-
-*Cluster: misaki · Cost: M · Gate: none; for 1.3.0 · Filed: 2026-12-29*
-
-The maintainer's, 2026-12-29. A text may write *EU:hun* or *EU:iin*, the second, inflected from the expanded form, being
-the official spelling. Spoken unexpanded, *ee-uu-iin* is plain wrong: it is *ee-uu-hun*.
-
-- **Today**: *EU:hun* gives *ˈeːˌuːhun*, right; *EU:iin* gives *ˈeːˌuːɪːn*, wrong (*USA:aan* likewise).
-- **The fix, for recognized abbreviations at least**: read the case from the ending, drop the written ending, and
-  re-inflect for the letters as spoken.
-- **The teens are already right**: *12:een* gives *kahteentoista*, *17:ään* *seitsemääntoista*, *11:een*
-  *yhteentoista*.
-  - **Only** *12:teen*, which is not a standard spelling, comes out *kaksitoistateen*.
-
 ## Finnish: boundary gemination inside a compound
 
 *Cluster: misaki · Cost: M · Gate: none; for 1.3.0 · Filed: 2026-12-29*
